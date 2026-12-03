@@ -58,3 +58,10 @@ Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudfla
 - Delete the now-useless GitHub token `claude-mcp` (https://github.com/settings/personal-access-tokens/24199536) and the expired `cloudshell-tgbot`.
 - 2-step verification / passkeys on OVH, Cloudflare, GitHub, Google admin.
 - Update the expired card in Google Admin.
+
+## Decision 2026-12-03: split of roles for websites
+- Claude does NOT design sites. Gemini (or ChatGPT) produces the HTML/design from a brief; Claude does infrastructure, architecture, specs, deployment, DNS, backend (Pages Functions / Workers), checks.
+- Handover: the generated file is saved in `sites/<domain>/index.html`; Claude wires it to real backends and deploys through Cloudflare Pages.
+- leadlike.fr (live): design by Gemini, real domain availability via `functions/api/check.js` (RDAP, then DNS-over-HTTPS). The generated file originally simulated availability with a hash; replaced.
+- leadlike.fr = pure web agency (type a domain, get a site). Not Salesforce. Open: order flow (email + payment via SUMIT), domain registration at OVH API, site generation pipeline, price display.
+- Pages project `leadlike-fr` (root dir `sites/leadlike.fr`), domains leadlike.fr + www. Mail DNS untouched.
