@@ -21,7 +21,7 @@ Legend: [CLAUDE] = Claude does it alone. [MAXIME] = needs the owner (passkey, lo
 | SUMIT | sumit-mcp.maxime-507.workers.dev | working (reads OK; expense creation blocked: SUMIT "Expenses" module not active) |
 | OVH | ovh-mcp.maxime-507.workers.dev | working (3 Dec) |
 | Cloudflare | cloudflare-mcp.maxime-507.workers.dev | working (DNS, zones, Pages). Worker-deploy tools added in `workers/cloudflare-mcp.js`: needs token permission "Account > Workers Scripts > Edit", then re-paste code once |
-| Salesforce | salesforce-mcp.maxime-507.workers.dev | code ready (`workers/salesforce-mcp.js`), NOT deployed: needs the External Client App (client credentials) + My Domain URL |
+| Salesforce | salesforce-mcp.maxime-507.workers.dev | WORKING (deployed 2026-12-03). Org Webschool, Enterprise Edition, prod, instance GBR54, 110,000 API calls/day, 10 Salesforce licenses (8 used), data 10.4 GB. External Client App `claude_mcp`, client credentials, run-as maxime@webschool.co.il (to replace by a dedicated integration user) |
 | GitHub | built-in Claude GitHub App (already installed) | working for pushes to private repos; no separate MCP needed |
 
 Worker source code is in `workers/`. Secrets per Worker: see the first line of each file.
@@ -30,9 +30,9 @@ Worker source code is in `workers/`. Secrets per Worker: see the first line of e
 ### Phase 0: finish the plumbing (current)
 - [x] OVH, SUMIT, Google Admin, Cloudflare connectors.
 - [ ] [MAXIME] Cloudflare token: add "Workers Scripts: Edit"; re-paste `workers/cloudflare-mcp.js`; reconnect the connector. Then [CLAUDE] creates every future Worker itself.
-- [ ] [MAXIME] Log in to the WebSchool Salesforce org (passkey) in the Chrome tab Claude uses. [CLAUDE] then creates the External Client App (client credentials), reads the My Domain URL, deploys `salesforce-mcp`, sets the MCP token.
-- [ ] [MAXIME] paste the two Salesforce secrets (consumer key/secret) into the Worker. [CLAUDE] does the rest and tests (`sf_org_info`, `sf_limits`).
-- [ ] [CLAUDE] check Salesforce API limits and edition (Company Information) and record them here.
+- [x] [MAXIME] Log in to the WebSchool Salesforce org (passkey) in the Chrome tab Claude uses. [CLAUDE] then creates the External Client App (client credentials), reads the My Domain URL, deploys `salesforce-mcp`, sets the MCP token.
+- [x] [MAXIME] paste the two Salesforce secrets (consumer key/secret) into the Worker. [CLAUDE] does the rest and tests (`sf_org_info`, `sf_limits`).
+- [x] [CLAUDE] check Salesforce API limits and edition (Company Information) and record them here.
 
 ### Phase 1: pilot site leadlike.fr (Salesforce consulting + agency showcase)
 Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudflare Pages; contact form with Turnstile creates a Lead in Salesforce; mail on leadlike.fr unchanged.
