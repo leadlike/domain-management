@@ -1,7 +1,7 @@
 # Remaining tasks
 
 ## Domains
-- Retry OVH auto-renew: leadlike.com (failed), ulpanmax.com, maximeseligman.com. Check transfer lock on all OVH domains.
+- OVH auto-renew: VERIFIED ON 3 Dec 2026 through the OVH connector: automatic renewal is active on all 7 OVH domains. Still to check: transfer lock on all OVH domains.
 - Export each Cloudflare zone (BIND file) into `dns-exports/`.
 - 2FA on OVH, Cloudflare, Google admin (owner action).
 - DNSSEC, domain by domain, with owner agreement.

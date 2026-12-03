@@ -5,6 +5,9 @@ Private backup of Maxime Seligman's domain names, DNS, mail and Google Workspace
 **No secrets in this repo**: no passwords, codes, private keys, card numbers or API tokens. Only inventory, decisions and public DNS data.
 
 ## Contents
+- `docs/PROJECT.md`: **start here.** Agency project plan, architecture, MCP connectors status, roadmap, working rules, what is waiting for the owner.
+- `workers/`: source code of the MCP Cloudflare Workers (Google Admin, SUMIT, OVH, Cloudflare, Salesforce). No secrets.
+- `sites/<domain>/`: one folder per website (to be created).
 - `docs/domain-state.md`: registrars, DNS location, mail DNS, decisions, renewal alerts (state at 29 Nov 2026).
 - `docs/metaktech-co-il.md`: DNS and mail authentication verification for metaktech.co.il (30 Nov 2026).
 - `docs/google-workspace-security.md`: Google Workspace cleanup, admin roles, closure notice (30 Nov 2026).

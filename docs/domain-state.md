@@ -40,3 +40,17 @@
 - Users renamed (old addresses kept as alternate emails): max@webschool.co.il, cecile@webschool.co.il, contact.ulpanmax@webschool.co.il.
 - leadlike.com and ulpanmax.com still SECONDARY domains.
 - Do NOT remove any other domain (fastcall.me, pharmacieprivee.com, www.pharmacieprivee.com, relance.me, yavniel.org, leadlike.com, ulpanmax.com).
+
+## OVH, verified through the OVH connector (3 Dec 2026)
+Contact for all: rs63967-ovh. Automatic renewal active on all, period 12 months.
+| Domain | Expiration (OVH service info) |
+|---|---|
+| leadlike.com | 2028-03-01 (created/transferred 2026-11-28) |
+| maximeseligman.com | 2028-02-06 (2026-11-28) |
+| ulpanmax.com | 2028-02-24 (2026-11-28) |
+| leadlike.fr | 2027-03-01 |
+| pharmacieprivee.com | 2027-01-26 |
+| howi-le-francais.com | 2027-08-08 |
+| maxime.tel | 2027-03-23 (Cloudflare zone still pending: nameservers still at Telnic) |
+
+Cloudflare zones listed through the Cloudflare connector (3 Dec 2026): 12 zones; 11 active, maxime.tel pending.

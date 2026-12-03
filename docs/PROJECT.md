@@ -1,0 +1,60 @@
+# PROJECT: virtual web agency on leadlike.fr (source of truth)
+
+Read this file first at the start of every session. Update it at the end of every work block.
+Goal of the owner: reduce human steps to the minimum. Idea -> live site in minutes, with domain, DNS, mail, invoicing and renewal handled by Claude through MCP connectors, with no dependency on any workstation.
+
+Legend: [CLAUDE] = Claude does it alone. [MAXIME] = needs the owner (passkey, login, payment, decision). Keep [MAXIME] steps to the strict minimum and batch them.
+
+## Architecture (decided 3 Dec 2026)
+- Code: ONE existing GitHub repo (`leadlike/domain-management`, no new repos; the account stays at 26). One folder per site under `sites/<domain>/`.
+- Hosting: Cloudflare Pages (free; static requests free and unlimited; limits 500 builds/month and 100 Pages projects per account). Each Pages project points to the same repo with its own root directory.
+- DNS: Cloudflare. Registrar: OVH (domains) and Box (.co.il / .org.il). Invoicing: SUMIT. Mail: Google Workspace. Data and logic for students: Salesforce (WebSchool production org, nonprofit edition).
+- No WordPress. Dynamic features (login, forms, student space) = Cloudflare Workers calling Salesforce through one integration user. Students never take a Salesforce license. Passwordless login (email link or Google), never our own password storage.
+- Forms: Turnstile (free anti-bot) + Worker -> Salesforce (web-to-lead, web-to-case). Email-to-case: Cloudflare Email Routing -> Salesforce routing address.
+- ChatGPT Sites is NOT used for hosting any more (no MCP, no API, unreliable). Claude generates the HTML/CSS itself. The 7 existing ChatGPT sites must be migrated once (needs the owner's Chrome).
+- Exit strategy: sites are static code in Git; domains stay at OVH; republishing elsewhere is possible in minutes.
+
+## MCP connectors (one Cloudflare Worker each, secrets stored in Cloudflare, never in Git)
+| Connector | Worker URL | Status |
+|---|---|---|
+| Google Admin | google-admin-mcp.maxime-507.workers.dev | working |
+| SUMIT | sumit-mcp.maxime-507.workers.dev | working (reads OK; expense creation blocked: SUMIT "Expenses" module not active) |
+| OVH | ovh-mcp.maxime-507.workers.dev | working (3 Dec) |
+| Cloudflare | cloudflare-mcp.maxime-507.workers.dev | working (DNS, zones, Pages). Worker-deploy tools added in `workers/cloudflare-mcp.js`: needs token permission "Account > Workers Scripts > Edit", then re-paste code once |
+| Salesforce | salesforce-mcp.maxime-507.workers.dev | code ready (`workers/salesforce-mcp.js`), NOT deployed: needs the External Client App (client credentials) + My Domain URL |
+| GitHub | built-in Claude GitHub App (already installed) | working for pushes to private repos; no separate MCP needed |
+
+Worker source code is in `workers/`. Secrets per Worker: see the first line of each file.
+
+## Roadmap
+### Phase 0: finish the plumbing (current)
+- [x] OVH, SUMIT, Google Admin, Cloudflare connectors.
+- [ ] [MAXIME] Cloudflare token: add "Workers Scripts: Edit"; re-paste `workers/cloudflare-mcp.js`; reconnect the connector. Then [CLAUDE] creates every future Worker itself.
+- [ ] [MAXIME] Log in to the WebSchool Salesforce org (passkey) in the Chrome tab Claude uses. [CLAUDE] then creates the External Client App (client credentials), reads the My Domain URL, deploys `salesforce-mcp`, sets the MCP token.
+- [ ] [MAXIME] paste the two Salesforce secrets (consumer key/secret) into the Worker. [CLAUDE] does the rest and tests (`sf_org_info`, `sf_limits`).
+- [ ] [CLAUDE] check Salesforce API limits and edition (Company Information) and record them here.
+
+### Phase 1: pilot site leadlike.fr (Salesforce consulting + agency showcase)
+Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudflare Pages; contact form with Turnstile creates a Lead in Salesforce; mail on leadlike.fr unchanged.
+- [ ] [CLAUDE] generate site in `sites/leadlike.fr/` (EN, FR later), SEO files, privacy page.
+- [ ] [MAXIME, once] authorize Cloudflare to read GitHub (Pages > Connect to Git).
+- [ ] [CLAUDE] create Pages project (root dir `sites/leadlike.fr`), attach domain, keep existing mail DNS records.
+- [ ] [CLAUDE] Worker + Turnstile + web-to-lead.
+
+### Phase 2: WebSchool site (Hebrew RTL first, English), contact + email-to-case.
+### Phase 3: UlpanMax student space (accounts, progress, homework, grades, diploma). See `claude/ulpanmax-roadmap.md` in the Claude Project and the Salesforce track C there.
+### Phase 4: agency offer (500 NIS site + domain in under 10 minutes): intake form -> domain purchase via OVH API (needs payment confirmation by the owner) -> site generation -> DNS -> invoice via SUMIT -> renewal tracking.
+
+## Working rules (to avoid projects running out of steam)
+1. One active project at a time. No new side-front without the owner's explicit OK.
+2. Every step has a definition of done. A step is closed only when verified (test run, URL opened).
+3. Claude updates this file and `docs/todo.md` at the end of every work block, and pushes.
+4. When a step waits for the owner, create a scheduled reminder and list it under "Waiting for Maxime".
+5. Never put secrets in Git. Tokens live in Cloudflare Worker secrets only.
+
+## Waiting for Maxime
+- Salesforce login (passkey) so Claude can create the External Client App.
+- Cloudflare token edit (Workers Scripts: Edit) + one last code paste.
+- Delete the now-useless GitHub token `claude-mcp` (https://github.com/settings/personal-access-tokens/24199536) and the expired `cloudshell-tgbot`.
+- 2-step verification / passkeys on OVH, Cloudflare, GitHub, Google admin.
+- Update the expired card in Google Admin.
