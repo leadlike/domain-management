@@ -1,0 +1,26 @@
+<template>
+    <section class="chat" aria-label={title}>
+        <h2 class="chat-title">{title}</h2>
+
+        <div class="chat-log" role="log" aria-live="polite" lwc:ref="log">
+            <div class="bubble model" dir="auto">{welcome}</div>
+            <template for:each={messages} for:item="m">
+                <div key={m.id} class={m.cls} dir="auto">{m.text}</div>
+            </template>
+            <template lwc:if={loading}>
+                <div class="bubble model typing" aria-label="…">…</div>
+            </template>
+        </div>
+
+        <template lwc:if={error}>
+            <p class="chat-error" role="alert">{error}</p>
+        </template>
+
+        <form class="chat-form" onsubmit={handleSubmit}>
+            <input class="chat-input" type="text" dir="auto" maxlength="1000"
+                   placeholder={placeholder} aria-label={placeholder}
+                   value={draft} oninput={handleInput} disabled={blocked} />
+            <button class="chat-send" type="submit" disabled={sendDisabled}>{sendLabel}</button>
+        </form>
+    </section>
+</template>

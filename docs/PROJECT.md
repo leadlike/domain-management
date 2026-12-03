@@ -65,3 +65,8 @@ Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudfla
 - leadlike.fr (live): design by Gemini, real domain availability via `functions/api/check.js` (RDAP, then DNS-over-HTTPS). The generated file originally simulated availability with a hash; replaced.
 - leadlike.fr = pure web agency (type a domain, get a site). Not Salesforce. Open: order flow (email + payment via SUMIT), domain registration at OVH API, site generation pipeline, price display.
 - Pages project `leadlike-fr` (root dir `sites/leadlike.fr`), domains leadlike.fr + www. Mail DNS untouched.
+
+
+## Decision 2026-12-03: WebSchool chat (LWC + Gemini)
+- Chat for interested visitors on the WebSchool Experience Cloud site (guest users). Simple Gemini Q&A, no Salesforce data. Key from the WebSchool Google AI Studio account, entered by Maxime in an External Credential.
+- Source: `salesforce/webschool-chat/` (Apex, LWC, counter object, tests, README with setup). Written, NOT yet deployed, NOT tested in an org.

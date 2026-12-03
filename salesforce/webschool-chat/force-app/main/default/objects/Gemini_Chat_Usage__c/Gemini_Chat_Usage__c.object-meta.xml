@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Gemini Chat Usage</label>
+    <pluralLabel>Gemini Chat Usage</pluralLabel>
+    <description>Hourly counter of chat messages sent to Gemini (cost cap). No personal data.</description>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>Private</sharingModel>
+    <externalSharingModel>Private</externalSharingModel>
+    <nameField>
+        <label>Hour Key</label>
+        <type>Text</type>
+    </nameField>
+</CustomObject>
