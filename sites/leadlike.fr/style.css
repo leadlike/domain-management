@@ -14,3 +14,4 @@ h2{font-size:28px;margin:48px 0 8px}footer{padding:32px 20px;color:var(--mut);fo
 #res{min-height:28px;margin:6px 0;font-weight:600}.ok{color:#15803d}.ko{color:#b91c1c}
 .steps{counter-reset:s;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.steps li:before{content:counter(s);display:block;font-weight:800;font-size:26px;color:var(--acc)}
+details summary{cursor:pointer}[dir=rtl] nav a{margin-left:0;margin-right:18px}

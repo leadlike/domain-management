@@ -1,0 +1,18 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Leadlike – האתר שלכם על שם הדומיין שלכם</title><meta name="description" content="הקלידו את שם הדומיין: Leadlike בונה את האתר ומטפלת בדומיין, ב-DNS, בעיצוב ובחידושים.">
+<link rel="canonical" href="https://leadlike.fr/he/"><link rel="alternate" hreflang="fr" href="https://leadlike.fr/"><link rel="alternate" hreflang="en" href="https://leadlike.fr/en/"><link rel="alternate" hreflang="he" href="https://leadlike.fr/he/">
+<link rel="stylesheet" href="/style.css"></head><body>
+<header><a class="logo" href="/he/" dir="ltr">lead<span>like</span></a><nav dir="ltr"><a href="#how">איך זה עובד</a><a href="#faq">שאלות נפוצות</a> <a href="/">FR</a> · <a href="/en/">EN</a> · <a href="/he/">עב</a></nav></header>
+<main><section class="hero"><h1>הקלידו את שם הדומיין. האתר שלכם באוויר.</h1><p>דומיין, DNS, אחסון, עיצוב וחידוש: הכול מטופל בשבילכם.</p>
+<form class="start" id="f"><input id="d" name="d" dir="ltr" placeholder="mysite.co.il" autocomplete="off" autocapitalize="off" required><button class="btn" type="submit">צרו את האתר שלי</button></form>
+<div id="res" aria-live="polite"></div></section>
+<h2 id="how">איך זה עובד</h2><ol class="steps"><li>מקלידים את שם הדומיין</li><li>בודקים שהוא פנוי או שהוא שלכם</li><li>מעצבים את האתר וכותבים את התוכן</li><li>האתר באוויר והדומיין מתחדש מעצמו</li></ol>
+<h2>אודות</h2><p>Leadlike זה מקסים סליגמן, מירושלים: למעלה מ-15 שנה בעולם הדיגיטלי, איש קשר אחד, בצרפתית, עברית ואנגלית.</p>
+<h2 id="faq">שאלות נפוצות</h2><div class="grid"><details class='card'><summary><b>האם הדומיין שלי?</b></summary><p>כן. הוא רשום על שמכם וניתן להעבירו בכל עת.</p></details><details class='card'><summary><b>מי מטפל בחידוש?</b></summary><p>אנחנו: חידוש אוטומטי של הדומיין, HTTPS ו-DNS כלולים.</p></details><details class='card'><summary><b>באילו שפות?</b></summary><p>צרפתית, עברית או אנגלית, כולל תמיכה מלאה בכתיבה מימין לשמאל.</p></details><details class='card'><summary><b>אפשר לשנות את האתר אחר כך?</b></summary><p>כן, ספרו לנו מה לשנות ונעדכן את האתר.</p></details></div></main>
+<footer>© 2026 Leadlike · <a href="https://github.com/leadlike">הקוד ב-GitHub</a></footer>
+<script>
+var f=document.getElementById('f'),r=document.getElementById('res');
+f.addEventListener('submit',function(e){e.preventDefault();var d=document.getElementById('d').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');r.className='';r.textContent='…';
+fetch('/api/check?d='+encodeURIComponent(d)).then(function(x){return x.json()}).then(function(j){
+if(j.status==='available'){r.className='ok';r.textContent=d+' — פנוי: אפשר לבנות לכם אתר'}else if(j.status==='taken'){r.className='ko';r.textContent=d+' — תפוס: נסו שם אחר'}else{r.textContent=d+' — לא ניתן לבדוק, נסו שוב'}}).catch(function(){r.textContent='לא ניתן לבדוק, נסו שוב'})});
+</script></body></html>
