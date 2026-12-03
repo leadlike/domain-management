@@ -67,6 +67,7 @@ Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudfla
 - Pages project `leadlike-fr` (root dir `sites/leadlike.fr`), domains leadlike.fr + www. Mail DNS untouched.
 
 
-## Decision 2026-12-03: WebSchool chat (LWC + Gemini)
-- Chat for interested visitors on the WebSchool Experience Cloud site (guest users). Simple Gemini Q&A, no Salesforce data. Key from the WebSchool Google AI Studio account, entered by Maxime in an External Credential.
-- Source: `salesforce/webschool-chat/` (Apex, LWC, counter object, tests, README with setup). Written, NOT yet deployed, NOT tested in an org.
+## Decision 2026-12-03: WebSchool chat (light, no Salesforce LWC)
+- Replaces the LWC/Apex design (removed). Chat for interested visitors, built in `sites/webschool-chat/` (Cloudflare Pages + Functions): `/api/chat` calls Gemini (key = Pages secret `GEMINI_API_KEY`, pasted by Maxime), `/api/lead` posts a Web-to-Lead to the WebSchool org (oid 00D4J000000G4y8, Lead fields Program__c, Spoken_Language__c, etc.).
+- The bot takes NO decision and invents no price or date. The visitor confirms with a button before anything is sent.
+- Pages project `webschool-chat` (same repo, root_dir sites/webschool-chat). No new GitHub repository.
