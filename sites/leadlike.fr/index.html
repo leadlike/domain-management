@@ -233,6 +233,21 @@
       background: var(--surface-soft);
     }
 
+    [hidden] { display: none !important; }
+    .launch-btn { margin-top: 12px; }
+    .launch-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .launch-panel h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .launch-panel p { margin: 0 0 14px; color: var(--muted); font-size: 0.94rem; }
+    .field { display: block; margin-bottom: 12px; font-size: 0.9rem; font-weight: 600; }
+    .field input, .field textarea, .field select { display: block; width: 100%; margin-top: 6px; padding: 12px 14px; font: inherit; font-weight: 400; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); }
+    .field textarea { min-height: 90px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .prompt-out { width: 100%; min-height: 200px; padding: 12px 14px; font: 0.85rem/1.5 ui-monospace, Menlo, monospace; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); color: var(--text); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .btn-secondary { display: inline-block; padding: 12px 18px; font-size: 0.95rem; font-weight: 700; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; }
+    .btn-secondary:hover { border-color: var(--accent); }
+    @media (max-width: 600px) { .row2 { grid-template-columns: 1fr; } }
+
     /* Sections */
     section {
       padding: 56px 0;
@@ -480,6 +495,41 @@
               </button>
             </form>
             <div id="domainFeedback" class="domain-feedback" role="status" aria-live="polite"></div>
+            <button type="button" id="launchBtn" class="btn-primary launch-btn" data-i18n="launch_cta" hidden>Lancer mon site</button>
+
+            <div id="launchPanel" class="launch-panel" hidden>
+              <h3 data-i18n="brief_title">Décrivez votre idée</h3>
+              <p data-i18n="brief_intro">Quatre réponses, puis vous obtenez le texte à donner à Gemini ou ChatGPT pour créer votre site.</p>
+              <form id="briefForm" novalidate>
+                <label class="field"><span data-i18n="brief_activity">Votre activité en une phrase</span>
+                  <textarea id="bActivity" required></textarea></label>
+                <label class="field"><span data-i18n="brief_audience">Vos clients</span>
+                  <input id="bAudience" type="text" /></label>
+                <div class="row2">
+                  <label class="field"><span data-i18n="brief_tone">Ton du site</span>
+                    <select id="bTone">
+                      <option value="professionnel" data-i18n="tone_pro">Professionnel</option>
+                      <option value="chaleureux" data-i18n="tone_warm">Chaleureux</option>
+                      <option value="moderne" data-i18n="tone_modern">Moderne</option>
+                    </select></label>
+                  <label class="field"><span data-i18n="brief_lang">Langue du site</span>
+                    <select id="bLang">
+                      <option value="fr">Français</option>
+                      <option value="en">English</option>
+                    </select></label>
+                </div>
+                <button type="submit" class="btn-primary" data-i18n="brief_cta">Créer mon prompt</button>
+              </form>
+              <div id="promptBox" hidden>
+                <p style="margin-top:16px" data-i18n="prompt_help">Copiez ce texte, collez-le dans Gemini ou ChatGPT, puis envoyez-nous le fichier HTML obtenu.</p>
+                <textarea id="promptOut" class="prompt-out" readonly></textarea>
+                <div class="btn-row">
+                  <button type="button" id="copyBtn" class="btn-secondary" data-i18n="copy_cta">Copier le prompt</button>
+                  <a class="btn-secondary" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Gemini</a>
+                  <a class="btn-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT</a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -675,7 +725,7 @@
         hero_subtitle: "Tapez votre nom de domaine et démarrez immédiatement avec un kit complet — textes, mots-clés et photos libres de droits — mis en ligne pour tester votre idée sur le terrain.",
         domain_label: "Nom de domaine",
         domain_placeholder: "mon-idee.com",
-        domain_cta: "Lancer mon site",
+        domain_cta: "Vérifier",
         hero_img_alt: "Équipe lançant un nouveau projet sur ordinateur",
         hero_caption: "Passez de l'idée au site en ligne dans la journée pour confronter votre offre au marché.",
         kit_title: "Ce que vous recevez",
@@ -722,6 +772,18 @@
         msg_available: "{domain} est disponible — prêt pour préparer votre kit et mettre votre site en ligne.",
         msg_taken: "{domain} semble déjà pris — essayez une autre variante ou une autre extension.",
         msg_error: "Impossible de vérifier {domain} pour le moment. Réessayez dans un instant."
+        ,launch_cta: "Lancer mon site",
+        brief_title: "Décrivez votre idée",
+        brief_intro: "Quatre réponses, puis vous obtenez le texte à donner à Gemini ou ChatGPT pour créer votre site.",
+        brief_activity: "Votre activité en une phrase",
+        brief_audience: "Vos clients",
+        brief_tone: "Ton du site",
+        brief_lang: "Langue du site",
+        tone_pro: "Professionnel", tone_warm: "Chaleureux", tone_modern: "Moderne",
+        brief_cta: "Créer mon prompt",
+        prompt_help: "Copiez ce texte, collez-le dans Gemini ou ChatGPT, puis envoyez-nous le fichier HTML obtenu.",
+        copy_cta: "Copier le prompt", copied: "Copié",
+        msg_brief_empty: "Décrivez votre activité en une phrase."
       },
       en: {
         doc_title: "leadlike — Have a business idea? Pick a domain name, launch your site today.",
@@ -733,7 +795,7 @@
         hero_subtitle: "Type your domain name and start right away with a complete kit — copy, keywords, and free-to-use photos — put live so you can test your idea in the real world.",
         domain_label: "Domain name",
         domain_placeholder: "my-idea.com",
-        domain_cta: "Launch my site",
+        domain_cta: "Check",
         hero_img_alt: "Team launching a new project on a laptop",
         hero_caption: "Go from idea to live site today and put your offer in front of real people.",
         kit_title: "What you get",
@@ -780,6 +842,18 @@
         msg_available: "{domain} is available — ready to prepare your kit and launch your site.",
         msg_taken: "{domain} appears to be taken — try another name or extension.",
         msg_error: "Could not check {domain} right now. Please try again in a moment."
+        ,launch_cta: "Launch my site",
+        brief_title: "Describe your idea",
+        brief_intro: "Four answers, then you get the text to give Gemini or ChatGPT to build your site.",
+        brief_activity: "Your business in one sentence",
+        brief_audience: "Your customers",
+        brief_tone: "Site tone",
+        brief_lang: "Site language",
+        tone_pro: "Professional", tone_warm: "Friendly", tone_modern: "Modern",
+        brief_cta: "Create my prompt",
+        prompt_help: "Copy this text, paste it into Gemini or ChatGPT, then send us the HTML file you get.",
+        copy_cta: "Copy prompt", copied: "Copied",
+        msg_brief_empty: "Describe your business in one sentence."
       }
     };
 
@@ -836,12 +910,87 @@
       return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/.test(domain);
     }
 
+    const launchBtn = document.getElementById("launchBtn");
+    const launchPanel = document.getElementById("launchPanel");
+    const briefForm = document.getElementById("briefForm");
+    const promptBox = document.getElementById("promptBox");
+    const promptOut = document.getElementById("promptOut");
+    let checkedDomain = "";
+
+    function resetLaunch() {
+      checkedDomain = "";
+      launchBtn.hidden = true;
+      launchPanel.hidden = true;
+      promptBox.hidden = true;
+    }
+    domainInput.addEventListener("input", resetLaunch);
+
+    launchBtn.addEventListener("click", () => {
+      launchBtn.hidden = true;
+      launchPanel.hidden = false;
+      document.getElementById("bActivity").focus();
+    });
+
+    function buildPrompt(domain, activity, audience, tone, lang) {
+      if (lang === "en") {
+        return `Create the complete website for my new business, as ONE self-contained HTML file (HTML + CSS + minimal JavaScript, no framework, responsive).
+
+Domain name: ${domain}
+Business: ${activity}
+Customers: ${audience || "general public"}
+Tone: ${tone}
+Language: English
+
+Include: a header with the brand name, a hero with a clear headline and one call-to-action, 3 benefit blocks, a short "how it works" section, a contact form (name, email, message) that opens the visitor's email app, a short FAQ, and a footer with © 2026 ${domain}.
+Rules: invent no testimonials, numbers, prices, awards or customer names. Use only free-to-use photos from Pexels (direct image URLs) and add a small credit line in the footer. Add a title, a meta description and a canonical link to https://${domain}/. Return only the complete HTML file.`;
+      }
+      return `Crée le site internet complet de ma nouvelle activité, en UN SEUL fichier HTML autonome (HTML + CSS + JavaScript minimal, sans framework, adapté au mobile).
+
+Nom de domaine : ${domain}
+Activité : ${activity}
+Clients : ${audience || "grand public"}
+Ton : ${tone}
+Langue : français
+
+Contenu : un en-tête avec le nom de la marque, une bannière avec un titre clair et un seul bouton d'action, 3 blocs d'avantages, une courte section « comment ça marche », un formulaire de contact (nom, e-mail, message) qui ouvre la messagerie du visiteur, une courte FAQ, et un pied de page © 2026 ${domain}.
+Règles : n'invente aucun témoignage, chiffre, prix, récompense ni nom de client. Utilise uniquement des photos libres de droits de Pexels (adresses directes des images) et ajoute une ligne de crédit en pied de page. Ajoute un titre, une meta description et un lien canonique vers https://${domain}/. Renvoie uniquement le fichier HTML complet.`;
+    }
+
+    briefForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const activity = document.getElementById("bActivity").value.trim();
+      if (!activity) {
+        document.getElementById("bActivity").focus();
+        domainFeedback.className = "domain-feedback err";
+        domainFeedback.textContent = t("msg_brief_empty");
+        return;
+      }
+      promptOut.value = buildPrompt(
+        checkedDomain,
+        activity,
+        document.getElementById("bAudience").value.trim(),
+        document.getElementById("bTone").value,
+        document.getElementById("bLang").value
+      );
+      promptBox.hidden = false;
+      promptOut.focus();
+      promptOut.select();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("copyBtn");
+      try { await navigator.clipboard.writeText(promptOut.value); } catch (_) { promptOut.select(); document.execCommand("copy"); }
+      btn.textContent = t("copied");
+      setTimeout(() => { btn.textContent = t("copy_cta"); }, 1500);
+    });
+
     domainForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const domain = normalizeDomain(domainInput.value);
       domainInput.value = domain;
 
       domainFeedback.className = "domain-feedback";
+      resetLaunch();
 
       if (!domain) {
         domainFeedback.classList.add("err");
@@ -876,6 +1025,8 @@
         if (available) {
           domainFeedback.classList.add("ok");
           domainFeedback.textContent = t("msg_available", { domain });
+          checkedDomain = domain;
+          launchBtn.hidden = false;
         } else {
           domainFeedback.classList.add("err");
           domainFeedback.textContent = t("msg_taken", { domain });
