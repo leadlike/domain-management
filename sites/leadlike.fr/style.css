@@ -9,3 +9,8 @@ nav a{margin-left:18px;text-decoration:none;color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin:24px 0 48px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}.card h3{margin:0 0 8px}
 h2{font-size:28px;margin:48px 0 8px}footer{padding:32px 20px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:48px}
+.start{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.start input{flex:1;min-width:240px;font:inherit;padding:14px 16px;border:2px solid var(--line);border-radius:10px}
+.start input:focus{outline:none;border-color:var(--acc)}.start button{font:inherit;border:0;cursor:pointer}
+#res{min-height:28px;margin:6px 0;font-weight:600}.ok{color:#15803d}.ko{color:#b91c1c}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.steps li:before{content:counter(s);display:block;font-weight:800;font-size:26px;color:var(--acc)}

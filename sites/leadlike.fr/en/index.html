@@ -1,11 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leadlike – Salesforce consulting and turnkey websites</title><meta name="description" content="Leadlike: certified Salesforce architect. CRM consulting, integrations and websites with domain, DNS and hosting included.">
+<title>Leadlike – Your website live in minutes, on your own domain</title><meta name="description" content="Type your domain name: Leadlike builds your site and handles the domain, DNS, design and renewals.">
 <link rel="canonical" href="https://leadlike.fr/en/"><link rel="alternate" hreflang="fr" href="https://leadlike.fr/"><link rel="alternate" hreflang="en" href="https://leadlike.fr/en/">
 <link rel="stylesheet" href="/style.css"></head><body>
-<header><a class="logo" href="/en/">lead<span>like</span></a><nav><a href="#services">Services</a><a href="#contact">Contact</a><a href="/">Français</a><a href="https://github.com/leadlike">GitHub</a></nav></header>
-<main><section class="hero"><h1>Salesforce consulting, and your website live in minutes.</h1><p>Leadlike helps small businesses and nonprofits: well-designed Salesforce CRM, automation, integrations, and a professional website with domain, DNS, design and renewals handled for you.</p><p><a class="btn" href="#contact">Request a quote</a></p></section>
-<h2 id="services">Services</h2><div class="grid">
-<div class="card"><h3>Salesforce architecture</h3><p>Audit, design and delivery of Salesforce projects by an architect with 15+ years of experience.</p></div><div class="card"><h3>Integrations and APIs</h3><p>Connecting Salesforce to your tools: forms, email, billing, apps.</p></div>
-<div class="card"><h3>Turnkey websites</h3><p>Fast, secure site with forms wired to your CRM, in French, Hebrew or English.</p></div><div class="card"><h3>Domain management</h3><p>Registration, DNS, HTTPS and renewals: never think about it again.</p></div></div>
-<h2 id="contact">Let's talk about your project</h2><p>Email contact@leadlike.fr describing what you need.</p></main>
-<footer>© 2026 Leadlike · Maxime Seligman · Jerusalem</footer></body></html>
+<header><a class="logo" href="/en/">lead<span>like</span></a><nav><a href="#how">How it works</a><a href="/">Français</a></nav></header>
+<main><section class="hero"><h1>Type your domain name. Your site goes live.</h1><p>Domain, DNS, hosting, design and renewals: all handled for you.</p>
+<form class="start" id="f"><input id="d" name="d" placeholder="mysite.com" autocomplete="off" autocapitalize="off" required><button class="btn" type="submit">Create my site</button></form>
+<div id="res" aria-live="polite"></div></section>
+<h2 id="how">How it works</h2><ol class="steps"><li>You type your domain name</li><li>We check it is free, or that you own it</li><li>We generate the design and content</li><li>Your site is live and the domain renews itself</li></ol>
+</main>
+<footer>© 2026 Leadlike</footer>
+<script>
+var f=document.getElementById('f'),r=document.getElementById('res');
+f.addEventListener('submit',function(e){e.preventDefault();var d=document.getElementById('d').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');r.className='';r.textContent='…';
+fetch('/api/check?d='+encodeURIComponent(d)).then(function(x){return x.json()}).then(function(j){
+if(j.status==='available'){r.className='ok';r.textContent=d+' — Available: we can build your site'}else if(j.status==='taken'){r.className='ko';r.textContent=d+' — Already taken: try another name'}else{r.textContent=d+' — Could not check, please retry'}}).catch(function(){r.textContent='Could not check, please retry'})});
+</script></body></html>

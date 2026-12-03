@@ -1,11 +1,17 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Leadlike – Conseil Salesforce et sites web clé en main</title><meta name="description" content="Leadlike : architecte Salesforce certifié, conseil CRM, intégrations et création de sites web avec nom de domaine, DNS et hébergement inclus.">
+<title>Leadlike – Votre site web en quelques minutes, avec votre nom de domaine</title><meta name="description" content="Tapez votre nom de domaine : Leadlike crée votre site, gère le domaine, le DNS, le design et le renouvellement.">
 <link rel="canonical" href="https://leadlike.fr/"><link rel="alternate" hreflang="fr" href="https://leadlike.fr/"><link rel="alternate" hreflang="en" href="https://leadlike.fr/en/">
 <link rel="stylesheet" href="/style.css"></head><body>
-<header><a class="logo" href="/">lead<span>like</span></a><nav><a href="#services">Services</a><a href="#contact">Contact</a><a href="/en/">English</a><a href="https://github.com/leadlike">GitHub</a></nav></header>
-<main><section class="hero"><h1>Conseil Salesforce, et votre site en ligne en quelques minutes.</h1><p>Leadlike accompagne les PME et associations : CRM Salesforce bien conçu, automatisations, intégrations, et site web professionnel avec nom de domaine, DNS, design et renouvellement gérés pour vous.</p><p><a class="btn" href="#contact">Demander un devis</a></p></section>
-<h2 id="services">Services</h2><div class="grid">
-<div class="card"><h3>Architecture Salesforce</h3><p>Audit, conception et pilotage de projets Salesforce par un architecte avec plus de 15 ans d'expérience.</p></div><div class="card"><h3>Intégrations et API</h3><p>Connexion de Salesforce à vos outils : formulaires, e-mail, facturation, applications.</p></div>
-<div class="card"><h3>Sites web clé en main</h3><p>Site rapide et sécurisé, formulaires reliés à votre CRM, en français, hébreu ou anglais.</p></div><div class="card"><h3>Gestion de domaines</h3><p>Enregistrement, DNS, HTTPS et renouvellement : vous n'y pensez plus.</p></div></div>
-<h2 id="contact">Parlons de votre projet</h2><p>Écrivez à contact@leadlike.fr en décrivant votre besoin.</p></main>
-<footer>© 2026 Leadlike · Maxime Seligman · Jerusalem</footer></body></html>
+<header><a class="logo" href="/">lead<span>like</span></a><nav><a href="#how">Comment ça marche</a><a href="/en/">English</a></nav></header>
+<main><section class="hero"><h1>Tapez votre nom de domaine. Votre site est en ligne.</h1><p>Domaine, DNS, hébergement, design et renouvellement : tout est géré pour vous.</p>
+<form class="start" id="f"><input id="d" name="d" placeholder="monsite.fr" autocomplete="off" autocapitalize="off" required><button class="btn" type="submit">Créer mon site</button></form>
+<div id="res" aria-live="polite"></div></section>
+<h2 id="how">Comment ça marche</h2><ol class="steps"><li>Vous tapez votre nom de domaine</li><li>On vérifie qu'il est libre ou qu'il est à vous</li><li>On génère le design et le contenu</li><li>Votre site est en ligne, le domaine se renouvelle tout seul</li></ol>
+</main>
+<footer>© 2026 Leadlike</footer>
+<script>
+var f=document.getElementById('f'),r=document.getElementById('res');
+f.addEventListener('submit',function(e){e.preventDefault();var d=document.getElementById('d').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/\/.*$/,'');r.className='';r.textContent='…';
+fetch('/api/check?d='+encodeURIComponent(d)).then(function(x){return x.json()}).then(function(j){
+if(j.status==='available'){r.className='ok';r.textContent=d+' — Disponible : on peut créer votre site'}else if(j.status==='taken'){r.className='ko';r.textContent=d+' — Déjà pris : essayez un autre nom'}else{r.textContent=d+' — Vérification impossible, réessayez'}}).catch(function(){r.textContent='Vérification impossible, réessayez'})});
+</script></body></html>
