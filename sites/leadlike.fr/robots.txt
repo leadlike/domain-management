@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://leadlike.fr/sitemap.xml
