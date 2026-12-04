@@ -1,5 +1,11 @@
 import html, os
 B=[
+dict(slug="soiree-entre-amis-houmous",date="2022-05-26",dl="26 mai 2022",title="Une soirée entre amis autour du houmous, dans un jardin de Jérusalem",img="table-houmous.jpg",alt="Une table de jardin de nuit : bols de houmous aux pois chiches, bouteilles de vin et verres",cat="Gastronomie",
+ lead="Certains des meilleurs plans de Jérusalem n'ont pas d'adresse : une table, un jardin, des amis et du houmous.",
+ body=["Le 26 mai 2022, tard dans la soirée, j'étais autour d'une grande table dans un jardin, à l'ouest de Jérusalem, avec des amis. Sur la table : des bols de houmous aux pois chiches, du pain, des verres, du vin et quelques bouteilles. La nuit était douce, les arbres faisaient de l'ombre, et la conversation allait bon train.",
+ "Je ne montre pas les visages de mes amis : je te garde le plus beau, la table. Ce genre de soirée est, pour moi, l'une des vraies saveurs de Jérusalem : on se retrouve, on partage, on se sert dans le plat commun, et on prolonge la soirée.",
+ "Mon conseil : si tu as un jardin, un balcon ou même un coin de terrasse, invite tes amis à partager un plat simple, comme un bon houmous avec du pain tiède. Pas besoin de plus : la bonne humeur fait le reste."],
+ fb="Les meilleurs plans de Jérusalem n'ont pas toujours d'adresse ! Le 26 mai 2022, une grande table dans un jardin, du houmous aux pois chiches, du pain et des amis. Une soirée simple et chaleureuse, comme je les aime. Maxime"),
 dict(slug="emek-refaim-german-colony",date="2017-09-24",dl="24 septembre 2017",title="Emek Refaim, la rue de la Colonie allemande",img="emek-refaim-tablier.jpg",alt="Un mannequin d'enfant portant un tablier orange avec une phrase en hébreu vocalisé, dans un restaurant d'Emek Refaim",cat="Gastronomie",
  lead="Emek Refaim, c'est la rue où l'on vient pour flâner, déjeuner, prendre un café, et toujours tomber sur un détail qui fait sourire.",
  body=["Le 24 septembre 2017, en fin d'après-midi, je me promenais dans la rue Emek Refaim, quand j'ai croisé ce petit mannequin en tablier orange, avec une phrase en hébreu vocalisé écrite en grandes lettres blanches. J'aime ces détails de vitrine qui donnent le ton d'un lieu : ici, la cuisine est prise avec humour. Je n'ai pas le nom de l'établissement, mais ma photo me place dans la rue.",
