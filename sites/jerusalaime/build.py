@@ -53,12 +53,13 @@ dict(slug="fresque-vegetale-cafe-mamilla",date="2023-12-23",t="20:11",dl="23 dé
  "Ce que j'aime dans cette fresque : elle mélange la peinture et la matière. Les feuilles sortent du mur, et l'on a presque envie de les toucher. C'est une manière simple de transformer un café en jardin, même en plein hiver.",
  "Je n'ai pas le nom du café sous la main, mais je te raconte l'endroit tel que ma photo me le montre. Mon conseil : à Jérusalem, entre deux visites, entre dans un café et regarde les murs, il y a souvent un artiste derrière."],
  fb="Quand un mur devient un jardin ! Le 23 décembre 2023, dans un café de Jérusalem, près de Mamilla : une fresque avec une chevelure de vraies feuilles et une marguerite. De l'art à savourer avec son café. Maxime"),
-dict(slug="le-jerusalem-post-une-institution",date="2018-08-30",dl="30 août 2018",title="Le Jerusalem Post, une institution née bien avant l'État",img=None,alt="",cat="Culture",
+dict(slug="le-jerusalem-post-une-institution",date="2018-08-30",dl="30 août 2018",title="Le Jerusalem Post, une institution née bien avant l'État",img="skyline.jpg",alt="Coucher de soleil orangé sur les toits et les tours de Jérusalem",cat="Culture",
  lead="Il y a des journaux qui accompagnent une ville depuis si longtemps qu'ils font partie de son décor. À Jérusalem, c'en est un.",
- body=["Le 30 août 2018, en début de soirée, je me suis arrêté devant un grand tableau encadré : une œuvre colorée, peinte sur une vieille une de journal, avec en en-tête The Palestine Post. C'est ce nom que portait le Jerusalem Post avant 1950.",
- "Le journal a été fondé le 1er décembre 1932, sous le Mandat britannique, par Gershon Agron, sous le nom de The Palestine Post. Le premier jour, il a été tiré à 1 200 exemplaires. Il a pris le nom de The Jerusalem Post en 1950, deux ans après la déclaration d'indépendance. Il est donc né bien avant la création de l'État, et il a changé de nom en même temps que le pays changeait de visage.",
- "Je trouve beau qu'un journal puisse devenir une œuvre d'art, et qu'une simple une, mise sous verre et sous lumière, raconte quatre-vingt-dix ans d'histoire d'une ville. Mon conseil d'amoureux de Jérusalem : quand tu te promènes dans le centre, lève les yeux vers les vitrines et les galeries, tu y trouveras souvent de petites merveilles. Et si tu lis l'anglais, offre-toi un exemplaire du Jerusalem Post pour ton café du matin."],
- fb="Le Jerusalem Post, une institution à Jérusalem, bien avant la création de l'État ! Fondé le 1er décembre 1932 sous le nom de The Palestine Post, il a pris son nom actuel en 1950. Le 30 août 2018, j'ai croisé cette œuvre colorée peinte sur une vieille une. Quand l'histoire d'un journal devient de l'art. Maxime"),
+ body=["Le 30 août 2018, en début de soirée, je me suis arrêté devant un grand tableau encadré : une œuvre pleine de couleurs, peinte sur une vieille une de journal, avec un titre immense sur la naissance de l'État d'Israël. J'ai souri, j'ai sorti mon téléphone, et je suis resté là un bon moment, comme devant un vieil ami qu'on retrouve par surprise.",
+ "Ce journal, c'est le Jerusalem Post. Il a été fondé le 1er décembre 1932, sous le Mandat britannique, par Gershon Agron. Le premier jour, il a été tiré à 1 200 exemplaires. Il a pris le nom de The Jerusalem Post en 1950, deux ans après la déclaration d'indépendance. Autrement dit, il est né bien avant l'État, et il a grandi avec lui.",
+ "Ce que j'aime, c'est qu'un journal, objet fait pour être lu en dix minutes puis oublié, puisse devenir une œuvre d'art qu'on met sous verre et sous lumière. Moi qui passe ma vie devant des écrans, j'avoue une tendresse particulière pour le papier qui sent l'encre. Je me suis même surpris à chercher la page des mots croisés. Vieux réflexe, vieille tendresse.",
+ "Mon conseil d'amoureux de Jérusalem : quand tu te promènes dans le centre, lève les yeux vers les vitrines et les galeries, tu y trouveras souvent de petites merveilles. Et si tu lis l'anglais, offre-toi un exemplaire du Jerusalem Post pour ton café du matin. Ça fait tout de suite très institution."],
+ fb="Le Jerusalem Post, une institution à Jérusalem, bien avant la création de l'État ! Fondé le 1er décembre 1932 sous le Mandat britannique, il a pris son nom actuel en 1950. Le 30 août 2018, je suis tombé sur cette œuvre colorée peinte sur une vieille une de journal. Quand le papier devient de l'art. Maxime"),
 dict(slug="blue-hall-music-concert",date="2018-01-13",dl="13 janvier 2018",title="Une soirée de musique live au Blue Hall, place de la Musique",img="blue-hall.jpg",alt="Un concert sur la scène du Blue Hall Music : une chanteuse à la guitare classique, un guitariste et un percussionniste",cat="Culture",
  lead="À Jérusalem, la nuit, il y a un endroit où la musique ne s'arrête pas : le Blue Hall, au cœur de la place de la Musique.",
  body=["Le 13 janvier 2018, en fin de soirée, j'étais au Blue Hall Music, au centre-ville de Jérusalem. Sur scène : une chanteuse avec sa guitare classique, un guitariste, un percussionniste. Un concert intime, à quelques mètres des artistes, avec cette lumière de scène bleue et rose que j'aime tant. Gloire à la musique, à Jérusalem !",
@@ -94,7 +95,7 @@ dict(slug="tramway-de-jerusalem",date="2013-10-31",dl="31 octobre 2013",title="L
  "Pourquoi je te le recommande ? Parce que c'est la façon la plus simple, la plus économique et la plus agréable de découvrir le centre de Jérusalem. Pas besoin de plan compliqué : tu montes, tu t'assois, et tu laisses la ville se dérouler. Un conseil d'amoureux de Jérusalem : à l'heure de pointe, prévois un peu de patience, et surtout garde un œil sur les arrêts, car on arrive vite à destination.",
  "Et toi, quel est ton souvenir du tramway ? Raconte-moi ta première rame dans les commentaires de la page Facebook."],
  fb="Jérusalem se visite aussi en tramway ! Le 31 octobre 2013, j'ai croisé cette rame près de la rue Jaffa, sous un grand soleil. La ligne rouge, ouverte en 2011, dessert la rue Jaffa, le marché Mahane Yehuda et le Pont des Cordes. Le moyen le plus simple de traverser la ville sans voiture. Maxime"),
-dict(slug="jardin-de-lumieres-en-hiver",date="2023-01-26",dl="26 janvier 2023",title="Des lumières d'hiver dans un jardin de Jérusalem",img=None,alt="",cat="Sorties",
+dict(slug="jardin-de-lumieres-en-hiver",date="2023-01-26",dl="26 janvier 2023",title="Des lumières d'hiver dans un jardin de Jérusalem",img="jardin-lumieres.jpg",alt="Un arbre enguirlandé de petites lumières blanches et bleues dans un jardin de Jérusalem, le soir",cat="Sorties",
  lead="L'hiver à Jérusalem, ce sont des nuits fraîches, un ciel limpide et, parfois, des jardins qui s'illuminent.",
  body=["Le 26 janvier 2023, en fin d'après-midi, j'ai pris une photo dans un jardin de Jérusalem : des troncs d'arbres enveloppés de guirlandes blanches, des éclairages bleus entre les branches, un muret de pierre. En plein hiver, ça donne envie de se promener.",
  "Les coordonnées de ma photo me placent près du Jardin botanique de Givat Ram, qui fait partie de l'Université hébraïque et dont le nouveau jardin a été ouvert en 1954. Chaque hiver, un festival de lumières y est organisé le soir. Je te raconte ce que montre ma photo et ce que j'ai pu vérifier, sans rien inventer de plus : si tu y vas, tu trouveras sans doute des parcours lumineux à travers les arbres.",
@@ -107,14 +108,14 @@ dict(slug="shuk-mahane-yehuda-la-nuit",date="2023-07-02",dl="2 juillet 2023",tit
  "Mon conseil : viens en fin de journée, au moment où la lumière change, quand les rideaux des étals se baissent et que les terrasses se remplissent. Prends le temps de te perdre dans les petites rues, et laisse-toi tenter par ce qui sent bon. Le jeudi soir est connu pour être le plus animé.",
  "Le shuk est aussi desservi par le tramway, ce qui est bien pratique pour rentrer sans voiture. Et toi, quelle est ton allée préférée ?"],
  fb="Le shuk Mahane Yehuda, la nuit tombée ! Le 2 juillet 2023, vers 22 heures, des guirlandes lumineuses au-dessus de la ruelle et une ambiance de fête. Ouvert en 1887, le marché est devenu l'un des cœurs de la vie nocturne de Jérusalem. Mon conseil : viens en fin de journée, quand la lumière change. Maxime"),
-dict(slug="concert-a-la-piscine-du-sultan",date="2023-08-17",t="18:45",dl="17 août 2023",title="Un concert d'été à la Piscine du Sultan",img=None,alt="",cat="Culture",
+dict(slug="concert-a-la-piscine-du-sultan",date="2023-08-17",t="18:45",dl="17 août 2023",title="Un concert d'été à la Piscine du Sultan",img="piscine-sultan.jpg",alt="La foule devant la scène illuminée d'un concert d'été à la Piscine du Sultan, de nuit",cat="Culture",
  lead="Un soir d'été, une scène éclairée, et les remparts de la Vieille Ville en toile de fond : difficile de faire plus Jérusalem.",
  body=["Le 17 août 2023, en fin de soirée, j'étais au concert de la Piscine du Sultan, juste au pied des remparts de la Vieille Ville. Une soirée d'été comme on les aime à Jérusalem.",
  "Le lieu était un bassin d'eau d'époque ottomane, remis en état au XVIe siècle sous Soliman le Magnifique. Un amphithéâtre y a été aménagé en 1981, et il a été inauguré par un concert de l'Orchestre philharmonique d'Israël dirigé par Leonard Bernstein. C'est aujourd'hui l'une des grandes salles de concert en plein air de Jérusalem, surtout en été.",
  "Ce soir-là, une foule immense, une scène éclairée de violet et de rose, des guirlandes lumineuses tendues au-dessus de la vallée. Quand la musique démarre dans un tel décor, il est difficile de ne pas être ému.",
  "Mon conseil : arrive en avance pour profiter de l'atmosphère, prends une petite veste pour la fraîcheur du soir, et vérifie la programmation à l'avance, car les concerts affichent vite complet."],
  fb="Un concert d'été à la Piscine du Sultan, au pied des remparts de la Vieille Ville ! Le 17 août 2023, une scène éclairée de violet et de rose, des guirlandes au-dessus de la vallée. Un bassin ottoman devenu amphithéâtre, inauguré en 1981 avec Leonard Bernstein. Une soirée inoubliable. Maxime"),
-dict(slug="le-pont-des-cordes",date="2023-11-25",dl="25 novembre 2023",title="Le Pont des Cordes, un soir de novembre",img=None,alt="",cat="Sorties",
+dict(slug="le-pont-des-cordes",date="2023-11-25",dl="25 novembre 2023",title="Le Pont des Cordes, un soir de novembre",img="pont-des-cordes.jpg",alt="Le Pont des Cordes de Jérusalem illuminé de lignes lumineuses violettes et bleues, de nuit",cat="Sorties",
  lead="Il y a des soirs où Jérusalem me fait simplement sourire. Celui-ci en fait partie.",
  body=["Le 25 novembre 2023, un peu après 18 heures, je suis passé devant le Pont des Cordes alors que la nuit tombait et qu'il brillait déjà de toutes ses lumières. Je ne m'en lasse pas.",
  "Ce pont suspendu a été dessiné par l'architecte espagnol Santiago Calatrava et inauguré en 2008. Son mât incliné s'élève à 118 mètres, et sa silhouette rappelle la harpe du roi David. Ses lumières LED ont été renouvelées en 2020, et le soir, c'est un vrai spectacle.",
@@ -128,7 +129,7 @@ dict(slug="gare-yitzhak-navon",date="2024-01-03",dl="3 janvier 2024",title="La g
  "Elle porte le nom de Yitzhak Navon, cinquième président d'Israël et enfant de Jérusalem. C'est le terminus du train rapide Tel-Aviv–Jérusalem, que l'on rejoint en une grosse demi-heure.",
  "Mon conseil d'amoureux de Jérusalem : prévois quelques minutes de marge avant ton train, et profite du trajet. Quand on arrive en haut, la ville est là."],
  fb="La gare de Jérusalem la plus profonde ! Le 3 janvier 2024, devant le grand « I ♥ JLM » lumineux de la gare Yitzhak Navon, dont les quais sont à 80 mètres sous la rue. On y descend et on en remonte par escalators et ascenseurs rapides, et on arrive au bout à Jérusalem. Maxime"),
-dict(slug="mamilla-un-soir-d-hiver",date="2024-01-06",dl="6 janvier 2024",title="Mamilla un soir d'hiver : girafes en pierre blanche et guirlandes",img=None,alt="",cat="Sorties",
+dict(slug="mamilla-un-soir-d-hiver",date="2024-01-06",dl="6 janvier 2024",title="Mamilla un soir d'hiver : girafes en pierre blanche et guirlandes",img="mamilla-hiver.jpg",alt="Guirlandes lumineuses au-dessus de la rue piétonne de Mamilla, un soir d'hiver à Jérusalem",cat="Sorties",
  lead="Un samedi soir de janvier, une rue piétonne, de la pierre de Jérusalem et des guirlandes lumineuses : Mamilla en hiver est un enchantement.",
  body=["Un samedi soir de janvier, j'ai flâné dans l'avenue Mamilla, à deux pas de la porte de Jaffa. J'adore cette rue le soir, quand les guirlandes s'allument au-dessus des façades de pierre de Jérusalem.",
  "C'est une rue piétonne d'environ 600 mètres, dessinée par l'architecte Moshe Safdie et ouverte en 2007-2008, avec une centaine de boutiques, de cafés et de restaurants. Elle relie la porte de Jaffa au centre-ville.",
@@ -137,25 +138,66 @@ dict(slug="mamilla-un-soir-d-hiver",date="2024-01-06",dl="6 janvier 2024",title=
  fb="Mamilla un soir d'hiver ! Le 6 janvier 2024, une rue piétonne, de la pierre de Jérusalem et des guirlandes lumineuses, à deux pas de la porte de Jaffa. Et sur le chemin, des girafes et des zèbres en statues. Une jolie sortie pour finir la semaine. Maxime"),
 ]
 B.sort(key=lambda b:(b["date"],b.get("t","")))
-CSS="""body{font-family:Georgia,'Times New Roman',serif;margin:0;background:#fbf7f0;color:#2b2622;line-height:1.7}
-header{background:#e8c38a;padding:28px 20px;text-align:center}header a{color:#4a2f12;text-decoration:none}
-h1{margin:0;font-size:2.2rem}.tag{margin:6px 0 0;font-style:italic}
-main{max-width:760px;margin:0 auto;padding:24px 18px}
-article.card{background:#fff;border-radius:10px;padding:18px;margin:18px 0;box-shadow:0 1px 6px rgba(0,0,0,.08)}
-article.card h2{margin:4px 0 8px}.d{color:#8a5a2b;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
-img{max-width:100%;border-radius:8px}footer{text-align:center;padding:30px;color:#7a6d60}a{color:#9a5d1b}
-.lead{font-size:1.15rem;font-weight:bold}.sign{font-style:italic}"""
-def page(title,body,desc):
-    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><style>{CSS}</style></head><body><header><a href="/"><h1>Jerusalaime</h1><p class="tag">Les meilleurs plans de Jérusalem, par Maxime</p></a></header><main>{body}</main><footer>© Maxime — Jerusalaime · <a href="https://www.facebook.com/jerusalaime">Page Facebook</a></footer></body></html>"""
-cards=[]
-for b in B:
-    im=(f'<p><img src="/img/{b["img"]}" alt="{html.escape(b["alt"])}"></p>' if b["img"] else "")+(f'<p><img src="/img/{b["img2"]}" alt="{html.escape(b["alt2"])}"></p>' if b.get("img2") else "")
+import json,html,os
+from PIL import Image
+SITE="https://jerusalaime.pages.dev"
+GROUPS={"Pierres & quartiers":["tramway-de-jerusalem","rue-hillel","jerusalem-en-fauteuil-roulant","emek-refaim-german-colony","mamilla-un-soir-d-hiver","dejeuners-equipe-web-school-mamilla"],
+"Jardins & parenthèses vertes":["zurich-garden-jerusalem","jardin-de-lumieres-en-hiver"],
+"Musique & culture":["blue-hall-music-concert","musee-de-la-musique-hebraique","concert-a-la-piscine-du-sultan","le-jerusalem-post-une-institution"],
+"Nuits & lumières":["shuk-mahane-yehuda-la-nuit","lion-de-lumieres","le-pont-des-cordes","gare-yitzhak-navon","la-premiere-gare-jerusalem"],
+"Tables & bonnes adresses":["berlin-burger-mamilla","fresque-vegetale-cafe-mamilla","soiree-entre-amis-houmous"]}
+G={sl:g for g,l in GROUPS.items() for sl in l}
+QUARTIER={"emek-refaim-german-colony":"Emek Refaim (Colonie allemande)","rue-hillel":"Rue Hillel, centre-ville","mamilla-un-soir-d-hiver":"Avenue Mamilla","dejeuners-equipe-web-school-mamilla":"Mamilla","berlin-burger-mamilla":"Mamilla","fresque-vegetale-cafe-mamilla":"Mamilla","shuk-mahane-yehuda-la-nuit":"Marché Mahane Yehuda","gare-yitzhak-navon":"Près de la gare routière centrale","le-pont-des-cordes":"Entrée ouest de Jérusalem","la-premiere-gare-jerusalem":"La Première Gare","tramway-de-jerusalem":"Centre-ville"}
+for b in B: b["g"]=G.get(b["slug"],"Jérusalem")
+# images -> webp
+for f in os.listdir("img"):
+    if f.endswith(".jpg"):
+        im=Image.open("img/"+f).convert("RGB");im.thumbnail((1200,1200));im.save("img/"+f[:-4]+".webp","WEBP",quality=78)
+def W(n):return "/img/"+n[:-4]+".webp"
+CSS="""*{box-sizing:border-box}body{font-family:Georgia,'Times New Roman',serif;margin:0;background:#fbf7f0;color:#2b2622;line-height:1.75}
+a{color:#9a5d1b}nav.top{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:#fff;border-bottom:1px solid #eadcc6;position:sticky;top:0;z-index:5}
+nav.top a{text-decoration:none;color:#4a2f12}nav.top .logo{font-size:1.4rem;font-weight:bold}nav.top span a{margin-left:18px;font-size:.95rem}
+.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;background:#2b2622 center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(20,12,4,.85))}
+.hero div{position:relative;color:#fff;max-width:900px;padding:40px 24px;margin:0 auto;width:100%}.hero h1{font-size:2.6rem;margin:0 0 10px;line-height:1.15}.hero p{font-size:1.15rem;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding:30px 20px}h2.sec{font-size:1.7rem;margin:38px 0 6px;color:#4a2f12}
+.une{display:grid;grid-template-columns:2fr 1fr;gap:18px}.une .big{grid-row:span 2}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.09);display:flex;flex-direction:column}
+.card img{width:100%;height:210px;object-fit:cover;display:block;border-radius:0}.big img{height:430px}
+.card div{padding:14px 16px}.card h3{margin:4px 0 6px;font-size:1.2rem}.card h3 a{color:#2b2622;text-decoration:none}.card p{margin:0;font-size:.95rem}
+.d{color:#8a5a2b;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.filters button{border:1px solid #d9b98a;background:#fff;border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer}.filters button.on{background:#e8c38a;color:#4a2f12}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.about{display:flex;gap:22px;align-items:center;background:#fff;border-radius:12px;padding:22px;margin-top:40px;box-shadow:0 1px 8px rgba(0,0,0,.09)}.about img{width:150px;height:150px;border-radius:50%;object-fit:cover}
+article.post{max-width:760px;margin:0 auto;padding:26px 18px}article.post h1{font-size:2.1rem;line-height:1.2;margin:6px 0 10px}img.full{width:100%;border-radius:10px;margin:10px 0}
+.lead{font-size:1.2rem;font-weight:bold}.sign{font-style:italic}.rep{background:#f3e6cf;border-left:5px solid #c98a3b;border-radius:8px;padding:12px 18px;margin:28px 0}.rep h2{margin:0 0 6px;font-size:1.1rem}.rep ul{margin:0;padding-left:20px}
+.pn{display:flex;justify-content:space-between;gap:12px;margin:26px 0;font-size:.95rem}.pn a{max-width:48%}
+footer{text-align:center;padding:30px;color:#7a6d60}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.une{grid-template-columns:1fr}.big img{height:260px}.hero h1{font-size:1.9rem}.about{flex-direction:column;text-align:center}}"""
+def page(title,body,desc,url,img=None,extra="",hero=""):
+    og=f'<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{url}">'+(f'<meta property="og:image" content="{SITE}{img}">' if img else "")
+    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{SITE}{url}">{og}{extra}<style>{CSS}</style></head><body><nav class="top"><a class="logo" href="/">Jerusalaime</a><span><a href="/#billets">Tous les billets</a><a href="/#apropos">À propos</a><a href="https://www.facebook.com/jerusalaime">Facebook</a></span></nav>{hero}{body}<footer>© Maxime — Jerusalaime · Les meilleurs plans de Jérusalem</footer></body></html>"""
+def card(b,big=False):
+    return f'<article class="card{" big" if big else ""}" data-g="{html.escape(b["g"])}"><a href="/{b["slug"]}/"><img loading="lazy" src="{W(b["img"])}" alt="{html.escape(b["alt"])}"></a><div><p class="d">{b["dl"]} · {html.escape(b["g"])}</p><h3><a href="/{b["slug"]}/">{html.escape(b["title"])}</a></h3><p>{html.escape(b["lead"])}</p></div></article>'
+bys={b["slug"]:b for b in B}
+for i,b in enumerate(B):
+    prv=B[i-1] if i else None;nxt=B[i+1] if i+1<len(B) else None
+    ims="".join(f'<img class="full" src="{W(x)}" alt="{html.escape(a)}">' for x,a in [(b["img"],b["alt"])]+([(b["img2"],b["alt2"])] if b.get("img2") else []))
     paras="".join(f"<p>{html.escape(p)}</p>" for p in b["body"])
-    art=f'<p class="d">{b["dl"]} · {b["cat"]}</p><h1 style="font-size:1.9rem">{html.escape(b["title"])}</h1><p class="lead">{html.escape(b["lead"])}</p>{im}{paras}<p class="sign">Maxime</p><p><a href="/">← Tous les billets</a></p>'
+    rep=[f'Date de ma photo : {b["dl"]}',f'Ambiance : {b["g"]}']+([f'Quartier : {QUARTIER[b["slug"]]}'] if b["slug"] in QUARTIER else [])
+    repb='<aside class="rep"><h2>Repères</h2><ul>'+"".join(f"<li>{html.escape(r)}</li>" for r in rep)+'</ul></aside>'
+    pn='<div class="pn">'+(f'<a href="/{prv["slug"]}/">← Souvenir précédent<br>{prv["dl"]}</a>' if prv else "<span></span>")+(f'<a href="/{nxt["slug"]}/" style="text-align:right">Souvenir suivant →<br>{nxt["dl"]}</a>' if nxt else "<span></span>")+'</div>'
+    art=f'<article class="post"><p class="d">{b["dl"]} · {html.escape(b["g"])}</p><h1>{html.escape(b["title"])}</h1><p class="lead">{html.escape(b["lead"])}</p>{ims}{paras}<p class="sign">Maxime</p>{repb}{pn}<p><a href="/#billets">← Tous les billets</a></p></article>'
+    ld=json.dumps({"@context":"https://schema.org","@type":"BlogPosting","headline":b["title"],"datePublished":b["date"],"author":{"@type":"Person","name":"Maxime"},"image":SITE+W(b["img"]),"inLanguage":"fr","description":b["lead"]},ensure_ascii=False)
     os.makedirs(b["slug"],exist_ok=True)
-    open(f'{b["slug"]}/index.html','w').write(page(b["title"]+" — Jerusalaime",art,b["lead"]))
-    cards.append(f'<article class="card"><p class="d">{b["dl"]} · {b["cat"]}</p><h2><a href="/{b["slug"]}/">{html.escape(b["title"])}</a></h2><p>{html.escape(b["lead"])}</p></article>')
-open("index.html","w").write(page("Jerusalaime — les meilleurs plans de Jérusalem","<p>Bienvenue ! Je suis Maxime, amoureux de Jérusalem. Voici mes billets, du plus ancien au plus récent, chacun daté du jour de ma photo.</p>"+"".join(cards),"Les meilleurs plans de Jérusalem et de ses environs, racontés par Maxime."))
-open("robots.txt","w").write("User-agent: *\nAllow: /\n")
-import json;json.dump(B,open("posts.json","w"),ensure_ascii=False,indent=1)
-print([b["slug"] for b in B])
+    open(f'{b["slug"]}/index.html','w').write(page(b["title"]+" — Jerusalaime",art,b["lead"],f'/{b["slug"]}/',W(b["img"]),f'<script type="application/ld+json">{ld}</script>'))
+une=[bys["gare-yitzhak-navon"],bys["lion-de-lumieres"],bys["le-pont-des-cordes"]]
+hero_html=f'<header class="hero" style="background-image:url({W("pont-des-cordes.jpg")})"><div><h1>Lumières de Jérusalem : mes plans, mes photos, mes coups de cœur</h1><p>Je suis Maxime. Je me promène à Jérusalem depuis des années, téléphone à la main et sourire aux lèvres. Voici mes billets, avec les vraies photos et les vraies dates.</p></div></header>'
+btns='<button class="on" data-f="">Tout</button>'+"".join(f'<button data-f="{html.escape(g)}">{html.escape(g)}</button>' for g in GROUPS)
+js="<script>document.querySelectorAll('.filters button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var f=b.dataset.f;document.querySelectorAll('.grid .card').forEach(function(c){c.style.display=(!f||c.dataset.g===f)?'':'none'})}})</script>"
+body=f'<div class="wrap"><h2 class="sec">À la une</h2><div class="une">{card(une[0],True)}{card(une[1])}{card(une[2])}</div><h2 class="sec" id="billets">Tous les billets, dans l\'ordre chronologique</h2><div class="filters">{btns}</div><div class="grid">{"".join(card(b) for b in B)}</div><section class="about" id="apropos"><img src="{W("rue-hillel.jpg")}" alt="Rue Hillel à Jérusalem"><div><h2 style="margin-top:0">À propos</h2><p>Je m\'appelle Maxime, je vis à Jérusalem et je la raconte telle que je la vis : un peu d\'humour, beaucoup de lumière, des gens, des tables, de la musique et des pavés (surtout en fauteuil roulant, où ils ont leur mot à dire). Chaque billet est daté du jour réel de ma photo. Tu retrouves aussi tout ça sur ma <a href="https://www.facebook.com/jerusalaime">page Facebook</a>.</p></div></section></div>{js}'
+open("index.html","w").write(page("Jerusalaime — Lumières de Jérusalem : mes plans et mes photos",body,"Carnet photo de Jérusalem par Maxime : plans, lumières, musique, tables et récits datés, avec de vraies photos.","/",W("pont-des-cordes.jpg"),hero=hero_html))
+open("robots.txt","w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+SITE+'/</loc></url>'+"".join(f'<url><loc>{SITE}/{b["slug"]}/</loc><lastmod>{b["date"]}</lastmod></url>' for b in B)+'</urlset>')
+json.dump(B,open("posts.json","w"),ensure_ascii=False,indent=1)
+print(len(B))
