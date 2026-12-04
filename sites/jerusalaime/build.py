@@ -1,5 +1,12 @@
 import html, os
 B=[
+dict(slug="zurich-garden-jerusalem",date="2017-04-12",dl="12 avril 2017",title="Le Jardin de Zurich, sur les pentes du mont Sion",img="zurich-garden.jpg",alt="Un grand eucalyptus et des arches de pierre ancienne sur une pelouse verte, dans le Jardin de Zurich",cat="Sorties",
+ lead="À Jérusalem, il suffit de descendre un peu pour trouver de l'herbe, des arbres et de vieilles pierres : bienvenue au Jardin de Zurich.",
+ body=["Le 12 avril 2017, en fin de matinée, j'ai pris cette photo sous un grand eucalyptus, devant de vieux murs de pierre percés d'arches. Au premier plan, de l'herbe bien verte, un vrai luxe en plein cœur de Jérusalem. Pour respecter la vie privée des personnes que l'on voit au loin, je n'ai gardé que le décor.",
+ "Le Jardin de Zurich se trouve sur les pentes sud-ouest du mont Sion, à l'endroit où celui-ci rejoint la vallée de la Géhenne (Hinnom). Il fait partie des jardins créés autour de la Vieille Ville à partir de 1977, grâce à la Fondation de Jérusalem. Ces espaces verts forment une ceinture de parcs autour des remparts.",
+ "Pourquoi je te le recommande : c'est un endroit calme, avec de l'ombre, de l'herbe pour s'asseoir et une vue sur les vieilles pierres. On y vient pour pique-niquer, souffler un peu, ou marcher entre les remparts et la vallée.",
+ "Mon conseil : apporte un plaid, une bouteille d'eau et un livre, et laisse Jérusalem se mettre au rythme de ta promenade."],
+ fb="Le Jardin de Zurich, sur les pentes du mont Sion ! Le 12 avril 2017, un grand eucalyptus, de l'herbe bien verte et de vieilles arches de pierre, au cœur de Jérusalem. Un coin calme pour pique-niquer ou souffler un peu. Maxime"),
 dict(slug="lion-de-lumieres",date="2023-08-17",t="18:11",dl="17 août 2023",title="Un lion de lumières au pied des remparts : les décorations lumineuses de Jérusalem",img="lion-lumineux.jpg",alt="Un grand lion couvert de guirlandes lumineuses devant un mur de pierre, près des remparts de la Vieille Ville",cat="Art",
  lead="Quand la nuit tombe, Jérusalem sort ses lumières. Ce soir-là, c'est un lion géant qui m'attendait.",
  body=["Le 17 août 2023, un peu après 21 heures, j'ai croisé ce lion de lumières, la tête levée, devant un mur de pierre de Jérusalem. Il est entièrement recouvert de petites ampoules, qui dessinent sa crinière, ses pattes et sa queue. En arrière-plan, on devine les remparts de la Vieille Ville et leurs guirlandes.",
