@@ -6,25 +6,25 @@ B.sort(key=lambda b:(b["date"],b.get("t","")))
 SITE="https://jerusalaime.pages.dev"
 TODAY="2026-12-04"
 LANGS=["fr","en","he"]
-GROUPS={"nuits":["shuk-mahane-yehuda-la-nuit","lion-de-lumieres","le-pont-des-cordes","gare-yitzhak-navon","la-premiere-gare-jerusalem"],
+GROUPS={"nuits":["juin-2023-ma-tentative-ratee-de-quitter-jerusalem","shuk-mahane-yehuda-la-nuit","lion-de-lumieres","le-pont-des-cordes","gare-yitzhak-navon","la-premiere-gare-jerusalem"],
 "pierres":["tramway-de-jerusalem","rue-hillel","jerusalem-en-fauteuil-roulant","emek-refaim-german-colony","mamilla-un-soir-d-hiver","dejeuners-equipe-web-school-mamilla"],
 "jardins":["zurich-garden-jerusalem","jardin-de-lumieres-en-hiver"],
 "culture":["blue-hall-music-concert","musee-de-la-musique-hebraique","concert-a-la-piscine-du-sultan","le-jerusalem-post-une-institution"],
 "tables":["berlin-burger-mamilla","fresque-vegetale-cafe-mamilla","soiree-entre-amis-houmous"]}
 GKEY={s:k for k,l in GROUPS.items() for s in l}
 ZONE={s:"ouest" for s in ["le-pont-des-cordes","gare-yitzhak-navon"]}
-TAGS={"tramway-de-jerusalem":["Jérusalem","Tramway","CentreVille"],"zurich-garden-jerusalem":["Jérusalem","Jardin","MontSion"],"emek-refaim-german-colony":["Jérusalem","EmekRefaim","ColonieAllemande","Gastronomie"],
+TAGS={"juin-2023-ma-tentative-ratee-de-quitter-jerusalem":["Jérusalem","Netanya","Souvenirs"],"tramway-de-jerusalem":["Jérusalem","Tramway","CentreVille"],"zurich-garden-jerusalem":["Jérusalem","Jardin","MontSion"],"emek-refaim-german-colony":["Jérusalem","EmekRefaim","ColonieAllemande","Gastronomie"],
 "blue-hall-music-concert":["Jérusalem","Musique","Concert"],"jerusalem-en-fauteuil-roulant":["Jérusalem","Accessibilité","CentreVille"],"dejeuners-equipe-web-school-mamilla":["Jérusalem","Mamilla","Gastronomie"],
 "le-jerusalem-post-une-institution":["Jérusalem","Culture","Histoire"],"la-premiere-gare-jerusalem":["Jérusalem","PremièreGare","Gastronomie","Soirée"],"soiree-entre-amis-houmous":["Jérusalem","Gastronomie","Amis"],
 "musee-de-la-musique-hebraique":["Jérusalem","Musique","Musée"],"jardin-de-lumieres-en-hiver":["Jérusalem","Jardin","Lumières","Hiver"],"shuk-mahane-yehuda-la-nuit":["Jérusalem","Shuk","Lumières","Gastronomie"],
 "lion-de-lumieres":["Jérusalem","Lumières","Art","VieilleVille"],"concert-a-la-piscine-du-sultan":["Jérusalem","Musique","Concert","VieilleVille"],"le-pont-des-cordes":["Jérusalem","Architecture","Lumières"],
 "berlin-burger-mamilla":["Jérusalem","Mamilla","Gastronomie"],"fresque-vegetale-cafe-mamilla":["Jérusalem","Mamilla","Art"],"gare-yitzhak-navon":["Jérusalem","Architecture","Train"],"mamilla-un-soir-d-hiver":["Jérusalem","Mamilla","Lumières","Hiver"],"rue-hillel":["Jérusalem","CentreVille","Architecture"]}
-TAGTR={"Jérusalem":("Jérusalem","Jerusalem","ירושלים"),"Tramway":("Tramway","LightRail","רכבתקלה"),"CentreVille":("CentreVille","Downtown","מרכזהעיר"),"Jardin":("Jardin","Garden","גן"),"MontSion":("MontSion","MountZion","הרציון"),
+TAGTR={"Netanya":("Netanya","Netanya","נתניה"),"Souvenirs":("Souvenirs","Memories","זכרונות"),"Jérusalem":("Jérusalem","Jerusalem","ירושלים"),"Tramway":("Tramway","LightRail","רכבתקלה"),"CentreVille":("CentreVille","Downtown","מרכזהעיר"),"Jardin":("Jardin","Garden","גן"),"MontSion":("MontSion","MountZion","הרציון"),
 "EmekRefaim":("EmekRefaim","EmekRefaim","עמקרפאים"),"ColonieAllemande":("ColonieAllemande","GermanColony","המושבההגרמנית"),"Gastronomie":("Gastronomie","Food","אוכל"),"Musique":("Musique","Music","מוזיקה"),"Concert":("Concert","Concert","הופעה"),
 "Accessibilité":("Accessibilité","Accessibility","נגישות"),"Mamilla":("Mamilla","Mamilla","ממילא"),"Culture":("Culture","Culture","תרבות"),"Histoire":("Histoire","History","היסטוריה"),"PremièreGare":("PremièreGare","FirstStation","התחנההראשונה"),
 "Soirée":("Soirée","Evening","ערב"),"Amis":("Amis","Friends","חברים"),"Musée":("Musée","Museum","מוזיאון"),"Lumières":("Lumières","Lights","אורות"),"Hiver":("Hiver","Winter","חורף"),"Shuk":("Shuk","Shuk","שוק"),"Art":("Art","Art","אמנות"),
 "VieilleVille":("VieilleVille","OldCity","העירהעתיקה"),"Architecture":("Architecture","Architecture","אדריכלות"),"Train":("Train","Train","רכבת")}
-QUART={"emek-refaim-german-colony":("Emek Refaim (Colonie allemande)","Emek Refaim (German Colony)","עמק רפאים (המושבה הגרמנית)"),"rue-hillel":("Rue Hillel, centre-ville","Hillel Street, downtown","רחוב הלל, מרכז העיר"),
+QUART={"juin-2023-ma-tentative-ratee-de-quitter-jerusalem":("Terrasses du centre de Jérusalem","Terraces in central Jerusalem","מרפסות במרכז ירושלים"),"emek-refaim-german-colony":("Emek Refaim (Colonie allemande)","Emek Refaim (German Colony)","עמק רפאים (המושבה הגרמנית)"),"rue-hillel":("Rue Hillel, centre-ville","Hillel Street, downtown","רחוב הלל, מרכז העיר"),
 "mamilla-un-soir-d-hiver":("Avenue Mamilla","Mamilla Avenue","שדרות ממילא"),"dejeuners-equipe-web-school-mamilla":("Mamilla","Mamilla","ממילא"),"berlin-burger-mamilla":("Mamilla","Mamilla","ממילא"),"fresque-vegetale-cafe-mamilla":("Mamilla","Mamilla","ממילא"),
 "shuk-mahane-yehuda-la-nuit":("Marché Mahane Yehuda","Mahane Yehuda Market","שוק מחנה יהודה"),"gare-yitzhak-navon":("Près de la gare routière centrale","Near the Central Bus Station","ליד התחנה המרכזית"),
 "le-pont-des-cordes":("Entrée ouest de Jérusalem","Western entrance to Jerusalem","הכניסה המערבית לירושלים"),"la-premiere-gare-jerusalem":("La Première Gare","The First Station","התחנה הראשונה"),"tramway-de-jerusalem":("Centre-ville","Downtown","מרכז העיר")}
