@@ -1,5 +1,24 @@
 import html, os
 B=[
+dict(slug="dejeuners-equipe-web-school-mamilla",date="2018-07-29",dl="29 juillet 2018",title="Les déjeuners d'équipe Web School, en terrasse à Mamilla",img="terrasse-mamilla.jpg",alt="Une terrasse de pierre de Jérusalem à Mamilla, avec une statue, un petit arbre en pot et des vitrines",cat="Gastronomie",
+ lead="Un bon projet se construit aussi autour d'une table. Chez Web School, les déjeuners d'équipe étaient un rendez-vous que j'aimais beaucoup.",
+ body=["Le 29 juillet 2018, en fin de matinée, j'étais en terrasse à Mamilla avec l'équipe de Web School. Autour de la table, on échangeait sur le programme, les élèves et les prochaines étapes. Je ne publie pas les visages de mes collègues, mais je te montre le décor : la pierre claire de Jérusalem, une statue, un petit arbre en pot, et le soleil de l'été.",
+ "Ce que j'aime dans ces déjeuners : on parle de transformation digitale sans quitter la ville qu'on aime. Mamilla se prête bien à ce genre de rendez-vous, avec ses terrasses, sa rue piétonne et ses façades de pierre. On s'y retrouve facilement, quel que soit le quartier d'où l'on vient.",
+ "Mon conseil : pour réunir une équipe, rien de tel qu'une table en terrasse un jour de beau temps. On réfléchit mieux, on se parle plus simplement, et les idées viennent toutes seules."],
+ fb="Les déjeuners d'équipe Web School, en terrasse à Mamilla ! Le 29 juillet 2018, un beau soleil d'été, la pierre de Jérusalem et une équipe qui parle de transformation digitale autour d'une table. Rien de tel pour faire avancer un projet. Maxime"),
+dict(slug="berlin-burger-mamilla",date="2023-12-23",t="18:50",dl="23 décembre 2023",title="Berlin Burger à Mamilla : un diner des années 80 aux murs de canettes",img="canettes.jpg",img2="wash-your-sins.jpg",alt="Un mur de canettes de boissons israéliennes, anciennes et actuelles, sur des étagères jaunes",alt2="Néon « Wash your sins » au-dessus d'un petit lavabo violet et de miroirs ronds",cat="Gastronomie",
+ lead="Un mur de canettes, des néons, des couleurs partout : à Mamilla, le Berlin Burger fait voyager dans un diner d'un autre temps.",
+ body=["Le 23 décembre 2023, en début de soirée, j'ai poussé la porte du Berlin Burger, sur l'avenue Mamilla. Ce qui m'a frappé tout de suite : un mur entier de canettes de boissons israéliennes, rangées sur des étagères jaune vif. Certaines marques existent encore, d'autres ont disparu, et c'est un vrai petit musée de nostalgie.",
+ "Le restaurant évoque un diner des années 1980, avec beaucoup de couleurs et de néons, d'après la presse locale. La carte est courte : environ sept burgers, dont une version végétarienne, un burger de poulet croustillant et plusieurs burgers de bœuf. L'adresse est au 13 de l'avenue Mamilla, et l'établissement est casher, sous la supervision du rabbinat de Jérusalem. Il appartient aux mêmes propriétaires que le restaurant Luciana, également à Mamilla.",
+ "Mon coup de cœur : les détails. Jusque dans les toilettes, un néon rouge au-dessus d'un lavabo violet vous invite à laver vos péchés. J'ai pris cette photo le 6 janvier 2024, quand je suis revenu à Mamilla, et elle m'a fait sourire.",
+ "Mon conseil : viens le soir, prends le temps de lever les yeux vers le mur de canettes, et amuse-toi à reconnaître les marques de ton enfance."],
+ fb="Un diner des années 80 en plein Mamilla ! Le 23 décembre 2023, au Berlin Burger : un mur entier de canettes israéliennes, des néons et des couleurs partout. Et un petit néon qui t'invite à laver tes péchés. Maxime"),
+dict(slug="fresque-vegetale-cafe-mamilla",date="2023-12-23",t="20:11",dl="23 décembre 2023",title="Une fresque végétale dans un café de Jérusalem",img="fresque.jpg",alt="Fresque murale : un visage de femme couronné d'une chevelure de feuillage et une marguerite devant la bouche, entre des feuilles de monstera",cat="Art",
+ lead="Quand un mur devient un jardin : une chevelure de vraies feuilles, une marguerite, et toute une jungle peinte autour.",
+ body=["Le 23 décembre 2023, un peu après 22 heures, j'ai pris cette photo dans un café de Jérusalem, à quelques centaines de mètres de l'avenue Mamilla. Sur le mur du fond : une fresque très réussie, où un visage de femme est couronné d'une chevelure de feuillage véritable, une marguerite devant la bouche, au milieu de grandes feuilles de monstera.",
+ "Ce que j'aime dans cette fresque : elle mélange la peinture et la matière. Les feuilles sortent du mur, et l'on a presque envie de les toucher. C'est une manière simple de transformer un café en jardin, même en plein hiver.",
+ "Je n'ai pas le nom du café sous la main, mais je te raconte l'endroit tel que ma photo me le montre. Mon conseil : à Jérusalem, entre deux visites, entre dans un café et regarde les murs, il y a souvent un artiste derrière."],
+ fb="Quand un mur devient un jardin ! Le 23 décembre 2023, dans un café de Jérusalem, près de Mamilla : une fresque avec une chevelure de vraies feuilles et une marguerite. De l'art à savourer avec son café. Maxime"),
 dict(slug="le-jerusalem-post-une-institution",date="2018-08-30",dl="30 août 2018",title="Le Jerusalem Post, une institution née bien avant l'État",img=None,alt="",cat="Culture",
  lead="Il y a des journaux qui accompagnent une ville depuis si longtemps qu'ils font partie de son décor. À Jérusalem, c'en est un.",
  body=["Le 30 août 2018, en début de soirée, je me suis arrêté devant un grand tableau encadré : une œuvre colorée, peinte sur une vieille une de journal, avec en en-tête The Palestine Post. C'est ce nom que portait le Jerusalem Post avant 1950.",
@@ -83,7 +102,7 @@ dict(slug="mamilla-un-soir-d-hiver",date="2024-01-06",dl="6 janvier 2024",title=
  "Mon conseil : promène-toi sans te presser, entre dans une boutique ou deux, et finis par un café en terrasse si le temps le permet. La vue sur les remparts n'est jamais loin."],
  fb="Mamilla un soir d'hiver ! Le 6 janvier 2024, une rue piétonne, de la pierre de Jérusalem et des guirlandes lumineuses, à deux pas de la porte de Jaffa. Et sur le chemin, des girafes et des zèbres en statues. Une jolie sortie pour finir la semaine. Maxime"),
 ]
-B.sort(key=lambda b:b["date"])
+B.sort(key=lambda b:(b["date"],b.get("t","")))
 CSS="""body{font-family:Georgia,'Times New Roman',serif;margin:0;background:#fbf7f0;color:#2b2622;line-height:1.7}
 header{background:#e8c38a;padding:28px 20px;text-align:center}header a{color:#4a2f12;text-decoration:none}
 h1{margin:0;font-size:2.2rem}.tag{margin:6px 0 0;font-style:italic}
@@ -96,7 +115,7 @@ def page(title,body,desc):
     return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><style>{CSS}</style></head><body><header><a href="/"><h1>Jerusalaime</h1><p class="tag">Les meilleurs plans de Jérusalem, par Maxime</p></a></header><main>{body}</main><footer>© Maxime — Jerusalaime · <a href="https://www.facebook.com/jerusalaime">Page Facebook</a></footer></body></html>"""
 cards=[]
 for b in B:
-    im=f'<p><img src="/img/{b["img"]}" alt="{html.escape(b["alt"])}"></p>' if b["img"] else ""
+    im=(f'<p><img src="/img/{b["img"]}" alt="{html.escape(b["alt"])}"></p>' if b["img"] else "")+(f'<p><img src="/img/{b["img2"]}" alt="{html.escape(b["alt2"])}"></p>' if b.get("img2") else "")
     paras="".join(f"<p>{html.escape(p)}</p>" for p in b["body"])
     art=f'<p class="d">{b["dl"]} · {b["cat"]}</p><h1 style="font-size:1.9rem">{html.escape(b["title"])}</h1><p class="lead">{html.escape(b["lead"])}</p>{im}{paras}<p class="sign">Maxime</p><p><a href="/">← Tous les billets</a></p>'
     os.makedirs(b["slug"],exist_ok=True)
