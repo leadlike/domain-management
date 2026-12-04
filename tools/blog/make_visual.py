@@ -7,6 +7,9 @@ import sys, math, os
 from PIL import Image, ImageDraw, ImageFont
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 LOGO = Image.open(os.path.join(os.path.dirname(__file__), 'logo-leadlike.png')).convert('RGB')
+from PIL import ImageChops
+_bb = ImageChops.difference(LOGO, Image.new('RGB', LOGO.size, (255, 255, 255))).getbbox()
+LOGO = LOGO.crop(_bb) if _bb else LOGO
 FB = '/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf'
 FM = '/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf'
 YEL, COR, WHITE = (255, 225, 0), (255, 107, 87), (255, 255, 255)
@@ -36,7 +39,7 @@ def build(w, h, title, sub, accent, cta=''):
     d.ellipse((w - 330 * s, -260 * s, w + 330 * s, 340 * s), fill=a1) if sq else d.ellipse((w - 250 * s, -300 * s, w + 350 * s, 300 * s), fill=a1)
     d.ellipse((-260 * s, h - 170 * s, 200 * s, h + 300 * s), fill=a2) if sq else d.ellipse((-230 * s, h - 40 * s, 40 * s, h + 230 * s), fill=a2)
     d.ellipse((w - 130 * s, h * 0.42, w + 20 * s, h * 0.42 + 150 * s), fill=a2 if a1 == YEL else YEL)
-    spark(d, w - 150 * s, h * (0.74 if sq else 0.45), 60 * s, WHITE); spark(d, (150 if sq else 440) * s, (150 if sq else 100) * s, 40 * s, YEL)
+    spark(d, w - (100 if sq else 150) * s, h * (0.69 if sq else 0.45), (45 if sq else 60) * s, WHITE); spark(d, (150 if sq else 440) * s, (150 if sq else 100) * s, 40 * s, YEL)
     f = ImageFont.truetype(FM, int(34 * s))
     d.rounded_rectangle((70 * s, 70 * s, 400 * s, 134 * s), radius=int(32 * s), fill=WHITE)
     d.text((235 * s, 102 * s), "L'idée du jour", font=f, fill=(0, 114, 188), anchor='mm')
@@ -47,15 +50,15 @@ def build(w, h, title, sub, accent, cta=''):
     bb = d.multiline_textbbox((70 * s, ty), title, font=ft, spacing=int(12 * s))
     fs = ImageFont.truetype(FM, int(40 * s) if sq else int(26 * s))
     d.text((70 * s, bb[3] + (30 if sq else 22) * s), sub, font=fs, fill=YEL)
-    lw = int(520 * s) if sq else int(330 * s)
+    lw = int(440 * s) if sq else int(300 * s)
     lg = LOGO.resize((lw, int(lw * LOGO.height / LOGO.width)), Image.LANCZOS)
-    chip = Image.new('RGB', (lw + int(60 * s), lg.height + int(20 * s)), 'white'); chip.paste(lg, (int(30 * s), int(10 * s)))
+    chip = Image.new('RGB', (lw + int(100 * s), lg.height + int(50 * s)), 'white'); chip.paste(lg, (int(50 * s), int(25 * s)))
     mask = Image.new('L', chip.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, *chip.size), radius=int(44 * s), fill=255)
-    im.paste(chip, (int(70 * s) if sq else w - int(70 * s) - chip.size[0], h - int(60 * s) - chip.size[1]), mask)
+    im.paste(chip, ((w - chip.size[0]) // 2 if sq else w - int(70 * s) - chip.size[0], h - int(60 * s) - chip.size[1]), mask)
     if cta:
         fc = ImageFont.truetype(FB, int(40 * s) if sq else int(28 * s))
         if sq:
-            d.text((70 * s, h - 60 * s - chip.size[1] - 40 * s), cta, font=fc, fill=WHITE, anchor='ls')
+            d.text((w / 2, h - 60 * s - chip.size[1] - 40 * s), cta, font=fc, fill=WHITE, anchor='ms')
         else:
             d.text((70 * s, h - 60 * s - chip.size[1] / 2), cta, font=fc, fill=WHITE, anchor='lm')
     return im

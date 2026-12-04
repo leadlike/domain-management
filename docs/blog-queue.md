@@ -16,7 +16,7 @@ Colonnes : article | URL | réseaux (FB = Facebook, IG = Instagram)
 
 | Article | URL | Diffusé |
 | --- | --- | --- |
-| Lancer un side project quand on est salarié | /blog/lancer-un-side-project-quand-on-est-salarie/ | à faire |
+| Lancer un side project quand on est salarié | /blog/lancer-un-side-project-quand-on-est-salarie/ | FB 2026-12-05 ; IG à faire |
 | Galères d'un entrepreneur déterminé : le jour où mon idée « prête en 10 minutes » a pris un virage à 180 degrés | /blog/galeres-idee-prete-en-10-minutes/ | à faire |
 | Une idée, un site, une heure | /blog/une-idee-un-site-une-heure/ | à faire |
 | Écrire son idée en une page : les 6 questions | /blog/ecrire-son-idee-en-six-questions/ | à faire |
