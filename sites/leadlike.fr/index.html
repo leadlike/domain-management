@@ -23,17 +23,17 @@
 
   <style>
     :root {
-      --bg: #faf9f6;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --surface-soft: #f2efe9;
-      --text: #18181b;
-      --muted: #52525b;
-      --accent: #0f766e;
-      --accent-hover: #115e59;
-      --accent-soft: #ccfbf1;
-      --border: #e4e4e7;
+      --surface-soft: #f4f6f8;
+      --text: #3f4245;
+      --muted: #666b70;
+      --accent: #0072bc;
+      --accent-hover: #005a96;
+      --accent-soft: #e6f2fa;
+      --border: #dfe4e8;
       --radius: 14px;
-      --shadow: 0 10px 30px rgba(24, 24, 27, 0.06);
+      --shadow: 0 10px 30px rgba(63, 66, 69, 0.06);
       --max: 1080px;
     }
 
@@ -102,9 +102,15 @@
     }
 
     .brand {
-      font-size: 1.35rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .brand img {
+      display: block;
+      height: 44px;
+      width: auto;
     }
 
     .nav-right {
@@ -554,7 +560,7 @@
 <body>
   <header>
     <div class="container nav-wrap">
-      <a href="#" class="brand">leadlike</a>
+      <a href="#" class="brand" aria-label="leadlike — Accueil"><img src="/logo-leadlike.png" alt="leadlike" width="416" height="93"></a>
       <div class="nav-right">
         <nav class="nav-links" aria-label="Navigation principale">
           <a href="#kit" data-i18n="nav_kit">Ce que tu reçois</a>
