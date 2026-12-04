@@ -1,5 +1,8 @@
 # File d'attente du blog Leadlike
 
+## Billets de Maxime (« Galères d'un entrepreneur déterminé »)
+Un par semaine. Maxime fournit l'anecdote ; sans anecdote fournie, ne pas en inventer de détails personnels, écrire sur un imprévu générique de lancement d'idée et le dire à Maxime.
+
 ## Sujets à écrire (dans l'ordre)
 Maxime ajoute ici ses sujets. Format : `- [ ] Titre | rubrique | angle | objectif lecteur`
 
@@ -14,6 +17,7 @@ Colonnes : article | URL | réseaux (FB = Facebook, IG = Instagram)
 | Article | URL | Diffusé |
 | --- | --- | --- |
 | Lancer un side project quand on est salarié | /blog/lancer-un-side-project-quand-on-est-salarie/ | à faire |
+| Galères d'un entrepreneur déterminé : le jour où mon idée « prête en 10 minutes » a pris un virage à 180 degrés | /blog/galeres-idee-prete-en-10-minutes/ | à faire |
 | Une idée, un site, une heure | /blog/une-idee-un-site-une-heure/ | à faire |
 | Écrire son idée en une page : les 6 questions | /blog/ecrire-son-idee-en-six-questions/ | à faire |
 | Tester une idée sans argent : 5 expériences cette semaine | /blog/tester-une-idee-sans-argent/ | à faire |
