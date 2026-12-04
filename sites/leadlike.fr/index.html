@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="canonical" href="https://leadlike.fr/" />
   <meta name="description" content="Une idée de business ? Choisissez un nom de domaine, recevez textes, mots-clés et photos libres de droits, et lancez votre site aujourd'hui." />
+  <meta property="og:locale" content="fr_FR" />
+  <meta property="og:site_name" content="leadlike" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="leadlike — Une idée de business ? Choisissez un nom de domaine, lancez votre site aujourd&#x27;hui." />
+  <meta property="og:description" content="Une idée de business ? Choisissez un nom de domaine, recevez textes, mots-clés et photos libres de droits, et lancez votre site aujourd&#x27;hui." />
+  <meta property="og:url" content="https://leadlike.fr/" />
+  <meta property="og:image" content="https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="leadlike — Une idée de business ? Choisissez un nom de domaine, lancez votre site aujourd&#x27;hui." />
+  <meta name="twitter:description" content="Une idée de business ? Choisissez un nom de domaine, recevez textes, mots-clés et photos libres de droits, et lancez votre site aujourd&#x27;hui." />
+  <meta name="twitter:image" content="https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1200" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"leadlike","url":"https://leadlike.fr/","inLanguage":"fr"},{"@type":"Organization","name":"leadlike","url":"https://leadlike.fr/","founder":{"@type":"Person","name":"Maxime Seligman"},"sameAs":["https://github.com/leadlike"]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"J'ai une idée mais pas encore de site, puis-je commencer ici ?","acceptedAnswer":{"@type":"Answer","text":"Oui, c'est exactement le point de départ : vous choisissez un nom de domaine disponible et vous lancez une première page claire pour tester votre idée auprès de vrais visiteurs."}},{"@type":"Question","name":"Que contient le kit ?","acceptedAnswer":{"@type":"Answer","text":"Le kit réunit les textes essentiels de votre site, des mots-clés liés à votre activité et des photos libres de droits, le tout mis en ligne sur votre nom de domaine."}},{"@type":"Question","name":"De quel droit sont les photos ?","acceptedAnswer":{"@type":"Answer","text":"Les photos proviennent de banques d'images libres de droits (comme Pexels) et peuvent être utilisées gratuitement sur votre site selon leurs conditions d'utilisation libres."}},{"@type":"Question","name":"Combien de temps faut-il pour être en ligne ?","acceptedAnswer":{"@type":"Answer","text":"L'idée est d'aller vite : vous vérifiez votre nom de domaine, générez votre base et mettez votre site en ligne aujourd'hui pour commencer à tester votre projet sans tarder."}},{"@type":"Question","name":"En quelles langues le site est-il disponible ?","acceptedAnswer":{"@type":"Answer","text":"Le site et l'expérience sont proposés en français et en anglais (FR · EN)."}}]}]}</script>
+
   <title>leadlike — Une idée de business ? Choisissez un nom de domaine, lancez votre site aujourd'hui.</title>
   <style>
     :root {
@@ -401,6 +414,35 @@
       display: none;
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    summary::after {
+      content: "+";
+      font-weight: 700;
+      font-size: 1.3rem;
+      line-height: 1;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    details[open] > summary::after {
+      content: "\2212";
+    }
+
     details p {
       margin: 12px 0 0;
       color: var(--muted);
@@ -487,7 +529,7 @@
 
           <div class="domain-box">
             <form id="domainForm" class="domain-form" novalidate>
-              <label for="domainInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);" data-i18n="domain_label">
+              <label for="domainInput" class="sr-only" data-i18n="domain_label">
                 Nom de domaine
               </label>
               <input
@@ -546,6 +588,7 @@
         <div class="hero-visual">
           <img
             src="https://images.pexels.com/photos/3183150/pexels-photo-3183150.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            width="1200" height="800"
             alt="Équipe lançant un nouveau projet sur ordinateur"
             data-i18n-alt="hero_img_alt"
           />
@@ -568,6 +611,8 @@
           <article class="card">
             <img
               src="https://images.pexels.com/photos/261662/pexels-photo-261662.jpeg?auto=compress&cs=tinysrgb&w=900"
+              width="900" height="600"
+              loading="lazy"
               alt="Carnet et rédaction de textes clairs pour un projet"
               data-i18n-alt="kit_img_1_alt"
             />
@@ -582,6 +627,8 @@
           <article class="card">
             <img
               src="https://images.pexels.com/photos/590022/pexels-photo-590022.jpeg?auto=compress&cs=tinysrgb&w=900"
+              width="900" height="600"
+              loading="lazy"
               alt="Notes et mots-clés pour structurer une activité"
               data-i18n-alt="kit_img_2_alt"
             />
@@ -596,6 +643,8 @@
           <article class="card">
             <img
               src="https://images.pexels.com/photos/1181244/pexels-photo-1181244.jpeg?auto=compress&cs=tinysrgb&w=900"
+              width="900" height="600"
+              loading="lazy"
               alt="Photos libres de droits intégrées au site"
               data-i18n-alt="kit_img_3_alt"
             />
