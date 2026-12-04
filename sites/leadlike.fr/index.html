@@ -86,6 +86,7 @@
     .no-sell .offer-name{margin:8px 0 10px;font-size:1.2rem;font-weight:700;line-height:1.3;letter-spacing:0;max-width:none}
     .no-sell .offer-desc{margin:0;font-size:.95rem;font-weight:500;line-height:1.5;letter-spacing:0;max-width:none}
     .offer-paid .offer-desc{color:#e8f3fb}
+    .no-sell .offer-price.offer-price-sm{font-size:clamp(1.9rem,4.6vw,2.5rem);line-height:1.1;margin-top:16px}
     .offer-arrow{align-self:center;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--coral);color:#fff;font-size:1.5rem;font-weight:800}
     .no-sell .offer-quip{margin:30px auto 0;max-width:640px;font-size:clamp(1.1rem,2.3vw,1.4rem);font-weight:700;line-height:1.4}
     .no-sell .sub{margin-top:14px}
@@ -260,9 +261,9 @@
         <div class="offer">
           <div class="offer-card offer-free">
             <span class="offer-tag" data-i18n="offer_free_tag">Étape 1</span>
-            <p class="offer-price" data-i18n="offer_free_price">Gratuit</p>
+            <p class="offer-price offer-price-sm" data-i18n="offer_free_price">Sans engagement</p>
             <p class="offer-name" data-i18n="offer_free_name">Ton aperçu</p>
-            <p class="offer-desc" data-i18n="offer_free_desc">Tu poses ton idée, tu vois ta page avant de payer quoi que ce soit.</p>
+            <p class="offer-desc" data-i18n="offer_free_desc">Tu poses ton idée et tu vois ta page. Tu t'engages en rien : ni PACS, ni lendemain.</p>
           </div>
           <span class="offer-arrow" aria-hidden="true">→</span>
           <div class="offer-card offer-paid">
@@ -572,11 +573,10 @@
         copied_cta: "Brief copié",
         hero_img_alt: "Équipe lançant un nouveau projet sur ordinateur",
         hero_caption: "Un premier endroit clair pour expliquer ton idée et voir qui accroche vraiment.",
-        nosell_main: "Ton aperçu, c'est cadeau. Ta page en ligne, c'est 99 €. Moins cher qu'un bon resto entre copains. Et au moins, tu pourras t'en payer plein.",
          offer_free_tag: "Étape 1",
-        offer_free_price: "Gratuit",
+        offer_free_price: "Sans engagement",
         offer_free_name: "Ton aperçu",
-        offer_free_desc: "Tu poses ton idée, tu vois ta page avant de payer quoi que ce soit.",
+        offer_free_desc: "Tu poses ton idée et tu vois ta page. Tu t'engages en rien : ni PACS, ni lendemain.",
         offer_paid_tag: "Étape 2",
         offer_paid_price: "99 €",
         offer_paid_name: "Ta page en ligne",
@@ -652,11 +652,10 @@
         copied_cta: "Brief copied",
         hero_img_alt: "Team launching a new project on a laptop",
         hero_caption: "A clean first place to explain your idea and see who actually leans in.",
-        nosell_main: "Your preview is on us. Your page online is €99. Cheaper than a good dinner with friends. And you can actually treat yourself to plenty.",
          offer_free_tag: "Step 1",
-        offer_free_price: "Free",
+        offer_free_price: "No strings",
         offer_free_name: "Your preview",
-        offer_free_desc: "You drop your idea and see your page before paying anything.",
+        offer_free_desc: "You drop your idea and see your page. You commit to nothing: no marriage, no morning after.",
         offer_paid_tag: "Step 2",
         offer_paid_price: "€99",
         offer_paid_name: "Your page, live",
