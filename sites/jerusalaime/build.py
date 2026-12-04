@@ -138,66 +138,99 @@ dict(slug="mamilla-un-soir-d-hiver",date="2024-01-06",dl="6 janvier 2024",title=
  fb="Mamilla un soir d'hiver ! Le 6 janvier 2024, une rue piétonne, de la pierre de Jérusalem et des guirlandes lumineuses, à deux pas de la porte de Jaffa. Et sur le chemin, des girafes et des zèbres en statues. Une jolie sortie pour finir la semaine. Maxime"),
 ]
 B.sort(key=lambda b:(b["date"],b.get("t","")))
-import json,html,os
+import json,html,os,datetime,re
 from PIL import Image
 SITE="https://jerusalaime.pages.dev"
+TODAY="2026-12-04"
 GROUPS={"Pierres & quartiers":["tramway-de-jerusalem","rue-hillel","jerusalem-en-fauteuil-roulant","emek-refaim-german-colony","mamilla-un-soir-d-hiver","dejeuners-equipe-web-school-mamilla"],
 "Jardins & parenthèses vertes":["zurich-garden-jerusalem","jardin-de-lumieres-en-hiver"],
 "Musique & culture":["blue-hall-music-concert","musee-de-la-musique-hebraique","concert-a-la-piscine-du-sultan","le-jerusalem-post-une-institution"],
 "Nuits & lumières":["shuk-mahane-yehuda-la-nuit","lion-de-lumieres","le-pont-des-cordes","gare-yitzhak-navon","la-premiere-gare-jerusalem"],
 "Tables & bonnes adresses":["berlin-burger-mamilla","fresque-vegetale-cafe-mamilla","soiree-entre-amis-houmous"]}
 G={sl:g for g,l in GROUPS.items() for sl in l}
+GSLUG={g:re.sub(r"[^a-z]+","-",g.lower().replace("é","e").replace("è","e")).strip("-") for g in GROUPS}
+TAGS={"tramway-de-jerusalem":["Jérusalem","Tramway","CentreVille"],"zurich-garden-jerusalem":["Jérusalem","Jardin","MontSion"],"emek-refaim-german-colony":["Jérusalem","EmekRefaim","ColonieAllemande","Gastronomie"],
+"blue-hall-music-concert":["Jérusalem","Musique","Concert"],"jerusalem-en-fauteuil-roulant":["Jérusalem","Accessibilité","CentreVille"],"dejeuners-equipe-web-school-mamilla":["Jérusalem","Mamilla","Gastronomie"],
+"le-jerusalem-post-une-institution":["Jérusalem","Culture","Histoire"],"la-premiere-gare-jerusalem":["Jérusalem","PremièreGare","Gastronomie","Soirée"],"soiree-entre-amis-houmous":["Jérusalem","Gastronomie","Amis"],
+"musee-de-la-musique-hebraique":["Jérusalem","Musique","Musée"],"jardin-de-lumieres-en-hiver":["Jérusalem","Jardin","Lumières","Hiver"],"shuk-mahane-yehuda-la-nuit":["Jérusalem","Shuk","Lumières","Gastronomie"],
+"lion-de-lumieres":["Jérusalem","Lumières","Art","VieilleVille"],"concert-a-la-piscine-du-sultan":["Jérusalem","Musique","Concert","VieilleVille"],"le-pont-des-cordes":["Jérusalem","Architecture","Lumières"],
+"berlin-burger-mamilla":["Jérusalem","Mamilla","Gastronomie"],"fresque-vegetale-cafe-mamilla":["Jérusalem","Mamilla","Art"],"gare-yitzhak-navon":["Jérusalem","Architecture","Train"],"mamilla-un-soir-d-hiver":["Jérusalem","Mamilla","Lumières","Hiver"],"rue-hillel":["Jérusalem","CentreVille","Architecture"]}
 QUARTIER={"emek-refaim-german-colony":"Emek Refaim (Colonie allemande)","rue-hillel":"Rue Hillel, centre-ville","mamilla-un-soir-d-hiver":"Avenue Mamilla","dejeuners-equipe-web-school-mamilla":"Mamilla","berlin-burger-mamilla":"Mamilla","fresque-vegetale-cafe-mamilla":"Mamilla","shuk-mahane-yehuda-la-nuit":"Marché Mahane Yehuda","gare-yitzhak-navon":"Près de la gare routière centrale","le-pont-des-cordes":"Entrée ouest de Jérusalem","la-premiere-gare-jerusalem":"La Première Gare","tramway-de-jerusalem":"Centre-ville"}
-for b in B: b["g"]=G.get(b["slug"],"Jérusalem")
-# images -> webp
+MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"]
+for b in B:
+    b["g"]=G.get(b["slug"],"Jérusalem");b["tags"]=TAGS.get(b["slug"],["Jérusalem"]);b["url"]=f'/articles/{b["slug"]}.html'
+    b["min"]=max(1,round(sum(len(p.split()) for p in b["body"]+[b["lead"]])/200))
+    b["seo"]=b["title"] if len(b["title"])<=60 else b["title"][:57].rsplit(" ",1)[0]+"…"
 for f in os.listdir("img"):
     if f.endswith(".jpg"):
         im=Image.open("img/"+f).convert("RGB");im.thumbnail((1200,1200));im.save("img/"+f[:-4]+".webp","WEBP",quality=78)
 def W(n):return "/img/"+n[:-4]+".webp"
-CSS="""*{box-sizing:border-box}body{font-family:Georgia,'Times New Roman',serif;margin:0;background:#fbf7f0;color:#2b2622;line-height:1.75}
-a{color:#9a5d1b}nav.top{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:#fff;border-bottom:1px solid #eadcc6;position:sticky;top:0;z-index:5}
-nav.top a{text-decoration:none;color:#4a2f12}nav.top .logo{font-size:1.4rem;font-weight:bold}nav.top span a{margin-left:18px;font-size:.95rem}
-.hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;background:#2b2622 center/cover}
-.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,rgba(20,12,4,.85))}
-.hero div{position:relative;color:#fff;max-width:900px;padding:40px 24px;margin:0 auto;width:100%}.hero h1{font-size:2.6rem;margin:0 0 10px;line-height:1.15}.hero p{font-size:1.15rem;margin:0}
-.wrap{max-width:1100px;margin:0 auto;padding:30px 20px}h2.sec{font-size:1.7rem;margin:38px 0 6px;color:#4a2f12}
-.une{display:grid;grid-template-columns:2fr 1fr;gap:18px}.une .big{grid-row:span 2}
-.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 8px rgba(0,0,0,.09);display:flex;flex-direction:column}
-.card img{width:100%;height:210px;object-fit:cover;display:block;border-radius:0}.big img{height:430px}
-.card div{padding:14px 16px}.card h3{margin:4px 0 6px;font-size:1.2rem}.card h3 a{color:#2b2622;text-decoration:none}.card p{margin:0;font-size:.95rem}
-.d{color:#8a5a2b;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.filters button{border:1px solid #d9b98a;background:#fff;border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer}.filters button.on{background:#e8c38a;color:#4a2f12}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.about{display:flex;gap:22px;align-items:center;background:#fff;border-radius:12px;padding:22px;margin-top:40px;box-shadow:0 1px 8px rgba(0,0,0,.09)}.about img{width:150px;height:150px;border-radius:50%;object-fit:cover}
-article.post{max-width:760px;margin:0 auto;padding:26px 18px}article.post h1{font-size:2.1rem;line-height:1.2;margin:6px 0 10px}img.full{width:100%;border-radius:10px;margin:10px 0}
-.lead{font-size:1.2rem;font-weight:bold}.sign{font-style:italic}.rep{background:#f3e6cf;border-left:5px solid #c98a3b;border-radius:8px;padding:12px 18px;margin:28px 0}.rep h2{margin:0 0 6px;font-size:1.1rem}.rep ul{margin:0;padding-left:20px}
-.pn{display:flex;justify-content:space-between;gap:12px;margin:26px 0;font-size:.95rem}.pn a{max-width:48%}
-footer{text-align:center;padding:30px;color:#7a6d60}
-@media(max-width:800px){.grid{grid-template-columns:1fr}.une{grid-template-columns:1fr}.big img{height:260px}.hero h1{font-size:1.9rem}.about{flex-direction:column;text-align:center}}"""
-def page(title,body,desc,url,img=None,extra="",hero=""):
-    og=f'<meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{url}">'+(f'<meta property="og:image" content="{SITE}{img}">' if img else "")
-    return f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}"><link rel="canonical" href="{SITE}{url}">{og}{extra}<style>{CSS}</style></head><body><nav class="top"><a class="logo" href="/">Jerusalaime</a><span><a href="/#billets">Tous les billets</a><a href="/#apropos">À propos</a><a href="https://www.facebook.com/jerusalaime">Facebook</a></span></nav>{hero}{body}<footer>© Maxime — Jerusalaime · Les meilleurs plans de Jérusalem</footer></body></html>"""
-def card(b,big=False):
-    return f'<article class="card{" big" if big else ""}" data-g="{html.escape(b["g"])}"><a href="/{b["slug"]}/"><img loading="lazy" src="{W(b["img"])}" alt="{html.escape(b["alt"])}"></a><div><p class="d">{b["dl"]} · {html.escape(b["g"])}</p><h3><a href="/{b["slug"]}/">{html.escape(b["title"])}</a></h3><p>{html.escape(b["lead"])}</p></div></article>'
+def WH(n):
+    w,h=Image.open("img/"+n[:-4]+".webp").size;return w,h
+def esc(x):return html.escape(x,quote=True)
+def tagslug(t):return t
 bys={b["slug"]:b for b in B}
+def related(b):
+    sc=[]
+    for o in B:
+        if o is b:continue
+        s=len(set(o["tags"])&set(b["tags"]))-1+(2 if o["g"]==b["g"] else 0)
+        sc.append((-s,abs((datetime.date.fromisoformat(o["date"])-datetime.date.fromisoformat(b["date"])).days),o["slug"]))
+    sc.sort();return [bys[x[2]] for x in sc[:3]]
+CSS=open("style.css").read() if os.path.exists("style.css") else ""
+def nav(): return '<header class="site"><nav aria-label="Navigation principale"><a class="logo" href="/">Jerusalaime</a><ul><li><a href="/">Accueil</a></li><li><a href="/#thematiques">Thématiques</a></li><li><a href="/#apropos">À propos</a></li><li><a href="/feed.xml">Flux RSS</a></li></ul></nav></header>'
+def foot(): return f'<footer class="site"><p>© Maxime — Jerusalaime · Les meilleurs plans de Jérusalem · <a href="/feed.xml" title="Flux RSS">RSS</a> · <a href="https://www.facebook.com/jerusalaime">Facebook</a></p></footer><div id="toast" role="status" aria-live="polite"></div><script src="/app.js" defer></script>'
+def head(title,desc,url,img,ld,og="website",extra=""):
+    im=f'<meta property="og:image" content="{SITE}{img}"><meta name="twitter:image" content="{SITE}{img}">' if img else ""
+    return f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><meta name="description" content="{esc(desc)}"><link rel="canonical" href="{SITE}{url}"><link rel="alternate" type="application/rss+xml" title="Jerusalaime" href="/feed.xml"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="{og}"><meta property="og:url" content="{SITE}{url}"><meta property="og:locale" content="fr_FR">{im}<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(desc)}">{extra}<script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script></head>'
+def trim(t,n):
+    return t if len(t)<=n else t[:n-1].rsplit(" ",1)[0]+"…"
+def fdate(d):
+    y,m,j=d.split("-");return f"{int(j)} {MOIS[int(m)-1]} {y}"
+def card(b,big=False,first=False):
+    w,h=WH(b["img"])
+    return f'<article class="card" data-g="{esc(b["g"])}" data-tags="{esc(" ".join(b["tags"]))}"><a class="thumb" href="{b["url"]}"><img {"" if first else "loading=\"lazy\" "}src="{W(b["img"])}" width="{w}" height="{h}" alt="{esc(b["alt"])}"></a><div class="cb"><p class="meta"><time datetime="{b["date"]}">{b["dl"]}</time> · {esc(b["g"])} · {b["min"]} min de lecture</p><h3><a href="{b["url"]}">{esc(b["title"])}</a></h3><p>{esc(trim(b["lead"],140))}</p><p class="tags">'+" ".join(f'<a href="/#tag={t}" data-tag="{t}">#{t}</a>' for t in b["tags"][:3])+'</p></div></article>'
+# ---------- articles
 for i,b in enumerate(B):
     prv=B[i-1] if i else None;nxt=B[i+1] if i+1<len(B) else None
-    ims="".join(f'<img class="full" src="{W(x)}" alt="{html.escape(a)}">' for x,a in [(b["img"],b["alt"])]+([(b["img2"],b["alt2"])] if b.get("img2") else []))
-    paras="".join(f"<p>{html.escape(p)}</p>" for p in b["body"])
+    rel=related(b)
+    ims="".join(f'<figure><img src="{W(x)}" width="{WH(x)[0]}" height="{WH(x)[1]}" alt="{esc(a)}"></figure>' for x,a in [(b["img"],b["alt"])]+([(b["img2"],b["alt2"])] if b.get("img2") else []))
+    paras=[esc(p) for p in b["body"]]
+    paras[-1]+=' Dans le même esprit : '+" ; ".join(f'<a href="{r["url"]}">{esc(r["title"])}</a>' for r in rel[:2])+'.'
+    h2=' '.join(f"<p>{p}</p>" for p in paras[:2])+'<h2>Ce que j\'en retiens</h2>'+' '.join(f"<p>{p}</p>" for p in paras[2:]) if len(paras)>2 else ''.join(f"<p>{p}</p>" for p in paras)
     rep=[f'Date de ma photo : {b["dl"]}',f'Ambiance : {b["g"]}']+([f'Quartier : {QUARTIER[b["slug"]]}'] if b["slug"] in QUARTIER else [])
-    repb='<aside class="rep"><h2>Repères</h2><ul>'+"".join(f"<li>{html.escape(r)}</li>" for r in rep)+'</ul></aside>'
-    pn='<div class="pn">'+(f'<a href="/{prv["slug"]}/">← Souvenir précédent<br>{prv["dl"]}</a>' if prv else "<span></span>")+(f'<a href="/{nxt["slug"]}/" style="text-align:right">Souvenir suivant →<br>{nxt["dl"]}</a>' if nxt else "<span></span>")+'</div>'
-    art=f'<article class="post"><p class="d">{b["dl"]} · {html.escape(b["g"])}</p><h1>{html.escape(b["title"])}</h1><p class="lead">{html.escape(b["lead"])}</p>{ims}{paras}<p class="sign">Maxime</p>{repb}{pn}<p><a href="/#billets">← Tous les billets</a></p></article>'
-    ld=json.dumps({"@context":"https://schema.org","@type":"BlogPosting","headline":b["title"],"datePublished":b["date"],"author":{"@type":"Person","name":"Maxime"},"image":SITE+W(b["img"]),"inLanguage":"fr","description":b["lead"]},ensure_ascii=False)
-    os.makedirs(b["slug"],exist_ok=True)
-    open(f'{b["slug"]}/index.html','w').write(page(b["title"]+" — Jerusalaime",art,b["lead"],f'/{b["slug"]}/',W(b["img"]),f'<script type="application/ld+json">{ld}</script>'))
+    pratique='<aside class="rep"><h2>Repères pratiques</h2><ul>'+"".join(f"<li>{esc(r)}</li>" for r in rep)+'</ul></aside>'
+    u=SITE+b["url"];t=esc(b["title"])
+    share=f'<div class="share" aria-label="Partager"><span>Partager :</span><a rel="noopener" target="_blank" href="https://twitter.com/intent/tweet?url={u}&amp;text={t}">X</a><a rel="noopener" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u={u}">Facebook</a><a rel="noopener" target="_blank" href="https://www.linkedin.com/sharing/share-offsite/?url={u}">LinkedIn</a><a rel="noopener" target="_blank" href="https://wa.me/?text={t}%20{u}">WhatsApp</a><a href="mailto:?subject={t}&amp;body={u}">Email</a><button type="button" data-copy="{u}">Copier le lien</button></div>'
+    tags='<p class="tags">'+" ".join(f'<a href="/#tag={x}">#{x}</a>' for x in b["tags"])+'</p>'
+    relh='<section class="related"><h2>À lire aussi</h2><div class="grid">'+"".join(card(r) for r in rel)+'</div></section>'
+    pn='<nav class="pn" aria-label="Articles voisins">'+(f'<a href="{prv["url"]}">← Article précédent<br><small>{esc(prv["title"])}</small></a>' if prv else "<span></span>")+(f'<a class="r" href="{nxt["url"]}">Article suivant →<br><small>{esc(nxt["title"])}</small></a>' if nxt else "<span></span>")+'</nav>'
+    com=f'<section class="comments" id="commentaires" data-page="{b["slug"]}"><h2>Commentaires</h2><p class="muted">Un mot, un souvenir, un conseil ? Les commentaires sont prêts pour Giscus (GitHub Discussions, sans pub ni pistage). En attendant, ce formulaire fonctionne en local, en démo.</p><div id="giscus-slot"></div><form id="cform"><label>Ton prénom<input name="n" required maxlength="40"></label><label>Ton commentaire<textarea name="c" required maxlength="800" rows="4"></textarea></label><button type="submit">Publier (démo locale)</button></form><ul id="clist"></ul></section>'
+    bc=f'<nav class="bc" aria-label="Fil d\'Ariane"><a href="/">Accueil</a> › <a href="/#thematiques">{esc(b["g"])}</a> › <span aria-current="page">{esc(b["title"])}</span></nav>'
+    w,h=WH(b["img"])
+    ld=[{"@context":"https://schema.org","@type":"BlogPosting","headline":b["title"],"description":b["lead"],"datePublished":b["date"],"dateModified":TODAY,"inLanguage":"fr","mainEntityOfPage":u,"author":{"@type":"Person","name":"Maxime","url":SITE+"/#apropos"},"publisher":{"@type":"Person","name":"Maxime"},"image":{"@type":"ImageObject","url":SITE+W(b["img"]),"width":w,"height":h,"caption":b["alt"]},"keywords":", ".join(b["tags"]),"articleSection":b["g"]},
+        {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":SITE+"/"},{"@type":"ListItem","position":2,"name":b["g"],"item":SITE+"/#thematiques"},{"@type":"ListItem","position":3,"name":b["title"],"item":u}]}]
+    body=f'{nav()}<main>{bc}<article class="post"><header><p class="meta"><time datetime="{b["date"]}">{b["dl"]}</time> · {esc(b["g"])} · {b["min"]} min de lecture</p><h1>{t}</h1><p class="lead">{esc(b["lead"])}</p></header>{ims}<div class="txt">{h2}<p class="sign">Maxime</p></div>{pratique}{tags}{share}{pn}</article>{relh}{com}</main>{foot()}'
+    os.makedirs("articles",exist_ok=True)
+    open(f'articles/{b["slug"]}.html','w').write(head((b["seo"] if len(b["seo"]+" | Jerusalaime")>60 else b["seo"]+" | Jerusalaime"),trim((b["lead"]+" Récit et photo datés du "+b["dl"]+", par Maxime, à Jérusalem.") if len(b["lead"])<120 else b["lead"],155),b["url"],W(b["img"]),ld,"article")+"<body>"+body+"</body></html>")
+# ---------- accueil
 une=[bys["gare-yitzhak-navon"],bys["lion-de-lumieres"],bys["le-pont-des-cordes"]]
-hero_html=f'<header class="hero" style="background-image:url({W("pont-des-cordes.jpg")})"><div><h1>Lumières de Jérusalem : mes plans, mes photos, mes coups de cœur</h1><p>Je suis Maxime. Je me promène à Jérusalem depuis des années, téléphone à la main et sourire aux lèvres. Voici mes billets, avec les vraies photos et les vraies dates.</p></div></header>'
-btns='<button class="on" data-f="">Tout</button>'+"".join(f'<button data-f="{html.escape(g)}">{html.escape(g)}</button>' for g in GROUPS)
-js="<script>document.querySelectorAll('.filters button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var f=b.dataset.f;document.querySelectorAll('.grid .card').forEach(function(c){c.style.display=(!f||c.dataset.g===f)?'':'none'})}})</script>"
-body=f'<div class="wrap"><h2 class="sec">À la une</h2><div class="une">{card(une[0],True)}{card(une[1])}{card(une[2])}</div><h2 class="sec" id="billets">Tous les billets, dans l\'ordre chronologique</h2><div class="filters">{btns}</div><div class="grid">{"".join(card(b) for b in B)}</div><section class="about" id="apropos"><img src="{W("rue-hillel.jpg")}" alt="Rue Hillel à Jérusalem"><div><h2 style="margin-top:0">À propos</h2><p>Je m\'appelle Maxime, je vis à Jérusalem et je la raconte telle que je la vis : un peu d\'humour, beaucoup de lumière, des gens, des tables, de la musique et des pavés (surtout en fauteuil roulant, où ils ont leur mot à dire). Chaque billet est daté du jour réel de ma photo. Tu retrouves aussi tout ça sur ma <a href="https://www.facebook.com/jerusalaime">page Facebook</a>.</p></div></section></div>{js}'
-open("index.html","w").write(page("Jerusalaime — Lumières de Jérusalem : mes plans et mes photos",body,"Carnet photo de Jérusalem par Maxime : plans, lumières, musique, tables et récits datés, avec de vraies photos.","/",W("pont-des-cordes.jpg"),hero=hero_html))
+allcards="".join(card(b) for b in B)
+cat_btns='<button class="on" data-f="">Tout</button>'+"".join(f'<button data-f="{esc(g)}">{esc(g)}</button>' for g in GROUPS)
+alltags=sorted({t for b in B for t in b["tags"]})
+tag_btns="".join(f'<a href="#tag={t}" data-tag="{t}">#{t}</a>' for t in alltags)
+hw,hh=WH("pont-des-cordes.jpg")
+hero=f'<section class="hero"><img src="{W("pont-des-cordes.jpg")}" width="{hw}" height="{hh}" alt="Le Pont des Cordes illuminé de lignes lumineuses violettes et bleues, de nuit"><div><h1>Lumières de Jérusalem : mes plans, mes photos, mes coups de cœur</h1><p>Je suis Maxime. Je me promène à Jérusalem téléphone à la main et sourire aux lèvres. Voici mes billets, avec les vraies photos et les vraies dates.</p><p><a class="btn" href="#billets">Voir les billets</a></p></div></section>'
+ae=f'<section class="about" id="apropos"><img src="{W("rue-hillel.jpg")}" width="{WH("rue-hillel.jpg")[0]}" height="{WH("rue-hillel.jpg")[1]}" alt="Rue Hillel à Jérusalem" loading="lazy"><div><h2>À propos de l\'auteur</h2><p>Je m\'appelle Maxime et je vis à Jérusalem. Je raconte la ville telle que je la vis : un peu d\'humour, beaucoup de lumière, des tables, de la musique et des pavés (surtout en fauteuil roulant, où ils ont leur mot à dire).</p><ul class="eeat"><li><strong>Expérience</strong> : chaque billet part d\'une vraie photo, datée du jour réel où je l\'ai prise.</li><li><strong>Expertise</strong> : je connais la ville de l\'intérieur, y compris son accessibilité au quotidien.</li><li><strong>Autorité</strong> : un carnet qui continue ma <a href="https://www.facebook.com/jerusalaime">page Facebook Jerusalaime</a>.</li><li><strong>Fiabilité</strong> : les faits sont vérifiés, aucun visage n\'est publié, aucune politique.</li></ul></div></section>'
+ldh=[{"@context":"https://schema.org","@type":"WebSite","name":"Jerusalaime","url":SITE+"/","inLanguage":"fr","description":"Les meilleurs plans de Jérusalem, racontés par Maxime avec ses vraies photos."},{"@context":"https://schema.org","@type":"Person","name":"Maxime","url":SITE+"/#apropos","sameAs":["https://www.facebook.com/jerusalaime"],"knowsAbout":["Jérusalem","Photographie","Accessibilité"]}]
+home=f'{nav()}<main>{hero}<div class="wrap"><h2 id="a-la-une">À la une</h2><div class="grid une">{"".join(card(x,first=(j==0)) for j,x in enumerate(une))}</div><h2 id="thematiques">Thématiques</h2><div class="filters" role="group" aria-label="Filtrer par catégorie">{cat_btns}</div><p class="tagbar">{tag_btns}</p><h2 id="billets">Tous les billets, du plus ancien au plus récent</h2><p id="count" class="muted"></p><div class="grid" id="grid">{allcards}</div>{ae}</div></main>{foot()}'
+open("index.html","w").write(head("Jerusalaime — Lumières de Jérusalem : mes plans et photos","Carnet photo de Jérusalem par Maxime : plans, lumières, musique, tables et récits intimes, chacun daté du jour réel de sa photo. Sans politique.","/",W("pont-des-cordes.jpg"),ldh)+"<body>"+home+"</body></html>")
+# ---------- seo files
 open("robots.txt","w").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+SITE+'/</loc></url>'+"".join(f'<url><loc>{SITE}/{b["slug"]}/</loc><lastmod>{b["date"]}</lastmod></url>' for b in B)+'</urlset>')
+open("sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+SITE+f'/</loc><lastmod>{TODAY}</lastmod><priority>1.0</priority></url>'+"".join(f'<url><loc>{SITE}{b["url"]}</loc><lastmod>{TODAY}</lastmod><priority>0.8</priority></url>' for b in B)+'</urlset>')
+def rfc(d):return datetime.datetime.fromisoformat(d+"T08:00:00").strftime("%a, %d %b %Y %H:%M:%S +0000")
+items="".join(f'<item><title>{esc(b["title"])}</title><link>{SITE}{b["url"]}</link><guid>{SITE}{b["url"]}</guid><pubDate>{rfc(b["date"])}</pubDate><description>{esc(b["lead"])}</description><enclosure url="{SITE}{W(b["img"])}" type="image/webp" length="0"/></item>' for b in reversed(B))
+open("feed.xml","w").write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Jerusalaime</title><link>{SITE}/</link><description>Les meilleurs plans de Jérusalem, par Maxime</description><language>fr</language>{items}</channel></rss>')
+open("_redirects","w").write("".join(f'/{b["slug"]}/ {b["url"]} 301\n' for b in B))
 json.dump(B,open("posts.json","w"),ensure_ascii=False,indent=1)
 print(len(B))
