@@ -71,3 +71,9 @@ Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudfla
 - Replaces the LWC/Apex design (removed). Chat for interested visitors, built in `sites/webschool-chat/` (Cloudflare Pages + Functions): `/api/chat` calls Gemini (key = Pages secret `GEMINI_API_KEY`, pasted by Maxime), `/api/lead` posts a Web-to-Lead to the WebSchool org (oid 00D4J000000G4y8, Lead fields Program__c, Spoken_Language__c, etc.).
 - The bot takes NO decision and invents no price or date. The visitor confirms with a button before anything is sent.
 - Pages project `webschool-chat` (same repo, root_dir sites/webschool-chat). No new GitHub repository.
+
+## Decision 2026-12-04: leadlike.fr homepage and brand (live)
+- Homepage in "tu", form asks project + target only (no domain name); the brief is shown on screen, no endpoint yet. No Gemini/ChatGPT flow: Claude publishes on Cloudflare.
+- Logo: bold wordmark "Leadlike", gray #4a4d4f + blue #0072bc, no tagline (sites/leadlike.fr/logo-leadlike.png, PNG only, no vector yet). INPI filing noted in docs/todo.md.
+- Visual language taken from the Gemini visuals chosen by Maxime: yellow #ffd23f, coral #ff6b57, blue, cream background, Poppins (self-hosted in assets/fonts), bulb and rocket illustrations (assets/). Only the homepage uses it; blog pages still use "vous" and the old style.
+- Open: brief-sending (Worker + Turnstile + Salesforce web-to-lead), blog in "tu" with new style, hreflang (needs /en/ URLs), vector logo.
