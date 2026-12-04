@@ -1,5 +1,8 @@
 # Remaining tasks
 
+## Brand
+- Déposer le logo Leadlike (gris #4a4d4f + bleu #0072bc, sans tagline) auprès de l'INPI. À faire par le propriétaire : vérifier la classe des produits/services, la titularité (Maxime Seligman ou Metaktech Ltd.) et les coûts avant dépôt. Fichier HD : sites/leadlike.fr/logo-leadlike.png.
+
 ## Domains
 - OVH auto-renew: VERIFIED ON 3 Dec 2026 through the OVH connector: automatic renewal is active on all 7 OVH domains. Still to check: transfer lock on all OVH domains.
 - Export each Cloudflare zone (BIND file) into `dns-exports/`.
