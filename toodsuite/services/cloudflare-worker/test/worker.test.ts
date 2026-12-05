@@ -209,3 +209,52 @@ describe('utilitaires', () => {
     expect(u.searchParams.get('utm_content')).toBe('job_X');
   });
 });
+
+describe('médias produits dans le studio Claude, jamais dans le Worker', () => {
+  it('demande la production des images manquantes (PRODUCE_MEDIA)', async () => {
+    const b = base();
+    (b.content_brief as any).visual_generation = { enabled: true, aspect_ratios: ['4:5'] };
+    const j = await body(await post(b));
+    expect(j.status).toBe('NEEDS_INPUT');
+    const act = j.next_actions.find((a: any) => a.type === 'PRODUCE_MEDIA');
+    expect(act.description).toContain('brand kit');
+    expect(j.cost_impact.usage[0].unit).toBe('images_to_produce');
+  });
+  it('accepte un visuel déjà produit et rangé sous la marque', async () => {
+    const b = base();
+    (b.content_brief as any).visual_generation = { enabled: true, aspect_ratios: ['4:5'] };
+    (b.content_brief as any).provided_assets = [{
+      asset_id: 'ast_1', type: 'image', role: 'final_asset', aspect_ratio: '4:5',
+      url: 'https://media.example/brd_leadlike_fr/job/a.png', storage_key: 'brd_leadlike_fr/job_x/a.png',
+      generated_by: { studio: 'claude_project', provider: 'elevenlabs' },
+    }];
+    const j = await body(await post(b));
+    expect(j.generated_content.visual_plan).toHaveLength(0);
+    expect(j.status).toBe('READY');
+  });
+  it('bloque un asset rangé sous une autre marque', async () => {
+    const b = base();
+    (b.content_brief as any).provided_assets = [{
+      asset_id: 'ast_2', type: 'image', role: 'final_asset',
+      url: 'https://media.example/x.png', storage_key: 'brd_pharmacie_privee/job_y/x.png',
+    }];
+    const j = await body(await post(b));
+    expect(j.status).toBe('BLOCKED_BY_GATE');
+    expect(j.rule_checks.violations[0].code).toBe('CROSS_BRAND_ASSET');
+  });
+  it('planifie une vidéo pour HalomotPaz (vidéo activée pour la marque)', async () => {
+    const j = await body(await post({
+      target: { entity_id: 'ent_multi_brands_core', brand_id: 'brd_halomotpaz', channels: [{ platform: 'youtube', account_id: 'yt_chan_halomotpaz', format: 'video_or_short' }] },
+      execution: { mode: 'draft' },
+      content_brief: { topic: 'La petite étoile qui ne voulait pas dormir', video_generation: { enabled: true, duration_seconds: 60 } },
+    }));
+    expect(j.generated_content.video_plan).toMatchObject({ aspect_ratio: '9:16', duration_seconds: 60 });
+    expect(j.next_actions.map((a: any) => a.type)).toContain('PRODUCE_MEDIA');
+  });
+  it('refuse la vidéo pour une marque où elle n\'est pas activée', async () => {
+    const b = base();
+    (b.content_brief as any).video_generation = { enabled: true };
+    const j = await body(await post(b));
+    expect(j.rule_checks.violations.map((v: any) => v.code)).toContain('VIDEO_NOT_ENABLED_FOR_BRAND');
+  });
+});

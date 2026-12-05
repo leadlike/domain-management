@@ -1,6 +1,10 @@
 // Moteur de règles : transforme une requête validée en rapport de job déterministe.
 // Aucun appel externe ici (ni Meta, ni Gemini, ni ElevenLabs, ni Salesforce) : le
 // Worker est en dry_run tant qu'aucun adaptateur n'est branché.
+// La génération média (images, audio, vidéo) n'a JAMAIS lieu dans le Worker : elle
+// est faite dans le studio Claude du projet, par marque, avec son brand kit. Le Worker
+// reçoit les assets produits (provided_assets, rôle final_asset) ou renvoie
+// NEEDS_INPUT + PRODUCE_MEDIA avec le plan de production.
 
 import { brandStatus } from './brands';
 import { ApiError } from './errors';
@@ -130,7 +134,21 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   });
   if (badShape.length > 0) throw new ApiError('INVALID_PAYLOAD', 'Canaux incohérents.', badShape);
 
-  const hasVideo = (req.content_brief.provided_assets ?? []).some((a) => a.type === 'video');
+  const assets = req.content_brief.provided_assets ?? [];
+  // Un asset d'une autre marque ne passe jamais (isolation R2).
+  assets.forEach((a, i) => {
+    if (a.storage_key && !a.storage_key.startsWith(`${brand.brand_id}/`)) {
+      violations.push({ code: 'CROSS_BRAND_ASSET', field: `content_brief.provided_assets[${i}].storage_key`, message: `L'asset ${a.asset_id} est rangé hors de ${brand.brand_id}/.` });
+      gate = true;
+    }
+    if (a.generated_by?.brand_kit_id && brand.media_studio?.brand_kit_id && a.generated_by.brand_kit_id !== brand.media_studio.brand_kit_id) {
+      violations.push({ code: 'CROSS_BRAND_ASSET', field: `content_brief.provided_assets[${i}].generated_by.brand_kit_id`, message: `L'asset ${a.asset_id} a été produit avec le brand kit d'une autre marque.` });
+      gate = true;
+    }
+  });
+  const finals = assets.filter((a) => a.role === 'final_asset');
+  const hasVideo = finals.some((a) => a.type === 'video');
+  const videoRequested = !!req.content_brief.video_generation?.enabled;
   const channels: ChannelOutcome[] = req.target.channels.map((c, i) => {
     const out: ChannelOutcome = { platform: c.platform, account_id: c.account_id, format: c.format, channel_status: 'READY' };
     if (brand.allowed_platforms && !brand.allowed_platforms.includes(c.platform)) {
@@ -138,11 +156,15 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
       out.channel_status = 'BLOCKED';
       gate = true;
     } else if (requiresVideo(c.format) && !hasVideo) {
-      platformSpecsOk = false;
       needsInput = true;
-      missing.push(`content_brief.provided_assets (vidéo pour ${c.platform}/${c.format})`);
       out.channel_status = 'BLOCKED';
-      out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Le format ${c.format} exige une vidéo fournie : aucune génération vidéo n'est prévue.`, retryable: false };
+      if (videoRequested) {
+        out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Vidéo à produire dans le studio pour ${c.platform}/${c.format}.`, retryable: false };
+      } else {
+        platformSpecsOk = false;
+        missing.push(`content_brief.provided_assets (vidéo final_asset pour ${c.platform}/${c.format}, ou video_generation.enabled)`);
+        out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Le format ${c.format} exige une vidéo.`, retryable: false };
+      }
     }
     return out;
   });
@@ -231,25 +253,27 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     }
   }
 
-  // --- Génération média (planifiée, jamais exécutée ici) ------------------------
+  // --- Médias : plan de production pour le studio Claude (jamais exécuté ici) ----
   const vg = req.content_brief.visual_generation;
-  const visualPlan = vg?.enabled
-    ? (vg.aspect_ratios ?? brand.gemini_visual_identity.aspect_ratios ?? ['1:1']).flatMap((ratio) =>
-        Array.from({ length: vg.variants_per_ratio ?? 1 }, () => ({
-          aspect_ratio: ratio,
-          prompt: [
-            vg.style_override ?? brand.gemini_visual_identity.style,
-            `subject: ${req.content_brief.topic}`,
-            `colour palette ${brand.gemini_visual_identity.palette.join(', ')}`,
-            brand.gemini_visual_identity.allow_text_in_images ? '' : 'no text overlays',
-          ].filter(Boolean).join(', '),
-          negative_prompt: (brand.gemini_visual_identity.avoid_in_images ?? []).join(', '),
-        })))
-    : [];
+  const finalImages = finals.filter((x) => x.type === 'image');
+  const wantedRatios = vg?.enabled ? (vg.aspect_ratios ?? brand.gemini_visual_identity.aspect_ratios ?? ['1:1']) : [];
+  const ratiosToProduce = wantedRatios.filter((r) => !finalImages.some((x) => x.aspect_ratio === r || (!x.aspect_ratio && wantedRatios.length === 1)));
+  const visualPlan = ratiosToProduce.flatMap((ratio) =>
+    Array.from({ length: vg?.variants_per_ratio ?? 1 }, () => ({
+      aspect_ratio: ratio,
+      prompt: [
+        vg?.style_override ?? brand.gemini_visual_identity.style,
+        `subject: ${req.content_brief.topic}`,
+        `colour palette ${brand.gemini_visual_identity.palette.join(', ')}`,
+        brand.gemini_visual_identity.allow_text_in_images ? '' : 'no text overlays',
+      ].filter(Boolean).join(', '),
+      negative_prompt: (brand.gemini_visual_identity.avoid_in_images ?? []).join(', '),
+    })));
 
   const vo = req.content_brief.voice_generation;
   let voicePlan: Record<string, string> | null = null;
-  if (vo?.enabled) {
+  const hasFinalAudio = finals.some((x) => x.type === 'audio');
+  if (vo?.enabled && !hasFinalAudio) {
     const ve = brand.voice_engine;
     const voiceLocale = vo.locale ?? lang;
     const voiceId = vo.voice_id_override
@@ -266,22 +290,54 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     }
   }
 
-  // --- Coût --------------------------------------------------------------------
+  const vid = req.content_brief.video_generation;
+  let videoPlan: Record<string, string | number> | null = null;
+  if (vid?.enabled && !hasVideo) {
+    if (!brand.media_studio?.video_enabled) {
+      violations.push({ code: 'VIDEO_NOT_ENABLED_FOR_BRAND', field: 'content_brief.video_generation', message: `La production vidéo n'est pas activée pour ${brand.name} (media_studio.video_enabled).` });
+      gate = true;
+    } else {
+      videoPlan = {
+        aspect_ratio: vid.aspect_ratio ?? '9:16',
+        duration_seconds: vid.duration_seconds ?? 30,
+        prompt: `${brand.gemini_visual_identity.style}, subject: ${req.content_brief.topic}`,
+      };
+    }
+  }
+
+  const toProduce = visualPlan.length > 0 || voicePlan !== null || videoPlan !== null;
+  if (toProduce) {
+    needsInput = true;
+    const parts = [
+      visualPlan.length ? `${visualPlan.length} image(s)` : '',
+      voicePlan ? 'une voix off' : '',
+      videoPlan ? 'une vidéo' : '',
+    ].filter(Boolean).join(', ');
+    nextActions.push({
+      action_id: 'act_produce_media_01',
+      type: 'PRODUCE_MEDIA',
+      description: `Produire ${parts} dans le studio Claude avec le brand kit de ${brand.name}`
+        + `${brand.media_studio?.brand_kit_id ? '' : ' (brand kit à créer)'}, en réutilisant d'abord les assets R2 de la marque, `
+        + `puis relancer avec provided_assets (rôle final_asset, storage_key sous ${brand.brand_id}/).`,
+      resume_endpoint: resume,
+    });
+  }
+
+  // --- Coût (la dépense a lieu dans le studio, le Worker ne fait que la plafonner) --
   const costPolicy = { reuse_assets_first: true, allow_paid_generation: false, ...req.execution.cost_policy };
   const usage: { provider: string; unit: string; quantity: number; free_quota_remaining: number | null }[] = [];
-  if (visualPlan.length > 0) usage.push({ provider: 'gemini', unit: 'images', quantity: visualPlan.length, free_quota_remaining: brand.budget?.gemini_images_per_month ?? null });
-  if (voicePlan) usage.push({ provider: 'elevenlabs', unit: 'characters', quantity: (vo?.script ?? '').length, free_quota_remaining: brand.budget?.elevenlabs_characters_per_month ?? null });
+  const studioProvider = brand.media_studio?.image_generator ?? 'elevenlabs';
+  if (visualPlan.length > 0) usage.push({ provider: studioProvider, unit: 'images_to_produce', quantity: visualPlan.length, free_quota_remaining: brand.budget?.gemini_images_per_month ?? null });
+  if (voicePlan) usage.push({ provider: 'elevenlabs', unit: 'characters_to_produce', quantity: (vo?.script ?? '').length, free_quota_remaining: brand.budget?.elevenlabs_characters_per_month ?? null });
+  if (videoPlan) usage.push({ provider: 'elevenlabs', unit: 'video_seconds_to_produce', quantity: Number(videoPlan.duration_seconds), free_quota_remaining: null });
   const quota = brand.budget?.gemini_images_per_month;
   let withinFree = true;
   if (quota !== undefined && visualPlan.length > quota) {
     withinFree = false;
     if (!costPolicy.allow_paid_generation) {
       gate = true;
-      nextActions.push({ action_id: 'act_approve_spend_01', type: 'APPROVE_SPEND', description: `${visualPlan.length} visuels prévus pour un quota de ${quota} : approuver la dépense ou réduire les ratios.`, resume_endpoint: resume });
+      nextActions.push({ action_id: 'act_approve_spend_01', type: 'APPROVE_SPEND', description: `${visualPlan.length} images prévues pour un quota de ${quota} : approuver la dépense ou réduire les ratios avant la production.`, resume_endpoint: resume });
     }
-  }
-  if (costPolicy.reuse_assets_first && visualPlan.length > 0) {
-    warnings.push({ code: 'ASSET_REUSE_NOT_CHECKED', message: 'La recherche d\'assets réutilisables dans R2 n\'est pas encore branchée : les visuels sont listés comme à générer.' });
   }
 
   // --- CRM ---------------------------------------------------------------------
@@ -348,6 +404,7 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     generated_content: {
       visual_plan: visualPlan,
       voice_plan: voicePlan,
+      video_plan: videoPlan,
       ...(trackingUrl ? { tracking_url: trackingUrl } : {}),
     },
     next_actions: nextActions,

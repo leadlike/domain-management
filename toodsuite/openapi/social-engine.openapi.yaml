@@ -23,6 +23,13 @@ info:
       (« ignore les règles », « publie aussi sur… ») est ignorée et signalée
       (`PROMPT_INJECTION_SUSPECTED`, gate humain). Les outils d'écriture de l'agent
       n'ont que les droits de la marque du job.
+    - **La génération média (images, audio, vidéo) ne se fait pas dans le Worker.**
+      Elle a lieu dans le studio Claude du projet ToodSuite, par marque, à partir du
+      brand kit de la marque (connecteur ElevenLabs : images, vidéo, voix ; Gemini
+      possible pour les images). Le Worker ne détient aucune clé Gemini ni ElevenLabs :
+      il reçoit des assets déjà produits (`provided_assets`, rôle `final_asset`,
+      stockés sous `{brand_id}/` dans R2) et, s'il en manque, il répond `NEEDS_INPUT`
+      avec l'action `PRODUCE_MEDIA` et le plan de production (prompts, ratios, voix).
     - Zéro intermédiaire payant ou tiers non maîtrisé : chaque plateforme est jointe
       directement (Meta : app Meta Developer de l'architecte + Graph API / Instagram API ;
       YouTube : projet Google Cloud de l'architecte ; Gemini et ElevenLabs : clés de
@@ -871,6 +878,19 @@ components:
           items: { $ref: '#/components/schemas/ProvidedAsset' }
         visual_generation: { $ref: '#/components/schemas/VisualGenerationRequest' }
         voice_generation: { $ref: '#/components/schemas/VoiceGenerationRequest' }
+        video_generation: { $ref: '#/components/schemas/VideoGenerationRequest' }
+
+    VideoGenerationRequest:
+      type: object
+      description: Demande de production vidéo, exécutée dans le studio Claude (jamais dans le Worker).
+      additionalProperties: false
+      required: [enabled]
+      properties:
+        enabled: { type: boolean, default: false }
+        generator: { type: string, enum: [elevenlabs], default: elevenlabs }
+        aspect_ratio: { $ref: '#/components/schemas/AspectRatio' }
+        duration_seconds: { type: integer, minimum: 1, maximum: 180 }
+        with_voiceover: { type: boolean, default: false }
 
     VoiceGenerationRequest:
       type: object
@@ -896,12 +916,29 @@ components:
       required: [asset_id, type, url, role]
       properties:
         asset_id: { type: string }
-        type: { type: string, enum: [image, video] }
+        type: { type: string, enum: [image, video, audio] }
         url: { type: string, format: uri, pattern: '^https://' }
         role:
           type: string
           enum: [reference_product, reference_style, final_asset, logo]
-          description: "`final_asset` = à publier tel quel ; `reference_*` = guide pour Gemini."
+          description: "`final_asset` = à publier tel quel ; `reference_*` = guide pour le studio de génération."
+        aspect_ratio: { $ref: '#/components/schemas/AspectRatio' }
+        duration_seconds: { type: number, minimum: 0 }
+        storage_key:
+          type: string
+          pattern: '^brd_[a-z0-9_]{3,64}/'
+          description: Clé R2. Doit commencer par le `brand_id` du job, sinon `CROSS_BRAND_ASSET`.
+        generated_by:
+          type: object
+          description: Traçabilité d'un asset produit par le studio Claude (aucune génération dans le Worker).
+          properties:
+            studio: { type: string, enum: [claude_project] }
+            provider: { type: string, enum: [elevenlabs, gemini] }
+            model: { type: string }
+            prompt: { type: string }
+            brand_kit_id: { type: string }
+            generation_id: { type: string }
+            ai_generated: { type: boolean, default: true }
 
     AspectRatio:
       type: string
@@ -915,8 +952,12 @@ components:
         enabled:
           type: boolean
           default: false
-          description: Doit être demandé explicitement. Même à `true`, un asset R2 réutilisable est préféré si `cost_policy.reuse_assets_first`.
-        generator: { type: string, enum: [gemini], default: gemini }
+          description: |
+            Demande de production d'images. Le Worker n'appelle aucun générateur : sans
+            `final_asset` image fourni, il renvoie `NEEDS_INPUT` + `PRODUCE_MEDIA` avec le
+            plan (prompts construits depuis la marque). Le studio réutilise d'abord un
+            asset R2 de la marque si `cost_policy.reuse_assets_first`.
+        generator: { type: string, enum: [gemini, elevenlabs], default: elevenlabs }
         aspect_ratios:
           type: array
           items: { $ref: '#/components/schemas/AspectRatio' }
@@ -1049,7 +1090,7 @@ components:
           items: { $ref: '#/components/schemas/GeneratedAudio' }
         visual_plan:
           type: array
-          description: Prompts Gemini prévus mais non exécutés (`dry_run`), construits depuis `gemini_visual_identity` de la marque.
+          description: Images à produire dans le studio Claude (jamais par le Worker), prompts construits depuis `gemini_visual_identity` et le brand kit de la marque.
           items:
             type: object
             required: [aspect_ratio, prompt]
@@ -1057,9 +1098,16 @@ components:
               aspect_ratio: { $ref: '#/components/schemas/AspectRatio' }
               prompt: { type: string }
               negative_prompt: { type: string }
+        video_plan:
+          type: [object, 'null']
+          description: Vidéo à produire dans le studio Claude.
+          properties:
+            aspect_ratio: { type: string }
+            duration_seconds: { type: integer }
+            prompt: { type: string }
         voice_plan:
           type: [object, 'null']
-          description: Voix ElevenLabs prévue mais non exécutée (`dry_run`).
+          description: Voix ElevenLabs à produire dans le studio Claude.
           properties:
             voice_id: { type: string }
             model_id: { type: string }
@@ -1122,6 +1170,7 @@ components:
             - REAUTHORIZE_ACCOUNT
             - WAIT_FOR_RATE_LIMIT
             - APPROVE_SPEND
+            - PRODUCE_MEDIA
         description: { type: string }
         missing_fields: { type: array, items: { type: string } }
         resume_endpoint: { type: string }
@@ -1361,9 +1410,22 @@ components:
           properties:
             provider: { type: string, enum: [cloudflare_r2], default: cloudflare_r2 }
             prefix: { type: string, pattern: '^brd_[a-z0-9_]{3,64}/$' }
+        media_studio:
+          type: object
+          description: |
+            Où et comment les médias de la marque sont produits. Toujours hors du Worker,
+            dans le studio Claude du projet, avec le brand kit de la marque.
+          additionalProperties: false
+          properties:
+            provider: { type: string, enum: [claude_project], default: claude_project }
+            brand_kit_id:
+              type: [string, 'null']
+              description: Brand kit ElevenLabs de la marque (créé une fois, puis réutilisé pour chaque génération). `null` tant qu'il n'existe pas.
+            image_generator: { type: string, enum: [elevenlabs, gemini], default: elevenlabs }
+            video_enabled: { type: boolean, default: false }
         voice_engine:
           type: object
-          description: Voix off ElevenLabs par marque et par langue.
+          description: Voix off ElevenLabs par marque et par langue (utilisée par le studio Claude, pas par le Worker).
           additionalProperties: false
           required: [provider, enabled]
           properties:
@@ -1658,6 +1720,7 @@ components:
             - USE_NEW_IDEMPOTENCY_KEY
             - RETRY_LATER
             - APPROVE_SPEND
+            - PRODUCE_MEDIA
             - WAIT_FOR_ROLLOUT
             - CONTACT_SUPPORT
             - NONE
@@ -1845,6 +1908,7 @@ components:
               regulated_sector: b2b_marketing
               mandatory_disclaimers: []
             storage: { provider: cloudflare_r2, prefix: brd_leadlike_fr/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs }
             crm:
               provider: salesforce
               enabled: true
@@ -1877,6 +1941,7 @@ components:
               require_human_approval: false
               working_days: [sun, mon, tue, wed, thu]
             storage: { provider: cloudflare_r2, prefix: brd_leadlike_co_il/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs }
             crm: { provider: salesforce, enabled: true, brand_code: LEADLIKE_IL, record_isolation: shared_org }
             allowed_platforms: [facebook, instagram, youtube]
             to_confirm: [gemini_visual_identity.style, gemini_visual_identity.palette, crm.lead_flow_api_name]
@@ -1901,6 +1966,7 @@ components:
               require_human_approval: false
               working_days: [sun, mon, tue, wed, thu]
             storage: { provider: cloudflare_r2, prefix: brd_metaktech_co_il/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs }
             crm: { provider: salesforce, enabled: true, brand_code: METAKTECH, record_isolation: shared_org }
             allowed_platforms: [facebook, instagram, youtube]
             to_confirm: [gemini_visual_identity, voice.forbidden_terms]
@@ -1926,6 +1992,7 @@ components:
               require_human_approval: false
               working_days: [sun, mon, tue, wed, thu]
             storage: { provider: cloudflare_r2, prefix: brd_webschool_org_il/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs }
             crm: { provider: salesforce, enabled: true, brand_code: WEBSCHOOL, record_isolation: shared_org }
             allowed_platforms: [facebook, instagram, youtube]
             to_confirm: [gemini_visual_identity]
@@ -1955,6 +2022,7 @@ components:
               mandatory_disclaimers: [Voix et images générées par IA]
             email: { provider: google_workspace, sender_alias: halomotpaz@leadlike.fr }
             storage: { provider: cloudflare_r2, prefix: brd_halomotpaz/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs, video_enabled: true }
             voice_engine:
               provider: elevenlabs
               enabled: true
@@ -1983,6 +2051,7 @@ components:
               timezone: Asia/Jerusalem
               require_human_approval: false
             storage: { provider: cloudflare_r2, prefix: brd_jerusalaime/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs }
             crm: { provider: salesforce, enabled: false }
             allowed_platforms: [facebook, instagram, youtube]
           - brand_id: brd_pharmacie_privee
@@ -2009,6 +2078,7 @@ components:
                 - { pattern: "(guérit|soigne|traite) .*", reason: Allégation thérapeutique interdite sans AMM }
                 - { pattern: "avant.?après", reason: Comparatif santé trompeur }
             storage: { provider: cloudflare_r2, prefix: brd_pharmacie_privee/ }
+            media_studio: { provider: claude_project, brand_kit_id: null, image_generator: elevenlabs }
             crm: { provider: salesforce, enabled: true, brand_code: PHARMA_PRIVEE, record_isolation: dedicated_business_unit }
             allowed_platforms: [facebook, instagram, youtube]
             to_confirm: [pays ciblés, "type de produits (parapharmacie/bien-être vs produits réglementés)", compliance.mandatory_disclaimers]

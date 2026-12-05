@@ -110,3 +110,11 @@ Sources : [Instagram Content Publishing](https://developers.facebook.com/docs/in
 ## 10. Écart à trancher avec domain-management
 
 `docs/PROJECT.md` (décision du 3 et du 4 décembre) décrit leadlike.fr comme une agence web, avec tutoiement et palette jaune #ffd23f, corail #ff6b57 et bleu #0072bc. Le profil de marque reprend au contraire ton exemple du 5 décembre : "acquisition de leads, ROI", vouvoiement, palette #0F172A / #2563EB. Le profil n'a pas été changé : à toi de dire laquelle fait foi.
+
+## 11. Génération média dans le studio Claude (décision de Maxime, 5 décembre)
+
+- Les images, l'audio et la vidéo sont produits dans le studio Claude du projet. Chaque marque utilise son brand kit (`media_studio.brand_kit_id`, ElevenLabs). Le Worker ne détient aucune clé Gemini ni ElevenLabs.
+- **Flux :** le job demande `visual_generation`, `voice_generation` ou `video_generation`. Le Worker répond `NEEDS_INPUT` avec l'action `PRODUCE_MEDIA` et le plan (prompts, ratios, voix, durée). Le studio produit les médias, en réutilisant d'abord les assets R2 de la marque, puis les range sous `{brand_id}/`. Le job est relancé avec `provided_assets` (rôle `final_asset`, `generated_by`).
+- **Coût :** le Worker plafonne (budget de marque, `APPROVE_SPEND`), le studio dépense. Une génération coûte des crédits ElevenLabs : elle n'est jamais lancée sans demande explicite.
+- **Vidéo :** activée uniquement pour HalomotPaz (`media_studio.video_enabled`).
+- **À faire :** créer un brand kit ElevenLabs par marque (palette, style, logo). Les `brand_kit_id` sont à `null` en attendant.

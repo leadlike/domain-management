@@ -17,7 +17,11 @@ export type Mode = 'publish_now' | 'schedule' | 'draft' | 'dry_run';
 
 export interface ChannelRequest { platform: Platform; account_id: string; format: string }
 
-export interface ProvidedAsset { asset_id: string; type: 'image' | 'video'; url: string; role: string }
+export interface ProvidedAsset {
+  asset_id: string; type: 'image' | 'video' | 'audio'; url: string; role: string;
+  aspect_ratio?: string; duration_seconds?: number; storage_key?: string;
+  generated_by?: { studio?: string; provider?: string; brand_kit_id?: string; generation_id?: string };
+}
 
 export interface PublishingJobRequest {
   request_id?: string;
@@ -38,6 +42,7 @@ export interface PublishingJobRequest {
     language?: string; forbidden_topics?: string[]; provided_assets?: ProvidedAsset[];
     visual_generation?: { enabled: boolean; aspect_ratios?: string[]; variants_per_ratio?: number; style_override?: string | null };
     voice_generation?: { enabled: boolean; script?: string | null; locale?: string; voice_id_override?: string | null };
+    video_generation?: { enabled: boolean; aspect_ratio?: string; duration_seconds?: number; with_voiceover?: boolean };
   };
   crm_integration?: { provider: 'salesforce'; sync_leads?: boolean; campaign_id?: string; lead_source?: string; brand_field_api_name?: string; trigger_flow_on_lead?: string };
   email_and_account_policy?: Record<string, unknown>;
@@ -54,6 +59,7 @@ export interface BrandProfile {
   compliance?: { forbidden_terms?: string[]; forbidden_claims?: { pattern: string; reason: string }[] };
   voice_engine?: { provider: 'elevenlabs'; enabled: boolean; voice_id?: string; model_id?: string; voices?: { locale: string; voice_id: string }[] };
   crm?: { enabled?: boolean; brand_field_api_name?: string; lead_flow_api_name?: string };
+  media_studio?: { provider?: 'claude_project'; brand_kit_id?: string | null; image_generator?: string; video_enabled?: boolean };
   budget?: { gemini_images_per_month?: number; elevenlabs_characters_per_month?: number };
   allowed_platforms?: Platform[];
   to_confirm?: string[];

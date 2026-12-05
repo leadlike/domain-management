@@ -1,8 +1,12 @@
 # ToodSuite — moteur de publication multi-marques
 
-Moteur API qui reçoit des demandes de contenu, applique l'identité et les garde-fous de chaque marque, prépare les visuels (Gemini) et la voix (ElevenLabs), puis planifie ou publie sur les pages des marques.
+Moteur API qui reçoit des demandes de contenu, applique l'identité et les garde-fous de chaque marque, puis planifie ou publie sur les pages des marques.
 
-> **État v0.1 : dry_run uniquement.** Le Worker valide, contrôle et produit le rapport complet (statut, règles, prompts Gemini prévus, lien tracé, coût), mais **ne publie rien**. Aucun adaptateur Meta / YouTube n'est branché et aucun jeton de plateforme n'est configuré. Chaque réponse porte `audit.dry_run_enforced: true` et l'en-tête `X-Dry-Run: true`.
+**Répartition des rôles :**
+- La **génération** des images, de l'audio et de la vidéo se fait dans le **studio Claude** du projet ToodSuite, par marque, avec le brand kit de la marque (connecteur ElevenLabs, Gemini possible pour les images).
+- Le **Worker** ne détient aucune clé de génération. Il reçoit les assets produits (`provided_assets`, rôle `final_asset`, rangés sous `{brand_id}/` dans R2). S'il en manque, il répond `NEEDS_INPUT` avec l'action `PRODUCE_MEDIA` et le plan de production.
+
+> **État v0.1 : dry_run uniquement.** Le Worker valide, contrôle et produit le rapport complet (statut, règles, plan de production média pour le studio, lien tracé, coût), mais **ne publie rien**. Aucun adaptateur Meta / YouTube n'est branché et aucun jeton de plateforme n'est configuré. Chaque réponse porte `audit.dry_run_enforced: true` et l'en-tête `X-Dry-Run: true`.
 
 ## Contenu
 
@@ -50,7 +54,8 @@ Les autres routes de la spec répondent `501 NOT_IMPLEMENTED`.
 - Validation humaine obligatoire dès que la marque l'exige (Pharmacie Privee), même en `publish_now`.
 - Formats vidéo sans vidéo fournie → `NEEDS_INPUT` (pas de génération vidéo).
 - Vérification e-mail automatisée refusée. 2FA et CAPTCHA ne sont jamais contournés.
-- Coût : génération désactivée par défaut, quotas de marque, `APPROVE_SPEND` en cas de dépassement.
+- Coût : génération désactivée par défaut, réutilisation des assets R2 de la marque d'abord, quotas de marque, `APPROVE_SPEND` avant toute production qui dépasse.
+- Assets : un asset rangé hors de `{brand_id}/`, ou produit avec le brand kit d'une autre marque, est bloqué (`CROSS_BRAND_ASSET`).
 
 ## Avant toute publication réelle (non fait)
 

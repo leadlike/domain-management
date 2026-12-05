@@ -59,6 +59,12 @@
     "provider": "cloudflare_r2",
     "prefix": "brd_halomotpaz/"
   },
+  "media_studio": {
+    "provider": "claude_project",
+    "brand_kit_id": null,
+    "image_generator": "elevenlabs",
+    "video_enabled": true
+  },
   "voice_engine": {
     "provider": "elevenlabs",
     "enabled": true,

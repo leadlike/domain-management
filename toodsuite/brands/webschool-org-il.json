@@ -53,6 +53,11 @@
     "provider": "cloudflare_r2",
     "prefix": "brd_webschool_org_il/"
   },
+  "media_studio": {
+    "provider": "claude_project",
+    "brand_kit_id": null,
+    "image_generator": "elevenlabs"
+  },
   "crm": {
     "provider": "salesforce",
     "enabled": true,
