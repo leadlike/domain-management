@@ -715,6 +715,10 @@
             "ai_generated": {
               "type": "boolean",
               "default": true
+            },
+            "provider_plan": {
+              "type": "string",
+              "description": "Plan du fournisseur au moment de la génération (ex. ElevenLabs `free`, `starter`). Un audio généré en `free` reste non commercial même après passage à un plan payant."
             }
           }
         }
@@ -748,7 +752,7 @@
             "gemini",
             "elevenlabs"
           ],
-          "default": "elevenlabs"
+          "default": "gemini"
         },
         "aspect_ratios": {
           "type": "array",
@@ -1889,10 +1893,11 @@
             "image_generator": {
               "type": "string",
               "enum": [
-                "elevenlabs",
-                "gemini"
+                "gemini",
+                "elevenlabs"
               ],
-              "default": "elevenlabs"
+              "default": "gemini",
+              "description": "`gemini` par défaut : clé gratuite Google AI Studio, sans compte de facturation\nlié (dépassement de quota → erreur 429, jamais de facture). `elevenlabs` en\nsecours, sur crédits ElevenLabs.\n"
             },
             "video_enabled": {
               "type": "boolean",
@@ -2104,6 +2109,11 @@
         "cross_brand_campaigns_allowed": {
           "type": "boolean",
           "default": false
+        },
+        "commercial_use": {
+          "type": "boolean",
+          "default": true,
+          "description": "Vrai si les publications de la marque sont commerciales (promotion, acquisition,\nmonétisation). Un média ElevenLabs produit sur un plan gratuit est interdit pour\nune marque commerciale (pas de droit d'usage commercial) → `BLOCKED_BY_GATE`.\n"
         },
         "to_confirm": {
           "type": "array",

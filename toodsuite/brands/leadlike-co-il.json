@@ -51,7 +51,7 @@
   "media_studio": {
     "provider": "claude_project",
     "brand_kit_id": null,
-    "image_generator": "elevenlabs"
+    "image_generator": "gemini"
   },
   "crm": {
     "provider": "salesforce",

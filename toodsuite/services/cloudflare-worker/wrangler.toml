@@ -11,6 +11,10 @@ workers_dev = false
 ENABLED_PHASES = "1"
 # Aucun adaptateur de publication n'existe encore : le Worker répond toujours en dry_run.
 DRY_RUN_ONLY = "true"
+# Plan ElevenLabs du compte, vérifié le 2026-12-05 : starter (usage commercial autorisé).
+# Repasser à "free" si l'abonnement est arrêté : la voix et la vidéo seront alors bloquées
+# pour les marques commerciales. Le studio revérifie le plan et les crédits avant chaque production.
+ELEVENLABS_PLAN = "starter"
 
 # Les jetons d'API vont dans .dev.vars en local (jamais commité) et dans les secrets
 # Cloudflare en production (`wrangler secret put API_TOKENS`). Format :

@@ -20,7 +20,7 @@ export interface ChannelRequest { platform: Platform; account_id: string; format
 export interface ProvidedAsset {
   asset_id: string; type: 'image' | 'video' | 'audio'; url: string; role: string;
   aspect_ratio?: string; duration_seconds?: number; storage_key?: string;
-  generated_by?: { studio?: string; provider?: string; brand_kit_id?: string; generation_id?: string };
+  generated_by?: { studio?: string; provider?: string; brand_kit_id?: string; generation_id?: string; provider_plan?: string };
 }
 
 export interface PublishingJobRequest {
@@ -63,6 +63,7 @@ export interface BrandProfile {
   budget?: { gemini_images_per_month?: number; elevenlabs_characters_per_month?: number };
   allowed_platforms?: Platform[];
   to_confirm?: string[];
+  commercial_use?: boolean;
 }
 
 export interface RuleItem { code: string; message: string; field?: string; channel?: Platform }
@@ -78,4 +79,6 @@ export interface Env {
   API_TOKENS?: string;
   ENABLED_PHASES?: string;
   DRY_RUN_ONLY?: string;
+  /** Plan ElevenLabs du compte (free, starter, creator...). Vérifié par le studio avant chaque production. */
+  ELEVENLABS_PLAN?: string;
 }

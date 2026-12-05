@@ -118,3 +118,12 @@ Sources : [Instagram Content Publishing](https://developers.facebook.com/docs/in
 - **Coût :** le Worker plafonne (budget de marque, `APPROVE_SPEND`), le studio dépense. Une génération coûte des crédits ElevenLabs : elle n'est jamais lancée sans demande explicite.
 - **Vidéo :** activée uniquement pour HalomotPaz (`media_studio.video_enabled`).
 - **À faire :** créer un brand kit ElevenLabs par marque (palette, style, logo). Les `brand_kit_id` sont à `null` en attendant.
+
+## 12. Offres gratuites et plan ElevenLabs (cadrage de Maxime, 5 décembre)
+
+- **Plan ElevenLabs vérifié le 5 décembre : Starter (payant, actif).** L'usage commercial est donc autorisé. Il restait 8 296 crédits sur 39 911 ce mois-ci, avec remise à zéro le 4 janvier 2027. Le Worker porte `ELEVENLABS_PLAN = "starter"`. S'il repasse à `free`, la voix et la vidéo sont bloquées pour les marques commerciales (`ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL`). Un audio produit en `free` reste refusé, même après passage au payant (`generated_by.provider_plan`).
+- **Images :** Gemini par défaut (`media_studio.image_generator: gemini`), avec une clé gratuite Google AI Studio sans compte de facturation lié. Un dépassement de quota donne une erreur 429 et jamais de facture. ElevenLabs reste le secours, sur crédits.
+- **Règle du studio avant chaque production :** relire le plan et les crédits ElevenLabs (`account_get_usage`), estimer le coût, et passer en `BLOCKED_BY_GATE` (`APPROVE_SPEND`) si les crédits ne couvrent pas la production ou s'il reste moins de 20 % du quota mensuel. Toute étape qui exige une carte ou une facturation s'arrête aussi au gate.
+- **Ordre de préférence :** réutiliser un asset R2 de la marque, sinon Gemini gratuit, sinon ElevenLabs.
+- **Statuts :** un garde-fou prime désormais sur une donnée manquante. Si les deux existent, le statut est `BLOCKED_BY_GATE`, avec toutes les actions listées dans `next_actions`.
+- **Ouvert :** le studio n'a pas encore accès à une clé Gemini. Il n'y a pas de connecteur Gemini dans le projet, et la clé de `webschool-chat` est un secret Pages qu'on ne peut pas relire. Il faut choisir où la mettre.

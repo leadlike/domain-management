@@ -21,6 +21,7 @@ export interface EvalContext {
   now: Date;
   enabledPhasesRaw?: string;
   dryRunOnly: boolean;
+  elevenlabsPlan?: string;
 }
 
 interface ChannelOutcome {
@@ -146,6 +147,17 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
       gate = true;
     }
   });
+  const commercial = brand.commercial_use !== false;
+  // Plan ElevenLabs gratuit : aucun droit d'usage commercial, et un média généré en
+  // free le reste même après passage à un plan payant.
+  assets.forEach((a, i) => {
+    const plan = a.generated_by?.provider_plan;
+    if (commercial && a.generated_by?.provider === 'elevenlabs' && plan === 'free') {
+      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: `content_brief.provided_assets[${i}].generated_by`, message: `L'asset ${a.asset_id} a été produit sur le plan gratuit ElevenLabs : interdit pour une marque commerciale.` });
+      gate = true;
+    }
+  });
+  const elevenlabsFree = (ctx.elevenlabsPlan ?? 'free') === 'free';
   const finals = assets.filter((a) => a.role === 'final_asset');
   const hasVideo = finals.some((a) => a.type === 'video');
   const videoRequested = !!req.content_brief.video_generation?.enabled;
@@ -285,6 +297,9 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     } else if (vo.voice_id_override && vo.voice_id_override !== ve.voice_id && !ve.voices?.some((v) => v.voice_id === vo.voice_id_override)) {
       violations.push({ code: 'VOICE_NOT_DECLARED_FOR_BRAND', field: 'content_brief.voice_generation.voice_id_override', message: 'Cette voix n\'est pas déclarée pour la marque.' });
       gate = true;
+    } else if (commercial && elevenlabsFree) {
+      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: 'content_brief.voice_generation', message: `Compte ElevenLabs en plan gratuit : pas de voix off pour ${brand.name} (marque commerciale).` });
+      gate = true;
     } else {
       voicePlan = { voice_id: voiceId, model_id: ve.model_id ?? 'eleven_multilingual_v2', locale: voiceLocale, script_source: vo.script ? 'provided' : 'to_generate' };
     }
@@ -295,6 +310,9 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   if (vid?.enabled && !hasVideo) {
     if (!brand.media_studio?.video_enabled) {
       violations.push({ code: 'VIDEO_NOT_ENABLED_FOR_BRAND', field: 'content_brief.video_generation', message: `La production vidéo n'est pas activée pour ${brand.name} (media_studio.video_enabled).` });
+      gate = true;
+    } else if (commercial && elevenlabsFree) {
+      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: 'content_brief.video_generation', message: `Compte ElevenLabs en plan gratuit : pas de vidéo pour ${brand.name} (marque commerciale).` });
       gate = true;
     } else {
       videoPlan = {
@@ -326,7 +344,7 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   // --- Coût (la dépense a lieu dans le studio, le Worker ne fait que la plafonner) --
   const costPolicy = { reuse_assets_first: true, allow_paid_generation: false, ...req.execution.cost_policy };
   const usage: { provider: string; unit: string; quantity: number; free_quota_remaining: number | null }[] = [];
-  const studioProvider = brand.media_studio?.image_generator ?? 'elevenlabs';
+  const studioProvider = brand.media_studio?.image_generator ?? 'gemini';
   if (visualPlan.length > 0) usage.push({ provider: studioProvider, unit: 'images_to_produce', quantity: visualPlan.length, free_quota_remaining: brand.budget?.gemini_images_per_month ?? null });
   if (voicePlan) usage.push({ provider: 'elevenlabs', unit: 'characters_to_produce', quantity: (vo?.script ?? '').length, free_quota_remaining: brand.budget?.elevenlabs_characters_per_month ?? null });
   if (videoPlan) usage.push({ provider: 'elevenlabs', unit: 'video_seconds_to_produce', quantity: Number(videoPlan.duration_seconds), free_quota_remaining: null });
@@ -370,8 +388,9 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
 
   // --- Statut final --------------------------------------------------------------
   let status: JobStatus;
-  if (needsInput) status = 'NEEDS_INPUT';
-  else if (gate) status = 'BLOCKED_BY_GATE';
+  // Un garde-fou prime sur une donnée manquante : compléter le brief ne le lèverait pas.
+  if (gate) status = 'BLOCKED_BY_GATE';
+  else if (needsInput) status = 'NEEDS_INPUT';
   else if (mode === 'schedule') status = 'SCHEDULED';
   else if (mode === 'publish_now') status = 'PUBLISHED';
   else status = 'READY';

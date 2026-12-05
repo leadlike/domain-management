@@ -84,4 +84,5 @@ Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudfla
 - Channel order: Facebook, Instagram, YouTube, then SoundCloud, Apple Podcasts and Spotify, TikTok, Snapchat. Free and scheduled first; Gemini/ElevenLabs only when asked and within brand budget.
 - `halomot-paz/` stays the live publisher for HalomotPaz for now; convergence with ToodSuite later.
 - Media generation (images, audio, video) happens in the Claude project studio with one ElevenLabs brand kit per brand, never in the Worker (no Gemini/ElevenLabs key in the Worker). Worker answers NEEDS_INPUT + PRODUCE_MEDIA with the plan, then accepts final assets stored under `{brand_id}/` in R2.
-- Open questions: see `toodsuite/openapi/GAPS.md` sections 5, 10 and 11.
+- Free first: images via free Google AI Studio Gemini key (no billing account linked); ElevenLabs account is Starter (checked 5 Dec, commercial use OK); studio checks credits before each production and gates under 20% left. Free-plan ElevenLabs media never used for commercial brands.
+- Open questions: see `toodsuite/openapi/GAPS.md` sections 5, 10, 11 and 12.

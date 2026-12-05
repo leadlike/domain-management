@@ -8,6 +8,7 @@ import type { Env } from '../src/types';
 const env: Env = {
   ENABLED_PHASES: '1',
   DRY_RUN_ONLY: 'true',
+  ELEVENLABS_PLAN: 'starter',
   API_TOKENS: JSON.stringify({
     'tok-all': { caller_id: 'svc_test', brands: ['*'], scopes: ['publishing:write', 'brands:read'] },
     'tok-leadlike': { caller_id: 'svc_leadlike', brands: ['brd_leadlike_fr'], scopes: ['publishing:write'] },
@@ -149,8 +150,8 @@ describe('Pharmacie Privee', () => {
   });
   it('ne publie jamais : brouillon tant que les points sont ouverts', async () => {
     const j = await body(await post(pharma()));
-    expect(j.status).toBe('NEEDS_INPUT');
-    expect(j.next_actions.map((a: any) => a.type)).toContain('HUMAN_APPROVAL_OR_REVISION');
+    expect(j.status).toBe('BLOCKED_BY_GATE');
+    expect(j.next_actions.map((a: any) => a.type)).toEqual(expect.arrayContaining(['PROVIDE_MISSING_INPUT', 'HUMAN_APPROVAL_OR_REVISION']));
   });
   it('détecte une allégation thérapeutique', async () => {
     const j = await body(await post(pharma({ execution: { mode: 'dry_run' }, content_brief: { topic: 'Cette crème guérit l\'eczéma', language: 'fr' } })));
@@ -168,7 +169,8 @@ describe('HalomotPaz (sans site web)', () => {
     }));
     expect(j.rule_checks.warnings.map((w: any) => w.code)).toContain('CTA_IGNORED_NO_WEBSITE');
     expect(j.generated_content.tracking_url).toBeUndefined();
-    expect(j.status).toBe('NEEDS_INPUT');
+    expect(j.status).toBe('BLOCKED_BY_GATE');
+    expect(j.next_actions.map((a: any) => a.type)).toContain('PROVIDE_MISSING_INPUT');
   });
 });
 
@@ -256,5 +258,42 @@ describe('médias produits dans le studio Claude, jamais dans le Worker', () => 
     (b.content_brief as any).video_generation = { enabled: true };
     const j = await body(await post(b));
     expect(j.rule_checks.violations.map((v: any) => v.code)).toContain('VIDEO_NOT_ENABLED_FOR_BRAND');
+  });
+});
+
+describe('plan ElevenLabs et usage commercial', () => {
+  const halo = {
+    target: { entity_id: 'ent_multi_brands_core', brand_id: 'brd_halomotpaz', channels: [{ platform: 'youtube', account_id: 'yt_chan_halomotpaz', format: 'video_or_short' }] },
+    execution: { mode: 'draft' },
+    content_brief: { topic: 'Une histoire du soir', video_generation: { enabled: true } },
+  };
+  it('bloque la vidéo d\'une marque commerciale si le compte est en plan gratuit', async () => {
+    const r = await handle(new Request('https://x/v1/publishing/jobs', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer tok-all', 'Idempotency-Key': 'idem-test-0002' },
+      body: JSON.stringify(halo),
+    }), { ...env, ELEVENLABS_PLAN: 'free' });
+    const j = await r.json() as any;
+    expect(j.status).toBe('BLOCKED_BY_GATE');
+    expect(j.rule_checks.violations[0].code).toBe('ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL');
+  });
+  it('autorise la vidéo en plan starter', async () => {
+    const j = await body(await post(halo));
+    expect(j.generated_content.video_plan).not.toBeNull();
+  });
+  it('refuse un audio produit en plan gratuit, même fourni plus tard', async () => {
+    const b = base();
+    (b.content_brief as any).provided_assets = [{
+      asset_id: 'ast_vo', type: 'audio', role: 'final_asset', url: 'https://m.example/vo.mp3',
+      storage_key: 'brd_leadlike_fr/job_z/vo.mp3', generated_by: { provider: 'elevenlabs', provider_plan: 'free' },
+    }];
+    const j = await body(await post(b));
+    expect(j.rule_checks.violations.map((v: any) => v.code)).toContain('ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL');
+  });
+  it('propose Gemini par défaut pour les images', async () => {
+    const b = base();
+    (b.content_brief as any).visual_generation = { enabled: true, aspect_ratios: ['1:1'] };
+    const j = await body(await post(b));
+    expect(j.cost_impact.usage[0].provider).toBe('gemini');
   });
 });

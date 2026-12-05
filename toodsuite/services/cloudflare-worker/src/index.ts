@@ -89,6 +89,7 @@ async function createJob(request: Request, env: Env, caller: Caller, requestId: 
     now,
     enabledPhasesRaw: env.ENABLED_PHASES,
     dryRunOnly: env.DRY_RUN_ONLY !== 'false',
+    elevenlabsPlan: env.ELEVENLABS_PLAN,
   });
   return json(report, 200, { 'X-Request-Id': requestId, 'X-Dry-Run': String(report.audit.dry_run_enforced) });
 }
