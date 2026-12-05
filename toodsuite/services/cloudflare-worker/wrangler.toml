@@ -1,0 +1,17 @@
+# Configuration locale. Aucun déploiement n'est imposé : `npm run dev` lance le Worker
+# en local. Ne lancer `wrangler deploy` qu'après validation explicite de l'architecte.
+name = "toodsuite"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+# Phases de déploiement des canaux activées (voir openapi : x-rollout-order).
+# Phase 1 = facebook, instagram, youtube. Ne pas activer une phase avant la précédente.
+ENABLED_PHASES = "1"
+# Aucun adaptateur de publication n'existe encore : le Worker répond toujours en dry_run.
+DRY_RUN_ONLY = "true"
+
+# Les jetons d'API vont dans .dev.vars en local (jamais commité) et dans les secrets
+# Cloudflare en production (`wrangler secret put API_TOKENS`). Format :
+# API_TOKENS='{"<jeton>": {"caller_id": "svc_crm_campaign_runner", "brands": ["brd_leadlike_fr"], "scopes": ["publishing:write"]}}'

@@ -1,0 +1,78 @@
+{
+  "brand_id": "brd_leadlike_fr",
+  "name": "leadlike.fr",
+  "brand_type": "lead_generation",
+  "has_website": true,
+  "website_url": "https://leadlike.fr",
+  "locale": "fr-FR",
+  "voice": {
+    "tone": [
+      "pragmatique",
+      "direct",
+      "orienté ROI"
+    ],
+    "forbidden_terms": [
+      "garanti 100%",
+      "sans effort"
+    ],
+    "max_hashtags": 5,
+    "address_form": "vous",
+    "guidelines": [
+      "Éviter le jargon technique sans bénéfice client explicite"
+    ]
+  },
+  "gemini_visual_identity": {
+    "style": "modern clean business editorial photography, crisp lighting, high legibility",
+    "palette": [
+      "#0F172A",
+      "#2563EB",
+      "#F8FAFC"
+    ],
+    "avoid_in_images": [
+      "clutter",
+      "watermarks",
+      "fake urgency badges"
+    ],
+    "aspect_ratios": [
+      "4:5",
+      "1.91:1"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Europe/Paris",
+    "require_human_approval": false,
+    "working_days": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ]
+  },
+  "compliance": {
+    "regulated_sector": "b2b_marketing",
+    "mandatory_disclaimers": []
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_leadlike_fr/"
+  },
+  "crm": {
+    "provider": "salesforce",
+    "enabled": true,
+    "brand_code": "LEADLIKE_FR",
+    "brand_field_api_name": "Brand_Code__c",
+    "default_lead_source": "Social_Engine_Autonomous",
+    "lead_flow_api_name": "Lead_Routing_And_Scoring_FR",
+    "record_isolation": "shared_org"
+  },
+  "email": {
+    "provider": "google_workspace",
+    "sender_alias": "social-fr@leadlike.fr"
+  },
+  "allowed_platforms": [
+    "facebook",
+    "instagram",
+    "youtube"
+  ]
+}

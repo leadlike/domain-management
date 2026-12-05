@@ -1,0 +1,1 @@
+API_TOKENS={"dev-token-change-me": {"caller_id": "dev_operator", "brands": ["*"], "scopes": ["publishing:write", "brands:read"]}}

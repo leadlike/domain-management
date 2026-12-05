@@ -1,0 +1,70 @@
+{
+  "brand_id": "brd_webschool_org_il",
+  "name": "webschool.org.il",
+  "brand_type": "education",
+  "has_website": true,
+  "website_url": "https://webschool.org.il",
+  "locale": "he-IL",
+  "secondary_locales": [
+    "en-IL",
+    "fr-FR"
+  ],
+  "text_direction": "rtl",
+  "voice": {
+    "tone": [
+      "pédagogique",
+      "encourageant",
+      "structuré"
+    ],
+    "forbidden_terms": [
+      "emploi garanti",
+      "devenez riche"
+    ],
+    "max_hashtags": 5,
+    "guidelines": [
+      "Mettre en avant parcours et compétences concrètes",
+      "pas de ton publicitaire agressif"
+    ]
+  },
+  "gemini_visual_identity": {
+    "style": "[À DÉFINIR] bright, welcoming learning environments, diverse learners, real screens",
+    "palette": [
+      "#1D4ED8",
+      "#FACC15",
+      "#FFFFFF"
+    ],
+    "avoid_in_images": [
+      "aggressive sale badges",
+      "unrealistic success imagery"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Asia/Jerusalem",
+    "require_human_approval": false,
+    "working_days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu"
+    ]
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_webschool_org_il/"
+  },
+  "crm": {
+    "provider": "salesforce",
+    "enabled": true,
+    "brand_code": "WEBSCHOOL",
+    "record_isolation": "shared_org"
+  },
+  "allowed_platforms": [
+    "facebook",
+    "instagram",
+    "youtube"
+  ],
+  "to_confirm": [
+    "gemini_visual_identity"
+  ]
+}

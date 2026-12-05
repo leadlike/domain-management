@@ -1,0 +1,80 @@
+{
+  "brand_id": "brd_halomotpaz",
+  "name": "HalomotPaz",
+  "brand_type": "video_channel",
+  "has_website": false,
+  "website_url": null,
+  "locale": "fr-FR",
+  "target_audiences": [
+    {
+      "label": "enfants",
+      "description": "Histoires du soir pour enfants (vidéo 1080x1920, 12 scènes, podcast). YouTube : contenu « conçu pour les enfants » et « contenu synthétique »."
+    }
+  ],
+  "voice": {
+    "tone": [
+      "narratif",
+      "doux",
+      "immersif",
+      "apaisant"
+    ],
+    "forbidden_terms": [],
+    "max_hashtags": 5,
+    "guidelines": [
+      "Hooks visuels dans les 3 premières secondes",
+      "titres/descriptions YouTube",
+      "Shorts vs vidéos longues"
+    ]
+  },
+  "gemini_visual_identity": {
+    "style": "cinematic storytelling visual, rich contrast, clean framing, no cluttered text",
+    "palette": [
+      "#0B0B0F",
+      "#E11D48",
+      "#F5F5F4"
+    ],
+    "avoid_in_images": [
+      "cluttered text"
+    ],
+    "aspect_ratios": [
+      "16:9",
+      "9:16"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Europe/Paris",
+    "require_human_approval": true
+  },
+  "compliance": {
+    "regulated_sector": "children_content",
+    "mandatory_disclaimers": [
+      "Voix et images générées par IA"
+    ]
+  },
+  "email": {
+    "provider": "google_workspace",
+    "sender_alias": "halomotpaz@leadlike.fr"
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_halomotpaz/"
+  },
+  "voice_engine": {
+    "provider": "elevenlabs",
+    "enabled": true,
+    "voice_id": "el_voice_halomotpaz_main",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.55,
+    "similarity_boost": 0.8
+  },
+  "allowed_platforms": [
+    "youtube",
+    "facebook",
+    "instagram"
+  ],
+  "to_confirm": [
+    "gemini_visual_identity.palette",
+    "voice_engine.voice_id",
+    "fuseau de publication (Europe/Paris supposé)"
+  ]
+}

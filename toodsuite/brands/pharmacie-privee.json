@@ -1,0 +1,74 @@
+{
+  "brand_id": "brd_pharmacie_privee",
+  "name": "Pharmacie Privee",
+  "brand_type": "ecommerce",
+  "has_website": true,
+  "website_url": "https://pharmacieprivee.com",
+  "locale": "fr-FR",
+  "voice": {
+    "tone": [
+      "prudent",
+      "factuel",
+      "rassurant",
+      "sobre"
+    ],
+    "forbidden_terms": [
+      "guérit",
+      "miracle",
+      "résultat médical garanti",
+      "sans ordonnance"
+    ],
+    "max_hashtags": 3
+  },
+  "gemini_visual_identity": {
+    "style": "clean clinical wellness product photography, soft neutral background, trustworthy studio lighting",
+    "palette": [
+      "#0D9488",
+      "#F0FDFA",
+      "#1E293B"
+    ],
+    "avoid_in_images": [
+      "exaggerated before-after",
+      "misleading medical cross symbols",
+      "sensationalism"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Europe/Paris",
+    "require_human_approval": true,
+    "compliance_strict_mode": true
+  },
+  "compliance": {
+    "regulated_sector": "health",
+    "forbidden_claims": [
+      {
+        "pattern": "(guérit|soigne|traite) .*",
+        "reason": "Allégation thérapeutique interdite sans AMM"
+      },
+      {
+        "pattern": "avant.?après",
+        "reason": "Comparatif santé trompeur"
+      }
+    ]
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_pharmacie_privee/"
+  },
+  "crm": {
+    "provider": "salesforce",
+    "enabled": true,
+    "brand_code": "PHARMA_PRIVEE",
+    "record_isolation": "dedicated_business_unit"
+  },
+  "allowed_platforms": [
+    "facebook",
+    "instagram",
+    "youtube"
+  ],
+  "to_confirm": [
+    "pays ciblés",
+    "type de produits (parapharmacie/bien-être vs produits réglementés)",
+    "compliance.mandatory_disclaimers"
+  ]
+}

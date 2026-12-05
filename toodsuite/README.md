@@ -1,0 +1,62 @@
+# ToodSuite — moteur de publication multi-marques
+
+Moteur API qui reçoit des demandes de contenu, applique l'identité et les garde-fous de chaque marque, prépare les visuels (Gemini) et la voix (ElevenLabs), puis planifie ou publie sur les pages des marques.
+
+> **État v0.1 : dry_run uniquement.** Le Worker valide, contrôle et produit le rapport complet (statut, règles, prompts Gemini prévus, lien tracé, coût), mais **ne publie rien**. Aucun adaptateur Meta / YouTube n'est branché et aucun jeton de plateforme n'est configuré. Chaque réponse porte `audit.dry_run_enforced: true` et l'en-tête `X-Dry-Run: true`.
+
+## Contenu
+
+| Dossier | Rôle |
+| --- | --- |
+| `openapi/social-engine.openapi.yaml` | Contrat d'API (OpenAPI 3.1). `openapi/GAPS.md` liste les décisions et points ouverts. |
+| `brands/*.json` | Profils des 7 marques (source de vérité). Une marque avec `to_confirm` non vide est en brouillon et ne peut pas publier. |
+| `schemas/` | JSON Schemas générés depuis la spec (`python3 -I scripts/build_schemas.py`). Ne pas éditer à la main. |
+| `services/cloudflare-worker/` | Worker TypeScript : routage, authentification, isolation par marque, ordre des canaux, moteur de règles. |
+| `../.github/workflows/toodsuite-validate.yml` | CI : spec, synchro des schémas, profils de marque, TypeScript, tests. |
+
+## Lancer en local
+
+```bash
+cd toodsuite/services/cloudflare-worker
+npm ci
+cp .dev.vars.example .dev.vars   # jetons de dev, jamais commités
+npm test
+npm run dev                      # http://localhost:8787
+```
+
+```bash
+curl -s localhost:8787/v1/publishing/jobs \
+  -H 'Authorization: Bearer dev-token-change-me' \
+  -H 'Idempotency-Key: 6f1c2a0e-0000-4000-8000-000000000001' \
+  -H 'Content-Type: application/json' \
+  -d '{"target":{"entity_id":"ent_multi_brands_core","brand_id":"brd_leadlike_fr","channels":[{"platform":"facebook","account_id":"fb_page_leadlike_fr","format":"feed_post"}]},"execution":{"mode":"publish_now"},"content_brief":{"topic":"Optimiser le premier contact","language":"fr","visual_generation":{"enabled":true}}}'
+```
+
+## Endpoints implémentés
+
+- `POST /v1/publishing/jobs` (dry_run)
+- `GET /v1/brands/{brand_id}`, `GET /v1/entities/{entity_id}/brands`
+- `GET /v1/health`
+
+Les autres routes de la spec répondent `501 NOT_IMPLEMENTED`.
+
+## Règles appliquées par le moteur
+
+- Identité et scopes lus dans le jeton uniquement. Le bloc `auth` du corps ne donne aucun droit.
+- Un jeton n'accède qu'aux marques listées. Une marque n'est accessible que via son entité.
+- Ordre des canaux : phase 1 (Facebook, Instagram, YouTube), puis SoundCloud, puis Apple Podcasts et Spotify, puis TikTok, puis Snapchat. `ENABLED_PHASES` refuse une phase activée avant la précédente.
+- Liens : le domaine du `cta_url` doit appartenir à la marque (`CROSS_BRAND_LINK` sinon). UTM et `brand_id` sont ajoutés. Pas de lien pour une marque sans site (HalomotPaz).
+- Interdits de marque, de conformité et du brief, sans tenir compte des accents ni de la casse. Allégations interdites par motif. Consignes cachées dans le brief → `PROMPT_INJECTION_SUSPECTED`.
+- Validation humaine obligatoire dès que la marque l'exige (Pharmacie Privee), même en `publish_now`.
+- Formats vidéo sans vidéo fournie → `NEEDS_INPUT` (pas de génération vidéo).
+- Vérification e-mail automatisée refusée. 2FA et CAPTCHA ne sont jamais contournés.
+- Coût : génération désactivée par défaut, quotas de marque, `APPROVE_SPEND` en cas de dépassement.
+
+## Avant toute publication réelle (non fait)
+
+1. Adaptateurs directs Graph API / Instagram API (app Meta Developer de l'architecte) et YouTube Data API (projet Google Cloud audité).
+2. Jetons dans les secrets Cloudflare, idempotence persistante (KV ou D1), planificateur Queues / Cron.
+3. Lever les points `to_confirm` des marques.
+4. `DRY_RUN_ONLY = "false"`, uniquement après validation de l'architecte.
+
+Aucun déploiement Cloudflare, aucune modification OVH ou Salesforce n'est faite par ce dépôt sans action explicite de l'architecte.

@@ -1,0 +1,70 @@
+{
+  "brand_id": "brd_metaktech_co_il",
+  "name": "metaktech.co.il",
+  "brand_type": "tech_services",
+  "has_website": true,
+  "website_url": "https://metaktech.co.il",
+  "locale": "en-IL",
+  "secondary_locales": [
+    "he-IL"
+  ],
+  "voice": {
+    "tone": [
+      "expert",
+      "précis",
+      "moderne",
+      "fiable"
+    ],
+    "forbidden_terms": [
+      "révolutionnaire",
+      "zéro panne"
+    ],
+    "max_hashtags": 4,
+    "guidelines": [
+      "Preuves concrètes",
+      "pas de promesses irréalistes"
+    ]
+  },
+  "gemini_visual_identity": {
+    "style": "[À DÉFINIR] precise technical architecture visuals, clean diagrams aesthetic, cool tones",
+    "palette": [
+      "#111827",
+      "#06B6D4",
+      "#F9FAFB"
+    ],
+    "avoid_in_images": [
+      "generic stock handshake",
+      "fake UI text"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Asia/Jerusalem",
+    "require_human_approval": false,
+    "working_days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu"
+    ]
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_metaktech_co_il/"
+  },
+  "crm": {
+    "provider": "salesforce",
+    "enabled": true,
+    "brand_code": "METAKTECH",
+    "record_isolation": "shared_org"
+  },
+  "allowed_platforms": [
+    "facebook",
+    "instagram",
+    "youtube"
+  ],
+  "to_confirm": [
+    "gemini_visual_identity",
+    "voice.forbidden_terms"
+  ]
+}
