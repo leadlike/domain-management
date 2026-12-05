@@ -54,6 +54,7 @@ curl -s localhost:8787/v1/publishing/jobs \
 
 - `POST /v1/publishing/jobs` (dry_run)
 - `GET /v1/brands/{brand_id}`, `GET /v1/entities/{entity_id}/brands`
+- `GET /v1/brands/{brand_id}/connections` (présence des secrets et échéance de rotation, jamais de valeur)
 - `GET /v1/health`
 
 Les autres routes de la spec répondent `501 NOT_IMPLEMENTED`.
@@ -70,12 +71,13 @@ Les autres routes de la spec répondent `501 NOT_IMPLEMENTED`.
 - Vérification e-mail automatisée refusée. 2FA et CAPTCHA ne sont jamais contournés.
 - Plan ElevenLabs gratuit : pas de média ElevenLabs pour une marque commerciale (`ELEVENLABS_PLAN`, vérifié Starter le 5 décembre). Images : Gemini gratuit (Google AI Studio) d'abord.
 - Coût : génération désactivée par défaut, réutilisation des assets R2 de la marque d'abord, quotas de marque, `APPROVE_SPEND` avant toute production qui dépasse.
+- Secrets par marque `<BASE>__<BRAND_ID>` dans les secrets Cloudflare uniquement, posés par l'architecte (`wrangler secret put`). Rotation à 90 jours suivie par `TOKEN_ROTATION` ; jeton expiré → canal bloqué `PLATFORM_TOKEN_EXPIRED`. Jetons masqués dans les journaux et les erreurs. Guide : [docs/SECRETS.md](docs/SECRETS.md).
 - Assets : un asset rangé hors de `{brand_id}/`, ou produit avec le brand kit d'une autre marque, est bloqué (`CROSS_BRAND_ASSET`).
 
 ## Avant toute publication réelle (non fait)
 
 1. Adaptateurs directs Graph API / Instagram API (app Meta Developer de l'architecte) et YouTube Data API (projet Google Cloud audité).
-2. Jetons dans les secrets Cloudflare, idempotence persistante (KV ou D1), planificateur Queues / Cron.
+2. Jetons dans les secrets Cloudflare (procédure prête : [docs/SECRETS.md](docs/SECRETS.md)), idempotence persistante (KV ou D1), planificateur Queues / Cron.
 3. Lever les points `to_confirm` des marques.
 4. `DRY_RUN_ONLY = "false"`, uniquement après validation de l'architecte.
 

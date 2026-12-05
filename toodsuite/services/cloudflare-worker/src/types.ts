@@ -81,4 +81,8 @@ export interface Env {
   DRY_RUN_ONLY?: string;
   /** Plan ElevenLabs du compte (free, starter, creator...). Vérifié par le studio avant chaque production. */
   ELEVENLABS_PLAN?: string;
+  /** JSON non secret : { "<NOM_DU_SECRET>": { renewed_on, due_on } } (rotation à 90 jours). */
+  TOKEN_ROTATION?: string;
+  /** Secrets par marque, ex. META_PAGE_TOKEN__BRD_LEADLIKE_FR (jamais dans Git). */
+  [secret: string]: string | undefined;
 }

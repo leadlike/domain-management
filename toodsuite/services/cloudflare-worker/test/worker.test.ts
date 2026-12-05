@@ -3,6 +3,7 @@ import { handle } from '../src/index';
 import { enabledPhases } from '../src/platforms';
 import { tzOffset, withTracking } from '../src/rules';
 import { validateBrand } from '../src/validation';
+import { nextDue, redact, secretName } from '../src/secrets';
 import type { Env } from '../src/types';
 
 const env: Env = {
@@ -295,5 +296,72 @@ describe('plan ElevenLabs et usage commercial', () => {
     (b.content_brief as any).visual_generation = { enabled: true, aspect_ratios: ['1:1'] };
     const j = await body(await post(b));
     expect(j.cost_impact.usage[0].provider).toBe('gemini');
+  });
+});
+
+describe('secrets par marque et rotation des jetons', () => {
+  const FAKE = 'EAA' + 'x'.repeat(40);
+  const connected: Env = {
+    ...env,
+    META_PAGE_TOKEN__BRD_LEADLIKE_FR: FAKE,
+    META_PAGE_ID__BRD_LEADLIKE_FR: 'p',
+    META_IG_USER_ID__BRD_LEADLIKE_FR: 'i',
+  };
+  const postWith = (e: Env, b: unknown) => handle(new Request('https://x/v1/publishing/jobs', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer tok-all', 'Idempotency-Key': 'idem-test-0002', 'Content-Type': 'application/json' },
+    body: JSON.stringify(b),
+  }), e);
+  const due = (d: string) => JSON.stringify({ META_PAGE_TOKEN__BRD_LEADLIKE_FR: { renewed_on: '2026-09-01', due_on: d } });
+  const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+  it('nomme les secrets <BASE>__<BRAND_ID>', () => {
+    expect(secretName('META_PAGE_TOKEN', 'brd_leadlike_fr')).toBe('META_PAGE_TOKEN__BRD_LEADLIKE_FR');
+    expect(nextDue('2026-12-05')).toBe('2027-03-05');
+  });
+  it('avertit CHANNEL_NOT_CONNECTED quand les secrets manquent', async () => {
+    const j = await body(await post(base()));
+    expect(j.rule_checks.warnings.map((w: any) => w.code)).toContain('CHANNEL_NOT_CONNECTED');
+  });
+  it('n\'avertit plus quand les secrets de la marque sont posés', async () => {
+    const j = await body(await postWith(connected, base()));
+    expect(j.rule_checks.warnings.map((w: any) => w.code)).not.toContain('CHANNEL_NOT_CONNECTED');
+    expect(JSON.stringify(j)).not.toContain(FAKE);
+  });
+  it('les secrets d\'une autre marque ne connectent pas leadlike.fr', async () => {
+    const other: Env = { ...env, META_PAGE_TOKEN__BRD_JERUSALAIME: FAKE, META_PAGE_ID__BRD_JERUSALAIME: 'p' };
+    const j = await body(await postWith(other, base()));
+    expect(j.rule_checks.warnings.map((w: any) => w.code)).toContain('CHANNEL_NOT_CONNECTED');
+  });
+  it('avertit TOKEN_ROTATION_DUE à moins de 14 jours de l\'échéance', async () => {
+    const j = await body(await postWith({ ...connected, TOKEN_ROTATION: due(inDays(5)) }, base()));
+    expect(j.rule_checks.warnings.map((w: any) => w.code)).toContain('TOKEN_ROTATION_DUE');
+  });
+  it('bloque le canal avec PLATFORM_TOKEN_EXPIRED quand la rotation est dépassée', async () => {
+    const j = await body(await postWith({ ...connected, TOKEN_ROTATION: due(inDays(-1)) }, base()));
+    expect(j.status).toBe('BLOCKED_BY_GATE');
+    const fb = j.target.channels.find((c: any) => c.platform === 'facebook');
+    expect(fb.channel_status).toBe('BLOCKED');
+    expect(fb.error.code).toBe('PLATFORM_TOKEN_EXPIRED');
+    expect(j.next_actions.map((a: any) => a.type)).toContain('REAUTHORIZE_ACCOUNT');
+  });
+  it('masque les jetons dans tout texte journalisé ou renvoyé', () => {
+    expect(redact(`x ${FAKE} y`)).toBe('x [MASQUÉ] y');
+    expect(redact('https://g/?access_token=abc123&a=1')).toBe('https://g/?access_token=[MASQUÉ]&a=1');
+    expect(redact('Authorization: Bearer abcdefghijkl')).not.toContain('abcdefghijkl');
+  });
+  it('/connections ne renvoie jamais de valeur de secret', async () => {
+    const r = await handle(new Request('https://x/v1/brands/brd_leadlike_fr/connections', { headers: { Authorization: 'Bearer tok-all' } }), connected);
+    expect(r.status).toBe(200);
+    const text = await r.text();
+    expect(text).not.toContain(FAKE);
+    const j = JSON.parse(text);
+    expect(j.data.find((c: any) => c.platform === 'facebook').connected).toBe(true);
+    expect(j.data.find((c: any) => c.platform === 'youtube').missing).toContain('YT_REFRESH_TOKEN__BRD_LEADLIKE_FR');
+  });
+  it('/connections exige un jeton (401 propre, sans détail)', async () => {
+    const r = await handle(new Request('https://x/v1/brands/brd_leadlike_fr/connections'), connected);
+    expect(r.status).toBe(401);
+    expect(await r.text()).not.toContain(FAKE);
   });
 });

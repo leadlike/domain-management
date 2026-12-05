@@ -364,6 +364,32 @@ paths:
         '409': { $ref: '#/components/responses/Error' }
         '412': { $ref: '#/components/responses/Error' }
 
+  /brands/{brand_id}/connections:
+    parameters:
+      - $ref: '#/components/parameters/BrandIdPath'
+    get:
+      tags: [Entities & Brands]
+      operationId: getBrandConnections
+      summary: État des connexions d'une marque (présence des secrets et échéance de rotation, jamais de valeur)
+      description: |
+        Les secrets vivent uniquement dans les secrets du Worker Cloudflare, posés par l'architecte
+        avec `wrangler secret put`. Convention de nommage : `<BASE>__<BRAND_ID_EN_MAJUSCULES>`,
+        par exemple `META_PAGE_TOKEN__BRD_LEADLIKE_FR`. Bases : facebook = META_PAGE_TOKEN + META_PAGE_ID ;
+        instagram = META_PAGE_TOKEN + META_IG_USER_ID ; youtube = YT_REFRESH_TOKEN + YT_CHANNEL_ID.
+        La variable non secrète `TOKEN_ROTATION` porte les dates de renouvellement (rotation à 90 jours).
+        Cette route ne renvoie que des booléens, des noms de secrets et des dates.
+        Effets sur les jobs : secret absent → avertissement CHANNEL_NOT_CONNECTED ; échéance à moins de
+        14 jours → TOKEN_ROTATION_DUE ; échéance dépassée et publication demandée → canal BLOCKED avec
+        PLATFORM_TOKEN_EXPIRED (AUTH_OR_CONNECTION) et action REAUTHORIZE_ACCOUNT.
+      responses:
+        '200':
+          description: Connexions par plateforme autorisée.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BrandConnections' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+
   /accounts/provision:
     post:
       tags: [Accounts]
@@ -1044,11 +1070,39 @@ components:
         attempts: { type: integer, minimum: 0 }
         error: { $ref: '#/components/schemas/Error' }
 
+    BrandConnections:
+      type: object
+      additionalProperties: false
+      required: [brand_id, data]
+      properties:
+        brand_id: { $ref: '#/components/schemas/BrandId' }
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [platform, connected, missing, token_rotation]
+            properties:
+              platform: { $ref: '#/components/schemas/Platform' }
+              connected: { type: boolean }
+              missing:
+                type: array
+                description: Noms des secrets absents (jamais de valeur).
+                items: { type: string, pattern: '^[A-Z0-9_]+__[A-Z0-9_]+$' }
+              token_rotation:
+                type: object
+                additionalProperties: false
+                required: [secret, state, due_on]
+                properties:
+                  secret: { type: string }
+                  state: { type: string, enum: [ok, due_soon, expired, unknown] }
+                  due_on: { type: [string, 'null'], format: date }
+
     RuleCheckItem:
       type: object
       required: [code, message]
       properties:
-        code: { type: string, examples: [HASHTAG_CAP_APPLIED, FORBIDDEN_CLAIM_DETECTED] }
+        code: { type: string, examples: [HASHTAG_CAP_APPLIED, FORBIDDEN_CLAIM_DETECTED, CHANNEL_NOT_CONNECTED, TOKEN_ROTATION_DUE] }
         field: { type: string, description: Chemin JSON du champ concerné. }
         channel: { $ref: '#/components/schemas/Platform' }
         message: { type: string }

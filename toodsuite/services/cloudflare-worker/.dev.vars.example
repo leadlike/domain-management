@@ -1,1 +1,9 @@
 API_TOKENS={"dev-token-change-me": {"caller_id": "dev_operator", "brands": ["*"], "scopes": ["publishing:write", "brands:read"]}}
+
+# Secrets de plateforme par marque : <BASE>__<BRAND_ID_EN_MAJUSCULES>. Valeurs factices en local uniquement.
+# Ce fichier d'exemple est commité ; la copie .dev.vars ne l'est jamais (.gitignore).
+# META_PAGE_TOKEN__BRD_LEADLIKE_FR=remplacer-en-local
+# META_PAGE_ID__BRD_LEADLIKE_FR=remplacer-en-local
+# META_IG_USER_ID__BRD_LEADLIKE_FR=remplacer-en-local
+# YT_REFRESH_TOKEN__BRD_LEADLIKE_FR=remplacer-en-local
+# YT_CHANNEL_ID__BRD_LEADLIKE_FR=remplacer-en-local

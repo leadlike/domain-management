@@ -1,3 +1,5 @@
+import { redact } from './secrets';
+
 export type ErrorCode =
   | 'INVALID_PAYLOAD' | 'UNAUTHENTICATED' | 'FORBIDDEN_BRAND_SCOPE' | 'ENTITY_OR_BRAND_NOT_FOUND'
   | 'PLATFORM_NOT_YET_ENABLED' | 'NOT_IMPLEMENTED' | 'INTERNAL_ORCHESTRATOR_ERROR';
@@ -18,6 +20,7 @@ export class ApiError extends Error {
   }
 }
 
+
 export function errorResponse(err: ApiError, requestId: string): Response {
   const c = CATALOGUE[err.code];
   const body = {
@@ -25,8 +28,8 @@ export function errorResponse(err: ApiError, requestId: string): Response {
       code: err.code,
       category: c.category,
       http_status: c.http,
-      message: err.message,
-      details: err.details,
+      message: redact(err.message),
+      details: err.details.map((d) => ({ ...d, issue: redact(d.issue) })),
       retryable: c.retryable,
       recommended_action: c.action,
       request_id: requestId,

@@ -127,3 +127,12 @@ Sources : [Instagram Content Publishing](https://developers.facebook.com/docs/in
 - **Ordre de préférence :** réutiliser un asset R2 de la marque, sinon Gemini gratuit, sinon ElevenLabs.
 - **Statuts :** un garde-fou prime désormais sur une donnée manquante. Si les deux existent, le statut est `BLOCKED_BY_GATE`, avec toutes les actions listées dans `next_actions`.
 - **Ouvert :** le studio n'a pas encore accès à une clé Gemini. Il n'y a pas de connecteur Gemini dans le projet, et la clé de `webschool-chat` est un secret Pages qu'on ne peut pas relire. Il faut choisir où la mettre.
+
+## 13. Secrets Meta et rotation (procédure de Maxime, 5 décembre)
+
+- Une seule app Meta Business, rattachée au portefeuille qui possède les Pages. Mode test tant que dry_run.
+- Secrets nommés `<BASE>__<BRAND_ID>`, posés par l'architecte avec `wrangler secret put`, jamais dans Git. Guide : `toodsuite/docs/SECRETS.md`.
+- `GET /brands/{brand_id}/connections` ajouté : présence et échéance, jamais de valeur.
+- Rotation 90 jours via la variable non secrète `TOKEN_ROTATION`. Alerte à 14 jours, blocage du canal après échéance (`PLATFORM_TOKEN_EXPIRED`).
+- `401 UNAUTHENTICATED` propre pour l'API ToodSuite ; `redact()` sur journaux et erreurs.
+- Ouvert : passer plus tard à un utilisateur système Business Manager ; version Graph API à figer au moment des adaptateurs ; protection par jeton des Workers MCP existants (hors de ce dépôt, accord de l'architecte requis) ; vérification de `old-union-8eb4` avant suppression.

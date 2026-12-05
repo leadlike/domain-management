@@ -4,6 +4,7 @@
 import { BRANDS, ENTITIES, brandStatus, entityOf } from './brands';
 import { ApiError, errorResponse, json } from './errors';
 import { evaluate } from './rules';
+import { connectionReport, redact } from './secrets';
 import type { Caller, Env, PublishingJobRequest } from './types';
 import { validateJobRequest } from './validation';
 
@@ -90,6 +91,8 @@ async function createJob(request: Request, env: Env, caller: Caller, requestId: 
     enabledPhasesRaw: env.ENABLED_PHASES,
     dryRunOnly: env.DRY_RUN_ONLY !== 'false',
     elevenlabsPlan: env.ELEVENLABS_PLAN,
+    secretEnv: env,
+    rotationRaw: env.TOKEN_ROTATION,
   });
   return json(report, 200, { 'X-Request-Id': requestId, 'X-Dry-Run': String(report.audit.dry_run_enforced) });
 }
@@ -117,6 +120,16 @@ export async function handle(request: Request, env: Env): Promise<Response> {
       return json({ ...brand, entity_id: entityOf(brand.brand_id), status: brandStatus(brand), policy_version: 'brand_rules_v0.1' }, 200, { 'X-Request-Id': requestId });
     }
 
+    m = /^\/v1\/brands\/([a-z0-9_]+)\/connections$/.exec(path);
+    if (method === 'GET' && m) {
+      requireScope(caller, 'brands:read');
+      const brand = BRANDS.get(m[1]!);
+      if (!brand || !canAccessBrand(caller, brand.brand_id)) throw new ApiError('ENTITY_OR_BRAND_NOT_FOUND', `Marque ${m[1]} introuvable.`);
+      // Présence et échéances uniquement : aucune valeur de secret n'est renvoyée.
+      const data = connectionReport(env, brand.brand_id, brand.allowed_platforms ?? [], env.TOKEN_ROTATION, new Date());
+      return json({ brand_id: brand.brand_id, data }, 200, { 'X-Request-Id': requestId });
+    }
+
     m = /^\/v1\/entities\/([a-z0-9_]+)\/brands$/.exec(path);
     if (method === 'GET' && m) {
       requireScope(caller, 'brands:read');
@@ -135,7 +148,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
     return json({ error: { code: 'NOT_FOUND', message: 'Route inconnue.' } }, 404);
   } catch (e) {
     if (e instanceof ApiError) return errorResponse(e, requestId);
-    console.error('erreur interne', e);
+    console.error('erreur interne', redact(e instanceof Error ? `${e.message}\n${e.stack ?? ''}` : String(e)));
     return errorResponse(new ApiError('INTERNAL_ORCHESTRATOR_ERROR', 'Erreur interne inattendue.'), requestId);
   }
 }

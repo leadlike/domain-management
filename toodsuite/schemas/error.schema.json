@@ -980,6 +980,78 @@
         }
       }
     },
+    "BrandConnections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brand_id",
+        "data"
+      ],
+      "properties": {
+        "brand_id": {
+          "$ref": "#/$defs/BrandId"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "platform",
+              "connected",
+              "missing",
+              "token_rotation"
+            ],
+            "properties": {
+              "platform": {
+                "$ref": "#/$defs/Platform"
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "missing": {
+                "type": "array",
+                "description": "Noms des secrets absents (jamais de valeur).",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]+__[A-Z0-9_]+$"
+                }
+              },
+              "token_rotation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "secret",
+                  "state",
+                  "due_on"
+                ],
+                "properties": {
+                  "secret": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "due_soon",
+                      "expired",
+                      "unknown"
+                    ]
+                  },
+                  "due_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "RuleCheckItem": {
       "type": "object",
       "required": [
@@ -991,7 +1063,9 @@
           "type": "string",
           "examples": [
             "HASHTAG_CAP_APPLIED",
-            "FORBIDDEN_CLAIM_DETECTED"
+            "FORBIDDEN_CLAIM_DETECTED",
+            "CHANNEL_NOT_CONNECTED",
+            "TOKEN_ROTATION_DUE"
           ]
         },
         "field": {

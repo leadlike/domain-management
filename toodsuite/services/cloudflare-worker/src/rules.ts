@@ -8,6 +8,7 @@
 
 import { brandStatus } from './brands';
 import { ApiError } from './errors';
+import { connectionReport } from './secrets';
 import { accountMatchesPlatform, enabledPhases, formatAllowed, phaseOf, requiresVideo } from './platforms';
 import type {
   BrandProfile, ChannelStatus, JobStatus, NextAction, Platform, PublishingJobRequest, RuleItem,
@@ -22,6 +23,9 @@ export interface EvalContext {
   enabledPhasesRaw?: string;
   dryRunOnly: boolean;
   elevenlabsPlan?: string;
+  /** Variables du Worker : sert seulement à savoir si un secret EXISTE, jamais à le lire. */
+  secretEnv?: Record<string, unknown>;
+  rotationRaw?: string;
 }
 
 interface ChannelOutcome {
@@ -180,6 +184,25 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     }
     return out;
   });
+
+  // --- Connexions (secrets par marque) et rotation des jetons -------------------
+  const conn = connectionReport(ctx.secretEnv ?? {}, brand.brand_id, [...new Set(req.target.channels.map((c) => c.platform))], ctx.rotationRaw, ctx.now);
+  for (const r of conn) {
+    if (!r.connected) {
+      warnings.push({ code: 'CHANNEL_NOT_CONNECTED', channel: r.platform, message: `Secrets absents pour ${r.platform} : ${r.missing.join(', ')}. À poser avec wrangler secret put (voir docs/SECRETS.md).` });
+    }
+    if (r.token_rotation.state === 'due_soon') {
+      warnings.push({ code: 'TOKEN_ROTATION_DUE', channel: r.platform, message: `Le jeton ${r.token_rotation.secret} arrive à échéance le ${r.token_rotation.due_on} : le renouveler.` });
+    }
+    if (r.token_rotation.state === 'expired' && publishes) {
+      gate = true;
+      channels.filter((c) => c.platform === r.platform && c.channel_status === 'READY').forEach((c) => {
+        c.channel_status = 'BLOCKED';
+        c.error = { code: 'PLATFORM_TOKEN_EXPIRED', category: 'AUTH_OR_CONNECTION', message: `Jeton ${r.platform} expiré depuis le ${r.token_rotation.due_on} (rotation à 90 jours dépassée).`, retryable: false };
+      });
+      nextActions.push({ action_id: `act_reauth_${r.platform}`, type: 'REAUTHORIZE_ACCOUNT', description: `Renouveler ${r.token_rotation.secret} (wrangler secret put) puis mettre à jour TOKEN_ROTATION.`, resume_endpoint: resume });
+    }
+  }
 
   // --- Statut de la marque -----------------------------------------------------
   if (brandStatus(brand) === 'draft') {

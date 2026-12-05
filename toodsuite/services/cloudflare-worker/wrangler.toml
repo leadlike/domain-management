@@ -15,6 +15,11 @@ DRY_RUN_ONLY = "true"
 # Repasser à "free" si l'abonnement est arrêté : la voix et la vidéo seront alors bloquées
 # pour les marques commerciales. Le studio revérifie le plan et les crédits avant chaque production.
 ELEVENLABS_PLAN = "starter"
+# Dates de rotation des jetons de plateforme (non secrètes). Une entrée par secret jeton :
+# TOKEN_ROTATION = '{"META_PAGE_TOKEN__BRD_LEADLIKE_FR": {"renewed_on": "AAAA-MM-JJ", "due_on": "AAAA-MM-JJ"}}'
+# due_on = renewed_on + 90 jours. Alerte 14 jours avant ; au-delà, la publication du canal est bloquée.
+# Les jetons eux-mêmes ne vont JAMAIS ici : `wrangler secret put <NOM>` (voir toodsuite/docs/SECRETS.md).
+TOKEN_ROTATION = "{}"
 
 # Les jetons d'API vont dans .dev.vars en local (jamais commité) et dans les secrets
 # Cloudflare en production (`wrangler secret put API_TOKENS`). Format :
