@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open code: download ToodSuite | ToodSuite</title>
+<meta name="description" content="What the ToodSuite open code contains, what it does not, and how to run it locally.">
+<link rel="canonical" href="https://toodsuite.com/en/open-code/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/open-code/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/open-code/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/open-code/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/open-code/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Open code: download ToodSuite | ToodSuite">
+<meta property="og:description" content="What the ToodSuite open code contains, what it does not, and how to run it locally.">
+<meta property="og:url" content="https://toodsuite.com/en/open-code/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Open code: download ToodSuite | ToodSuite">
+<meta name="twitter:description" content="What the ToodSuite open code contains, what it does not, and how to run it locally.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/en/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="Main navigation"><ul><li><a href="/en/how-it-works/">How it works</a></li><li><a href="/en/open-code/" aria-current="page">Open code</a></li><li><a href="/en/hosted/">Hosted service</a></li><li><a href="/en/security/">Security</a></li></ul></nav>
+<ul class="langs" aria-label="Language"><li><a href="/fr/open-code/" hreflang="fr" lang="fr">FR<span class="sr"> Français</span></a></li><li><a href="/en/open-code/" hreflang="en" lang="en" aria-current="true">EN<span class="sr"> English</span></a></li><li><a href="/he/open-code/" hreflang="he" lang="he">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">v0.1, dry run: nothing is published yet.</p></div></div>
+<main id="main">
+<div class="wrap hero"><div class="hero-grid"><div><h1>The code, open</h1>
+<p class="lead">Install ToodSuite on your own Cloudflare account and keep everything in house.</p>
+<p>Repository: <span class="ph">{{REPO_URL}}</span><br>License: <a href="https://www.gnu.org/licenses/agpl-3.0.html" hreflang="en"><bdi>GNU AGPL-3.0</bdi></a></p></div>
+<img src="/assets/download.svg" alt="A code window and a download arrow" width="360" height="200"></div></div>
+<section class="block alt" aria-labelledby="in"><div class="wrap two">
+  <div class="panel"><h2 id="in">What the download contains</h2><ul>
+    <li>The OpenAPI 3.1 contract</li><li>JSON Schemas generated from that contract</li><li>The Cloudflare Worker in TypeScript</li><li>Example brand profiles</li><li>Automated tests</li></ul></div>
+  <div class="panel"><h2>What it does not contain</h2><ul>
+    <li>No key, no token, no password</li><li>No real brand or account configuration</li><li>No real Page id: examples are fake, like <code>fb_page_100000000001</code></li></ul></div>
+</div></section>
+<section class="block" aria-labelledby="qs"><div class="wrap prose">
+  <h2 id="qs">Local quick start</h2>
+  <p>With Node.js installed, from the code folder:</p>
+  <pre><code>cd toodsuite/services/cloudflare-worker
+npm ci
+cp .dev.vars.example .dev.vars
+npm test
+npm run dev   # http://localhost:8787</code></pre>
+  <p>The values in <code>.dev.vars.example</code> are neutral. Your own secrets go in with <code>wrangler secret put</code>, never in a committed file.</p>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/en/legal/">Legal notice and privacy</a></li><li><a href="/en/security/">Security</a></li><li><a href="/en/open-code/">Open code</a></li></ul><p style="margin:0">ToodSuite · open code, no connection details.</p></div></footer>
+</body>
+</html>

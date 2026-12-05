@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Service hébergé : liste d'attente | ToodSuite</title>
+<meta name="description" content="Le service hébergé ToodSuite, pour qui il est conçu, ce qui reste chez l'opérateur, et la liste d'attente.">
+<link rel="canonical" href="https://toodsuite.com/fr/hosted/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/hosted/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/hosted/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/hosted/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/hosted/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Service hébergé : liste d'attente | ToodSuite">
+<meta property="og:description" content="Le service hébergé ToodSuite, pour qui il est conçu, ce qui reste chez l'opérateur, et la liste d'attente.">
+<meta property="og:url" content="https://toodsuite.com/fr/hosted/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Service hébergé : liste d'attente | ToodSuite">
+<meta name="twitter:description" content="Le service hébergé ToodSuite, pour qui il est conçu, ce qui reste chez l'opérateur, et la liste d'attente.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/fr/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="Navigation principale"><ul><li><a href="/fr/how-it-works/">Fonctionnement</a></li><li><a href="/fr/open-code/">Code ouvert</a></li><li><a href="/fr/hosted/" aria-current="page">Service hébergé</a></li><li><a href="/fr/security/">Sécurité</a></li></ul></nav>
+<ul class="langs" aria-label="Langue"><li><a href="/fr/hosted/" hreflang="fr" lang="fr" aria-current="true">FR<span class="sr"> Français</span></a></li><li><a href="/en/hosted/" hreflang="en" lang="en">EN<span class="sr"> English</span></a></li><li><a href="/he/hosted/" hreflang="he" lang="he">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">v0.1, mode test (dry run) : rien n'est encore publié.</p></div></div>
+<main id="main">
+<div class="wrap hero"><div class="hero-grid"><div><h1>Le service hébergé</h1>
+<p class="lead">Pour publier pour plusieurs marques sans rien installer. Le service n'est pas encore ouvert : inscrivez-vous sur la liste d'attente dès qu'elle ouvrira.</p></div>
+<img src="/assets/signup.svg" alt="Trois étapes : créer sa marque, connecter ses comptes, valider" width="360" height="200"></div></div>
+<section class="block alt" aria-labelledby="for"><div class="wrap two">
+  <div class="panel"><h2 id="for">Pour qui</h2><ul><li>Équipes de formation</li><li>Enseignants et formateurs</li><li>Créateurs de contenu</li><li>Entreprises qui gèrent plusieurs marques</li></ul></div>
+  <div class="panel"><h2>Ce qui reste chez l'opérateur</h2><ul><li>La configuration privée de chaque marque</li><li>Les clés et jetons de connexion</li><li>Toute action payante, toujours soumise à accord</li></ul>
+  <p style="margin-block-start:1rem;color:var(--muted)">Vous connectez vos comptes vous-même, depuis les pages officielles des plateformes.</p></div>
+</div></section>
+<section class="block" aria-labelledby="waitlist"><div class="wrap">
+  <h2 id="waitlist">Rejoindre la liste d'attente</h2>
+  <form class="wl" action="/api/waitlist" method="post" novalidate data-sending="Envoi…" data-ok="Merci, votre inscription est enregistrée." data-invalid="Vérifiez l'adresse e-mail, le profil et le consentement." data-error="L'envoi n'a pas abouti. Réessayez plus tard.">
+  <p class="notice" id="wl-notice">Ouverture prochaine : la liste d'attente n'est pas encore ouverte. Le formulaire ne transmet rien pour l'instant.</p>
+  <fieldset disabled><legend class="sr">Rejoindre la liste d'attente</legend>
+    <div><label for="wl-email">Adresse e-mail</label><input id="wl-email" type="email" name="email" autocomplete="email" required maxlength="254"></div>
+    <div><label for="wl-role">Votre profil</label><select id="wl-role" name="role" required><option value="">Choisir…</option><option value="training">Équipe de formation</option><option value="educator">Enseignant ou formateur</option><option value="creator">Créateur de contenu</option><option value="multibrand">Entreprise multi-marques</option><option value="developer">Développeur ou intégrateur</option><option value="other">Autre</option></select></div>
+    <fieldset><legend>Langues nécessaires</legend><div class="checks"><label><input type="checkbox" name="locales" value="fr"> Français</label><label><input type="checkbox" name="locales" value="en"> Anglais</label><label><input type="checkbox" name="locales" value="he"> Hébreu</label><label><input type="checkbox" name="locales" value="ar"> Arabe</label></div></fieldset>
+    <div><label for="wl-msg">Message (facultatif)</label><textarea id="wl-msg" name="message" maxlength="1000"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="wl-website">Ne pas remplir ce champ</label><input id="wl-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="t" value="">
+    <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>J'accepte que ToodSuite conserve ces informations pour me prévenir de l'ouverture, selon la <a href="/fr/legal/#privacy">politique de confidentialité</a>.</span></label>
+    <button class="btn primary" type="submit">Rejoindre la liste</button>
+  </fieldset>
+  <p class="msg" role="status" aria-live="polite"></p>
+</form>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/fr/legal/">Mentions légales et confidentialité</a></li><li><a href="/fr/security/">Sécurité</a></li><li><a href="/fr/open-code/">Code ouvert</a></li></ul><p style="margin:0">ToodSuite · code ouvert, sans information de connexion.</p></div></footer>
+</body>
+</html>

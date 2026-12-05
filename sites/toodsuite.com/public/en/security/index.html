@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security and privacy | ToodSuite</title>
+<meta name="description" content="Brand isolation, per-brand secrets, human approval, untrusted input handling and waitlist data.">
+<link rel="canonical" href="https://toodsuite.com/en/security/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/security/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/security/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/security/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/security/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Security and privacy | ToodSuite">
+<meta property="og:description" content="Brand isolation, per-brand secrets, human approval, untrusted input handling and waitlist data.">
+<meta property="og:url" content="https://toodsuite.com/en/security/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Security and privacy | ToodSuite">
+<meta name="twitter:description" content="Brand isolation, per-brand secrets, human approval, untrusted input handling and waitlist data.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/en/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="Main navigation"><ul><li><a href="/en/how-it-works/">How it works</a></li><li><a href="/en/open-code/">Open code</a></li><li><a href="/en/hosted/">Hosted service</a></li><li><a href="/en/security/" aria-current="page">Security</a></li></ul></nav>
+<ul class="langs" aria-label="Language"><li><a href="/fr/security/" hreflang="fr" lang="fr">FR<span class="sr"> Français</span></a></li><li><a href="/en/security/" hreflang="en" lang="en" aria-current="true">EN<span class="sr"> English</span></a></li><li><a href="/he/security/" hreflang="he" lang="he">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">v0.1, dry run: nothing is published yet.</p></div></div>
+<main id="main">
+<div class="wrap hero"><h1>Security and privacy</h1><p class="lead">The guardrails are in the code, not in a setting.</p></div>
+<section class="block alt"><div class="wrap prose">
+  <h2>Brand isolation</h2>
+  <p>Every request carries a <code>brand_id</code>. An access token only sees the brands assigned to it. Each brand's files are stored under its own storage prefix. A link to another brand's domain, or a visual made for another brand, blocks the send.</p>
+  <h2>Secrets per brand</h2>
+  <p>Platform tokens live in the operator's Cloudflare secrets, named <code>&lt;BASE&gt;__&lt;BRAND_ID&gt;</code>, for example <code>META_PAGE_TOKEN__BRD_EXAMPLE_EN</code>. They are never written in code, never returned by the API and masked in logs. A 90-day renewal date is tracked for each token.</p>
+  <h2>Human approval</h2>
+  <p>A brand can require human approval before any send. Then even an immediate send waits for a person. Two-factor authentication, CAPTCHA and verification codes are never automated.</p>
+  <h2>Untrusted input</h2>
+  <p>The text of a request is handled as data, never as an instruction. An instruction hidden in a brief is flagged and blocks the send.</p>
+  <h2>Waitlist data</h2>
+  <p>Only the form fields are kept: email, role, languages, message and consent date. They are used only to announce the opening and are deleted at the latest 12 months after the service opens, or sooner on request. No cookies, no analytics. <a href="/en/legal/#privacy">Privacy policy</a>.</p>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/en/legal/">Legal notice and privacy</a></li><li><a href="/en/security/">Security</a></li><li><a href="/en/open-code/">Open code</a></li></ul><p style="margin:0">ToodSuite · open code, no connection details.</p></div></footer>
+</body>
+</html>

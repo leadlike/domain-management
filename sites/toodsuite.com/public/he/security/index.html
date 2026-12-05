@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אבטחה ופרטיות | ToodSuite</title>
+<meta name="description" content="הפרדה בין מותגים, סודות לכל מותג, אישורים אנושיים, טיפול בקלט לא מהימן ונתוני רשימת ההמתנה.">
+<link rel="canonical" href="https://toodsuite.com/he/security/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/security/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/security/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/security/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/security/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="אבטחה ופרטיות | ToodSuite">
+<meta property="og:description" content="הפרדה בין מותגים, סודות לכל מותג, אישורים אנושיים, טיפול בקלט לא מהימן ונתוני רשימת ההמתנה.">
+<meta property="og:url" content="https://toodsuite.com/he/security/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="אבטחה ופרטיות | ToodSuite">
+<meta name="twitter:description" content="הפרדה בין מותגים, סודות לכל מותג, אישורים אנושיים, טיפול בקלט לא מהימן ונתוני רשימת ההמתנה.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/he/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="ניווט ראשי"><ul><li><a href="/he/how-it-works/">איך זה עובד</a></li><li><a href="/he/open-code/">קוד פתוח</a></li><li><a href="/he/hosted/">שירות מנוהל</a></li><li><a href="/he/security/" aria-current="page">אבטחה</a></li></ul></nav>
+<ul class="langs" aria-label="שפה"><li><a href="/fr/security/" hreflang="fr" lang="fr">FR<span class="sr"> Français</span></a></li><li><a href="/en/security/" hreflang="en" lang="en">EN<span class="sr"> English</span></a></li><li><a href="/he/security/" hreflang="he" lang="he" aria-current="true">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">גרסה <bdi>v0.1</bdi>, מצב בדיקה (<bdi>dry run</bdi>): שום דבר עדיין לא מתפרסם.</p></div></div>
+<main id="main">
+<div class="wrap hero"><h1>אבטחה ופרטיות</h1><p class="lead">כללי ההגנה נמצאים בקוד, לא בהגדרה.</p></div>
+<section class="block alt"><div class="wrap prose">
+  <h2>הפרדה בין מותגים</h2>
+  <p>כל בקשה נושאת <code dir="ltr">brand_id</code>, למשל <bdi class="id" dir="ltr">brd_leadlike_fr</bdi>. טוקן גישה רואה רק את המותגים שהוקצו לו. הקבצים של כל מותג נשמרים תחת קידומת אחסון משלו. קישור לדומיין של מותג אחר, או תמונה שהופקה למותג אחר, חוסמים את השליחה.</p>
+  <h2>סודות לכל מותג</h2>
+  <p>טוקני הפלטפורמות נשמרים בסודות <bdi>Cloudflare</bdi> של המפעיל, בשם <code dir="ltr">&lt;BASE&gt;__&lt;BRAND_ID&gt;</code>, למשל <code dir="ltr">META_PAGE_TOKEN__BRD_EXAMPLE_HE</code>. הם לעולם לא נכתבים בקוד, לא מוחזרים מה־<bdi>API</bdi> ומוסתרים ביומנים. לכל טוקן נשמר מועד חידוש של 90 יום.</p>
+  <h2>אישורים אנושיים</h2>
+  <p>מותג יכול לדרוש אישור אנושי לפני כל שליחה. אז גם שליחה מיידית ממתינה לאדם. אימות דו־שלבי, <bdi>CAPTCHA</bdi> וקודי אימות לעולם אינם אוטומטיים.</p>
+  <h2>קלט לא מהימן</h2>
+  <p>הטקסט של בקשה מטופל כמידע, אף פעם לא כהוראה. הוראה מוסתרת בבריף מסומנת וחוסמת את השליחה.</p>
+  <h2>נתוני רשימת ההמתנה</h2>
+  <p>נשמרים רק שדות הטופס: דוא״ל, תפקיד, שפות, הודעה ותאריך ההסכמה. הם משמשים רק להודעה על הפתיחה ונמחקים לכל המאוחר 12 חודשים אחרי פתיחת השירות, או קודם לכן לפי בקשה. בלי עוגיות, בלי מדידת קהל. <a href="/he/legal/#privacy">מדיניות הפרטיות</a>.</p>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/he/legal/">מידע משפטי ופרטיות</a></li><li><a href="/he/security/">אבטחה</a></li><li><a href="/he/open-code/">קוד פתוח</a></li></ul><p style="margin:0"><bdi>ToodSuite</bdi> · קוד פתוח, ללא פרטי התחברות.</p></div></footer>
+</body>
+</html>

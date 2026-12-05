@@ -1,0 +1,19 @@
+# Cloudflare Pages configuration for the ToodSuite public site. No secrets here.
+name = "toodsuite"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Waitlist switch. "false" by default: the form stays closed and POST /api/waitlist
+# returns 404 without writing anything. Switching to "true" is a human decision
+# (it collects personal data from real people).
+WAITLIST_ENABLED = "false"
+
+# D1 binding, kept commented out until the database exists so Pages deployments do
+# not fail on a placeholder ID. The waitlist also stays closed without this binding.
+# After `npx wrangler d1 create toodsuite-waitlist`, uncomment and set the real ID:
+# [[d1_databases]]
+# binding = "WAITLIST_DB"
+# database_name = "toodsuite-waitlist"
+# database_id = "{{D1_DATABASE_ID}}"
+# migrations_dir = "migrations"

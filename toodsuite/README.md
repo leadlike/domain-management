@@ -14,6 +14,8 @@
 - Real configuration (tokens, sender addresses, `brand_kit_id`, account IDs) lives in Cloudflare secrets or private storage, never in Git.
 - Any contribution that adds connection data is rejected.
 
+License: [GNU AGPL-3.0](LICENSE). Publisher: Metaktech Ltd. (Israel).
+
 API engine that receives content requests, applies each brand's identity and guardrails, then schedules or publishes to the brands' pages.
 
 **Split of roles:**

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>שירות מנוהל: רשימת המתנה | ToodSuite</title>
+<meta name="description" content="השירות המנוהל של ToodSuite, למי הוא מיועד, מה נשאר אצל המפעיל, ורשימת ההמתנה.">
+<link rel="canonical" href="https://toodsuite.com/he/hosted/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/hosted/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/hosted/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/hosted/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/hosted/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="שירות מנוהל: רשימת המתנה | ToodSuite">
+<meta property="og:description" content="השירות המנוהל של ToodSuite, למי הוא מיועד, מה נשאר אצל המפעיל, ורשימת ההמתנה.">
+<meta property="og:url" content="https://toodsuite.com/he/hosted/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="שירות מנוהל: רשימת המתנה | ToodSuite">
+<meta name="twitter:description" content="השירות המנוהל של ToodSuite, למי הוא מיועד, מה נשאר אצל המפעיל, ורשימת ההמתנה.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/he/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="ניווט ראשי"><ul><li><a href="/he/how-it-works/">איך זה עובד</a></li><li><a href="/he/open-code/">קוד פתוח</a></li><li><a href="/he/hosted/" aria-current="page">שירות מנוהל</a></li><li><a href="/he/security/">אבטחה</a></li></ul></nav>
+<ul class="langs" aria-label="שפה"><li><a href="/fr/hosted/" hreflang="fr" lang="fr">FR<span class="sr"> Français</span></a></li><li><a href="/en/hosted/" hreflang="en" lang="en">EN<span class="sr"> English</span></a></li><li><a href="/he/hosted/" hreflang="he" lang="he" aria-current="true">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">גרסה <bdi>v0.1</bdi>, מצב בדיקה (<bdi>dry run</bdi>): שום דבר עדיין לא מתפרסם.</p></div></div>
+<main id="main">
+<div class="wrap hero"><div class="hero-grid"><div><h1>השירות המנוהל</h1>
+<p class="lead">לפרסום עבור כמה מותגים בלי להתקין דבר. השירות עדיין לא פתוח: הצטרפו לרשימת ההמתנה ברגע שתיפתח.</p></div>
+<img src="/assets/signup.svg" alt="שלושה שלבים: יצירת המותג, חיבור החשבונות, אישור" width="360" height="200"></div></div>
+<section class="block alt" aria-labelledby="for"><div class="wrap two">
+  <div class="panel"><h2 id="for">למי זה מיועד</h2><ul><li>צוותי הדרכה</li><li>מחנכים ומדריכים</li><li>יוצרי תוכן</li><li>עסקים שמנהלים כמה מותגים</li></ul></div>
+  <div class="panel"><h2>מה נשאר אצל המפעיל</h2><ul><li>התצורה הפרטית של כל מותג</li><li>מפתחות וטוקנים של חיבור</li><li>כל פעולה בתשלום, תמיד באישור</li></ul>
+  <p style="margin-block-start:1rem;color:var(--muted)">אתם מחברים את החשבונות בעצמכם, מהעמודים הרשמיים של הפלטפורמות.</p></div>
+</div></section>
+<section class="block" aria-labelledby="waitlist"><div class="wrap">
+  <h2 id="waitlist">הצטרפות לרשימת ההמתנה</h2>
+  <form class="wl" action="/api/waitlist" method="post" novalidate data-sending="שולח…" data-ok="תודה, ההרשמה נשמרה." data-invalid="נא לבדוק את כתובת הדוא״ל, התפקיד והסכמה." data-error="השליחה נכשלה. נא לנסות שוב מאוחר יותר.">
+  <p class="notice" id="wl-notice">בקרוב: רשימת ההמתנה עדיין לא פתוחה. הטופס לא שולח שום דבר בינתיים.</p>
+  <fieldset disabled><legend class="sr">הצטרפות לרשימת ההמתנה</legend>
+    <div><label for="wl-email">כתובת דוא״ל</label><input id="wl-email" type="email" name="email" autocomplete="email" required maxlength="254"></div>
+    <div><label for="wl-role">התפקיד שלך</label><select id="wl-role" name="role" required><option value="">בחירה…</option><option value="training">צוות הדרכה</option><option value="educator">מחנך או מדריך</option><option value="creator">יוצר תוכן</option><option value="multibrand">עסק עם כמה מותגים</option><option value="developer">מפתח או אינטגרטור</option><option value="other">אחר</option></select></div>
+    <fieldset><legend>שפות נדרשות</legend><div class="checks"><label><input type="checkbox" name="locales" value="fr"> צרפתית</label><label><input type="checkbox" name="locales" value="en"> אנגלית</label><label><input type="checkbox" name="locales" value="he"> עברית</label><label><input type="checkbox" name="locales" value="ar"> ערבית</label></div></fieldset>
+    <div><label for="wl-msg">הודעה (לא חובה)</label><textarea id="wl-msg" name="message" maxlength="1000"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="wl-website">נא לא למלא שדה זה</label><input id="wl-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="t" value="">
+    <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>אני מסכים/ה ש־<bdi>ToodSuite</bdi> תשמור את המידע הזה כדי לעדכן אותי כשהשירות ייפתח, כמתואר ב<a href="/he/legal/#privacy">מדיניות הפרטיות</a>.</span></label>
+    <button class="btn primary" type="submit">הצטרפות לרשימה</button>
+  </fieldset>
+  <p class="msg" role="status" aria-live="polite"></p>
+</form>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/he/legal/">מידע משפטי ופרטיות</a></li><li><a href="/he/security/">אבטחה</a></li><li><a href="/he/open-code/">קוד פתוח</a></li></ul><p style="margin:0"><bdi>ToodSuite</bdi> · קוד פתוח, ללא פרטי התחברות.</p></div></footer>
+</body>
+</html>
