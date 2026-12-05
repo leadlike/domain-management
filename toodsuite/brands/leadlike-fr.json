@@ -68,12 +68,11 @@
     "brand_code": "LEADLIKE_FR",
     "brand_field_api_name": "Brand_Code__c",
     "default_lead_source": "Social_Engine_Autonomous",
-    "lead_flow_api_name": "Lead_Routing_And_Scoring_FR",
+    "lead_flow_api_name": "Example_Lead_Routing_Flow",
     "record_isolation": "shared_org"
   },
   "email": {
-    "provider": "google_workspace",
-    "sender_alias": "social-fr@leadlike.fr"
+    "provider": "google_workspace"
   },
   "allowed_platforms": [
     "facebook",

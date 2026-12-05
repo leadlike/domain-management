@@ -52,8 +52,7 @@
     ]
   },
   "email": {
-    "provider": "google_workspace",
-    "sender_alias": "halomotpaz@leadlike.fr"
+    "provider": "google_workspace"
   },
   "storage": {
     "provider": "cloudflare_r2",

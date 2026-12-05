@@ -1,5 +1,19 @@
 # ToodSuite — moteur de publication multi-marques
 
+## Deux façons d'utiliser ToodSuite
+
+| Parcours | Pour qui | Comment |
+| --- | --- | --- |
+| **Télécharger le code** | Développeurs, intégrateurs | Cloner ce dossier, lancer le Worker en local avec des valeurs neutres (`.dev.vars.example`), brancher ses propres comptes. Aucune connexion active n'est fournie. |
+| **S'inscrire au service en ligne** | Marques et équipes qui ne veulent rien héberger | Inscription sur le site du service hébergé : _domaine à confirmer_. La logique propriétaire, les configurations privées, les clés et toutes les actions payantes restent chez l'opérateur. |
+
+### Ce dépôt public ne contient aucune information de connexion
+
+- Pas de clé API, jeton, mot de passe, endpoint privé, identifiant de compte ou de Page, ni de nom de Flow réel.
+- Les identifiants des exemples (`fb_page_100000000001`, `Example_Lead_Routing_Flow`…) sont fictifs.
+- La configuration réelle (jetons, adresses d'envoi, `brand_kit_id`, IDs de comptes) vit dans les secrets Cloudflare ou dans un stockage privé, jamais dans Git.
+- Toute contribution qui ajoute une donnée de connexion est refusée.
+
 Moteur API qui reçoit des demandes de contenu, applique l'identité et les garde-fous de chaque marque, puis planifie ou publie sur les pages des marques.
 
 **Répartition des rôles :**

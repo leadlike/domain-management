@@ -564,7 +564,7 @@ components:
       type: string
       pattern: '^(fb_page|ig_biz|ig_creator|yt_channel|yt_chan|sc_user|podcast_feed|tt_user|snap_profile)_[A-Za-z0-9_-]{3,64}$'
       description: "Préfixe plateforme + identifiant natif ou slug interne (ex. `fb_page_leadlike_fr`)."
-      examples: [fb_page_1092837465, ig_biz_5647382910, fb_page_leadlike_fr]
+      examples: [fb_page_100000000001, ig_biz_100000000002, fb_page_leadlike_fr]
 
     Platform:
       type: string
@@ -1468,7 +1468,7 @@ components:
             entity_field_api_name: { type: string, examples: [Entity__c] }
             default_lead_source: { type: string, examples: [Social_Engine_Autonomous] }
             default_campaign_id: { $ref: '#/components/schemas/SalesforceId' }
-            lead_flow_api_name: { type: string, examples: [Lead_Routing_And_Scoring_FR] }
+            lead_flow_api_name: { type: string, examples: [Example_Lead_Routing_Flow] }
             record_isolation:
               type: string
               enum: [shared_org, dedicated_record_type, dedicated_business_unit]
@@ -1479,7 +1479,10 @@ components:
           additionalProperties: false
           properties:
             provider: { type: string, enum: [google_workspace] }
-            sender_alias: { type: string, format: email }
+            sender_alias:
+              type: string
+              format: email
+              description: Adresse réelle à renseigner dans la configuration privée (secrets ou KV), jamais dans ce dépôt public.
             verification_mailbox:
               type: string
               format: email
@@ -1805,8 +1808,8 @@ components:
           entity_id: ent_groupe_solaire_eu
           brand_id: brd_helios_home
           channels:
-            - { platform: facebook, account_id: fb_page_1092837465, format: feed_post }
-            - { platform: instagram, account_id: ig_biz_5647382910, format: carousel_or_single }
+            - { platform: facebook, account_id: fb_page_100000000001, format: feed_post }
+            - { platform: instagram, account_id: ig_biz_100000000002, format: carousel_or_single }
         execution:
           mode: schedule
           scheduled_at: '2026-12-08T09:30:00+01:00'
@@ -1842,12 +1845,12 @@ components:
           brand_id: brd_helios_home
           channels:
             - platform: facebook
-              account_id: fb_page_1092837465
+              account_id: fb_page_100000000001
               channel_status: SCHEDULED
-              external_post_id: '1092837465_88472910'
+              external_post_id: '100000000001_200000000001'
               scheduled_for: '2026-12-08T09:30:00+01:00'
             - platform: instagram
-              account_id: ig_biz_5647382910
+              account_id: ig_biz_100000000002
               channel_status: SCHEDULED
               scheduled_for: '2026-12-08T09:30:00+01:00'
         rule_checks:
@@ -1877,7 +1880,7 @@ components:
           entity_id: ent_groupe_solaire_eu
           brand_id: brd_helios_home
           channels:
-            - { platform: instagram, account_id: ig_biz_5647382910, channel_status: BLOCKED }
+            - { platform: instagram, account_id: ig_biz_100000000002, channel_status: BLOCKED }
         rule_checks:
           brand_identity_compliant: false
           platform_specs_compliant: true
@@ -1932,9 +1935,9 @@ components:
               brand_code: LEADLIKE_FR
               brand_field_api_name: Brand_Code__c
               default_lead_source: Social_Engine_Autonomous
-              lead_flow_api_name: Lead_Routing_And_Scoring_FR
+              lead_flow_api_name: Example_Lead_Routing_Flow
               record_isolation: shared_org
-            email: { provider: google_workspace, sender_alias: social-fr@leadlike.fr }
+            email: { provider: google_workspace }
             allowed_platforms: [facebook, instagram, youtube]
           - brand_id: brd_leadlike_co_il
             name: leadlike.co.il
@@ -2037,7 +2040,7 @@ components:
             compliance:
               regulated_sector: children_content
               mandatory_disclaimers: [Voix et images générées par IA]
-            email: { provider: google_workspace, sender_alias: halomotpaz@leadlike.fr }
+            email: { provider: google_workspace }
             storage: { provider: cloudflare_r2, prefix: brd_halomotpaz/ }
             media_studio: { provider: claude_project, brand_kit_id: null, image_generator: gemini, video_enabled: true }
             voice_engine:

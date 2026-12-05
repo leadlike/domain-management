@@ -27,7 +27,7 @@ Contrôles automatiques passés : les 6 exemples (planification, publish_now ave
 10. **Deux formes de profil de marque.** `gemini_visual_identity` (exemple des 7 marques) et `visual_engine` (exemple HalomotPaz). Décision : on garde `gemini_visual_identity` et on y ajoute `aspect_ratios`.
 11. **Création de marque en lot.** L'exemple envoie `{entity_id, brands:[...]}` alors que `entity_id` est déjà dans le chemin. Décision : lot accepté (20 marques au plus, atomique), `entity_id` du corps toléré s'il est égal au chemin.
 12. **Champs obligatoires assouplis.** Les exemples `publish_now` n'ont ni `requester` ni `objective`. Ils sont devenus facultatifs : l'appelant est déduit du jeton et la langue vient de la `locale` de la marque. L'exemple Google Workspace n'a pas de bloc `execution`, qui reste obligatoire.
-13. **`account_id` mixtes.** Le contrat utilise des ID numériques (`fb_page_1092837465`), l'exemple Workspace des slugs (`fb_page_leadlike_fr`). Les deux sont acceptés.
+13. **`account_id` mixtes.** Le contrat utilise des ID numériques (`fb_page_100000000001`), l'exemple Workspace des slugs (`fb_page_leadlike_fr`). Les deux sont acceptés.
 14. Typo dans la copie d'exemple : "stockez votre surplus et **lisser**" → "lissez".
 
 ## 2. Sécurité et garde-fous (décisions fermes)

@@ -30,8 +30,8 @@
       "pattern": "^(fb_page|ig_biz|ig_creator|yt_channel|yt_chan|sc_user|podcast_feed|tt_user|snap_profile)_[A-Za-z0-9_-]{3,64}$",
       "description": "Préfixe plateforme + identifiant natif ou slug interne (ex. `fb_page_leadlike_fr`).",
       "examples": [
-        "fb_page_1092837465",
-        "ig_biz_5647382910",
+        "fb_page_100000000001",
+        "ig_biz_100000000002",
         "fb_page_leadlike_fr"
       ]
     },
@@ -2021,7 +2021,7 @@
             "lead_flow_api_name": {
               "type": "string",
               "examples": [
-                "Lead_Routing_And_Scoring_FR"
+                "Example_Lead_Routing_Flow"
               ]
             },
             "record_isolation": {
@@ -2048,7 +2048,8 @@
             },
             "sender_alias": {
               "type": "string",
-              "format": "email"
+              "format": "email",
+              "description": "Adresse réelle à renseigner dans la configuration privée (secrets ou KV), jamais dans ce dépôt public."
             },
             "verification_mailbox": {
               "type": "string",
