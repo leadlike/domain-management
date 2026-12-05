@@ -1,6 +1,0 @@
-/fr/*
-  Accept-Ranges: bytes
-  Cache-Control: public, max-age=86400
-/feed.xml
-  Content-Type: application/rss+xml; charset=utf-8
-  Cache-Control: public, max-age=900
