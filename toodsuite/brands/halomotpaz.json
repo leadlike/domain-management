@@ -7,23 +7,23 @@
   "locale": "fr-FR",
   "target_audiences": [
     {
-      "label": "enfants",
-      "description": "Histoires du soir pour enfants (vidéo 1080x1920, 12 scènes, podcast). YouTube : contenu « conçu pour les enfants » et « contenu synthétique »."
+      "label": "children",
+      "description": "Bedtime stories for children (1080x1920 video, 12 scenes, podcast). YouTube: \"made for kids\" and \"synthetic content\"."
     }
   ],
   "voice": {
     "tone": [
-      "narratif",
-      "doux",
-      "immersif",
-      "apaisant"
+      "narrative",
+      "gentle",
+      "immersive",
+      "soothing"
     ],
     "forbidden_terms": [],
     "max_hashtags": 5,
     "guidelines": [
-      "Hooks visuels dans les 3 premières secondes",
-      "titres/descriptions YouTube",
-      "Shorts vs vidéos longues"
+      "Visual hooks in the first 3 seconds",
+      "YouTube titles/descriptions",
+      "Shorts vs long videos"
     ]
   },
   "gemini_visual_identity": {
@@ -80,6 +80,6 @@
   "to_confirm": [
     "gemini_visual_identity.palette",
     "voice_engine.voice_id",
-    "fuseau de publication (Europe/Paris supposé)"
+    "publishing timezone (Europe/Paris assumed)"
   ]
 }

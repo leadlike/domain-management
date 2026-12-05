@@ -12,9 +12,9 @@
   "text_direction": "rtl",
   "voice": {
     "tone": [
-      "pédagogique",
-      "encourageant",
-      "structuré"
+      "educational",
+      "encouraging",
+      "structured"
     ],
     "forbidden_terms": [
       "emploi garanti",
@@ -22,12 +22,12 @@
     ],
     "max_hashtags": 5,
     "guidelines": [
-      "Mettre en avant parcours et compétences concrètes",
-      "pas de ton publicitaire agressif"
+      "Highlight concrete paths and skills",
+      "no aggressive advertising tone"
     ]
   },
   "gemini_visual_identity": {
-    "style": "[À DÉFINIR] bright, welcoming learning environments, diverse learners, real screens",
+    "style": "[TO DEFINE] bright, welcoming learning environments, diverse learners, real screens",
     "palette": [
       "#1D4ED8",
       "#FACC15",

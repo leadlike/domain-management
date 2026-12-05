@@ -11,22 +11,22 @@
   "voice": {
     "tone": [
       "expert",
-      "précis",
-      "moderne",
-      "fiable"
+      "precise",
+      "modern",
+      "reliable"
     ],
     "forbidden_terms": [
-      "révolutionnaire",
-      "zéro panne"
+      "revolutionary",
+      "zero downtime"
     ],
     "max_hashtags": 4,
     "guidelines": [
-      "Preuves concrètes",
-      "pas de promesses irréalistes"
+      "Concrete proof",
+      "no unrealistic promises"
     ]
   },
   "gemini_visual_identity": {
-    "style": "[À DÉFINIR] precise technical architecture visuals, clean diagrams aesthetic, cool tones",
+    "style": "[TO DEFINE] precise technical architecture visuals, clean diagrams aesthetic, cool tones",
     "palette": [
       "#111827",
       "#06B6D4",

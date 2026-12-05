@@ -7,10 +7,10 @@
   "locale": "fr-FR",
   "voice": {
     "tone": [
-      "culturel",
-      "éditorial",
-      "chaleureux",
-      "précis"
+      "cultural",
+      "editorial",
+      "warm",
+      "precise"
     ],
     "forbidden_terms": [
       "clickbait",
@@ -18,8 +18,8 @@
     ],
     "max_hashtags": 6,
     "guidelines": [
-      "Repères historiques et géographiques vérifiés",
-      "aucun sensationnalisme"
+      "Verified historical and geographical references",
+      "no sensationalism"
     ]
   },
   "gemini_visual_identity": {

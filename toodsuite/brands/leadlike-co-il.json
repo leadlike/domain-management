@@ -12,17 +12,17 @@
   "voice": {
     "tone": [
       "direct",
-      "dynamique",
-      "orienté résultats"
+      "dynamic",
+      "results-focused"
     ],
     "forbidden_terms": [],
     "max_hashtags": 5,
     "guidelines": [
-      "Codes culturels et formules de confiance locales israéliennes"
+      "Israeli cultural codes and local trust phrasing"
     ]
   },
   "gemini_visual_identity": {
-    "style": "[À DÉFINIR] energetic modern business visuals, local Israeli context",
+    "style": "[TO DEFINE] energetic modern business visuals, local Israeli context",
     "palette": [
       "#0F172A",
       "#2563EB",

@@ -1,5 +1,5 @@
-// Valide brands/*.json contre schemas/brand-profile.schema.json et vérifie les
-// règles d'isolation qui dépassent le schéma (préfixe R2, unicité, nom de fichier).
+// Validates brands/*.json against schemas/brand-profile.schema.json and checks the
+// isolation rules beyond the schema (R2 prefix, uniqueness, file name).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +18,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json')).sort()) {
   if (ids.has(brand.brand_id)) issues.push('brand_id en double');
   ids.add(brand.brand_id);
   const draft = (brand.to_confirm ?? []).length > 0;
-  console.log(`${issues.length ? '✗' : '✓'} ${f}${draft ? `  (brouillon : ${brand.to_confirm.join(', ')})` : ''}`);
+  console.log(`${issues.length ? '✗' : '✓'} ${f}${draft ? `  (draft: ${brand.to_confirm.join(', ')})` : ''}`);
   for (const i of issues) console.log(`    ${i}`);
   if (issues.length) failed = true;
 }

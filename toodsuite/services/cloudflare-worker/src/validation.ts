@@ -9,7 +9,7 @@ const brandValidator = new Validator(brandSchema as object, '2020-12', false);
 export interface SchemaIssue { field: string; issue: string }
 
 function toIssues(errors: OutputUnit[]): SchemaIssue[] {
-  // On garde les erreurs feuilles (les plus parlantes) et on déduplique.
+  // Keep leaf errors (the most informative) and deduplicate.
   const seen = new Set<string>();
   const out: SchemaIssue[] = [];
   for (const e of errors) {
