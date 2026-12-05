@@ -6,7 +6,7 @@ Un par semaine. Maxime fournit l'anecdote ; sans anecdote fournie, ne pas en inv
 ## Sujets à écrire (dans l'ordre)
 Maxime ajoute ici ses sujets. Format : `- [ ] Titre | rubrique | angle | objectif lecteur`
 
-- [ ] Une idée par jour : pourquoi tester vite bat le fait de tout préparer | L'idée du jour & terrain | Retour d'expérience | Adopter une discipline de test sans se disperser
+- [x] Une idée par jour : pourquoi tester vite bat le fait de tout préparer | L'idée du jour & terrain | Retour d'expérience | Adopter une discipline de test sans se disperser
 - [ ] Projet + cible : les deux questions qui évitent de parler dans le vide | Première présence en ligne | Clarté du pitch et de l'offre | Formuler une proposition compréhensible immédiatement
 - [ ] Photos, petit texte, premier pitch : monter sa présence sans se ruiner | Première présence en ligne | Mise en ligne pragmatique | Publier une première vitrine ou présentation simple
 - [ ] Gérer ses premiers retours et ses petits revenus sans jargon | Communauté & gestion pratique | Organisation et suivi | Garder un suivi simple et durable au fil des tests
@@ -16,6 +16,7 @@ Colonnes : article | URL | réseaux (FB = Facebook, IG = Instagram)
 
 | Article | URL | Diffusé |
 | --- | --- | --- |
+| Une idée par jour : pourquoi tester vite bat le fait de tout préparer | /blog/tester-vite-plutot-que-tout-preparer/ | FB à faire (déjà posté le 2026-12-05, reporté) ; IG à faire |
 | Lancer un side project quand on est salarié | /blog/lancer-un-side-project-quand-on-est-salarie/ | FB 2026-12-05 ; IG à faire |
 | Galères d'un entrepreneur déterminé : le jour où mon idée « prête en 10 minutes » a pris un virage à 180 degrés | /blog/galeres-idee-prete-en-10-minutes/ | à faire |
 | Une idée, un site, une heure | /blog/une-idee-un-site-une-heure/ | à faire |
