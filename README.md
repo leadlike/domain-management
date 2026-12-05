@@ -6,6 +6,7 @@ Private backup of Maxime Seligman's domain names, DNS, mail and Google Workspace
 
 ## Contents
 - `docs/PROJECT.md`: **start here.** Agency project plan, architecture, MCP connectors status, roadmap, working rules, what is waiting for the owner.
+- `toodsuite/`: ToodSuite, multi-brand publishing engine (OpenAPI spec, profiles of the 7 brands, TypeScript Worker in dry_run). See `toodsuite/README.md`.
 - `workers/`: source code of the MCP Cloudflare Workers (Google Admin, SUMIT, OVH, Cloudflare, Salesforce). No secrets.
 - `sites/<domain>/`: one folder per website (to be created).
 - `docs/domain-state.md`: registrars, DNS location, mail DNS, decisions, renewal alerts (state at 29 Nov 2026).

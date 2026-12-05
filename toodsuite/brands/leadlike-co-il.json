@@ -1,0 +1,72 @@
+{
+  "brand_id": "brd_leadlike_co_il",
+  "name": "leadlike.co.il",
+  "brand_type": "lead_generation",
+  "has_website": true,
+  "website_url": "https://leadlike.co.il",
+  "locale": "he-IL",
+  "secondary_locales": [
+    "en-IL"
+  ],
+  "text_direction": "rtl",
+  "voice": {
+    "tone": [
+      "direct",
+      "dynamic",
+      "results-focused"
+    ],
+    "forbidden_terms": [],
+    "max_hashtags": 5,
+    "guidelines": [
+      "Israeli cultural codes and local trust phrasing"
+    ]
+  },
+  "gemini_visual_identity": {
+    "style": "[TO DEFINE] energetic modern business visuals, local Israeli context",
+    "palette": [
+      "#0F172A",
+      "#2563EB",
+      "#F8FAFC"
+    ],
+    "avoid_in_images": [
+      "clutter",
+      "watermarks"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Asia/Jerusalem",
+    "require_human_approval": false,
+    "working_days": [
+      "sun",
+      "mon",
+      "tue",
+      "wed",
+      "thu"
+    ]
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_leadlike_co_il/"
+  },
+  "media_studio": {
+    "provider": "claude_project",
+    "brand_kit_id": null,
+    "image_generator": "gemini"
+  },
+  "crm": {
+    "provider": "salesforce",
+    "enabled": true,
+    "brand_code": "LEADLIKE_IL",
+    "record_isolation": "shared_org"
+  },
+  "allowed_platforms": [
+    "facebook",
+    "instagram",
+    "youtube"
+  ],
+  "to_confirm": [
+    "gemini_visual_identity.style",
+    "gemini_visual_identity.palette",
+    "crm.lead_flow_api_name"
+  ]
+}

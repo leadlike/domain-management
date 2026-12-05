@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" role="img" aria-label="Trois étapes d'inscription">
+  <rect width="360" height="200" rx="20" fill="#EFECFF"/>
+  <g>
+    <rect x="34" y="60" width="88" height="96" rx="14" fill="#fff" stroke="#161427" stroke-width="3"/><circle cx="78" cy="92" r="14" fill="#5B3DF5"/><rect x="56" y="118" width="44" height="7" rx="3.5" fill="#161427" opacity=".3"/><rect x="62" y="132" width="32" height="7" rx="3.5" fill="#161427" opacity=".2"/>
+    <rect x="136" y="44" width="88" height="96" rx="14" fill="#fff" stroke="#161427" stroke-width="3"/><path d="M162 92 h36" stroke="#5B3DF5" stroke-width="7" stroke-linecap="round"/><circle cx="160" cy="92" r="9" fill="none" stroke="#161427" stroke-width="4"/><circle cx="200" cy="92" r="9" fill="none" stroke="#161427" stroke-width="4"/>
+    <rect x="238" y="28" width="88" height="96" rx="14" fill="#161427"/><circle cx="282" cy="76" r="20" fill="#2DD4A7"/><path d="M272 76 l7 7 l13 -14" fill="none" stroke="#161427" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <path d="M122 108 L136 98 M224 92 L238 82" stroke="#5B3DF5" stroke-width="3" stroke-linecap="round"/>
+</svg>

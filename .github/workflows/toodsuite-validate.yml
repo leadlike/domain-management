@@ -1,0 +1,48 @@
+name: toodsuite-validate
+
+on:
+  push:
+    paths: ['toodsuite/**', '.github/workflows/toodsuite-validate.yml']
+  pull_request:
+    paths: ['toodsuite/**', '.github/workflows/toodsuite-validate.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  spec-and-schemas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: toodsuite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validators
+        run: pip install openapi-spec-validator==0.9.0 jsonschema pyyaml
+      - name: Validate OpenAPI 3.1
+        run: openapi-spec-validator openapi/social-engine.openapi.yaml
+      - name: Examples valid and schemas/ in sync with the spec
+        run: python3 -I scripts/build_schemas.py --check
+
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: toodsuite/services/cloudflare-worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: toodsuite/services/cloudflare-worker/package-lock.json
+      - run: npm ci
+      - name: Brand profiles (schema + isolation rules)
+        run: npm run validate:brands
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Tests
+        run: npm test

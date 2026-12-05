@@ -1,0 +1,2728 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.toodsuite.example/schemas/publishing-job-response.schema.json",
+  "$ref": "#/$defs/PublishingJob",
+  "$defs": {
+    "EntityId": {
+      "type": "string",
+      "pattern": "^ent_[a-z0-9_]{3,64}$",
+      "examples": [
+        "ent_groupe_solaire_eu"
+      ]
+    },
+    "BrandId": {
+      "type": "string",
+      "pattern": "^brd_[a-z0-9_]{3,64}$",
+      "examples": [
+        "brd_helios_home"
+      ]
+    },
+    "JobId": {
+      "type": "string",
+      "pattern": "^job_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Prefix + ULID (sortable by time).",
+      "examples": [
+        "job_01JED9X8K2M4P6Q8R0S2T4V6W8"
+      ]
+    },
+    "AccountId": {
+      "type": "string",
+      "pattern": "^(fb_page|ig_biz|ig_creator|yt_channel|yt_chan|sc_user|podcast_feed|tt_user|snap_profile)_[A-Za-z0-9_-]{3,64}$",
+      "description": "Platform prefix + native id or internal slug (e.g. `fb_page_leadlike_fr`).",
+      "examples": [
+        "fb_page_100000000001",
+        "ig_biz_100000000002",
+        "fb_page_leadlike_fr"
+      ]
+    },
+    "Platform": {
+      "type": "string",
+      "enum": [
+        "facebook",
+        "instagram",
+        "youtube",
+        "soundcloud",
+        "apple_podcasts",
+        "spotify",
+        "tiktok",
+        "snapchat"
+      ],
+      "description": "Rollout order set by the architect (the enum order is the rollout order):\n\n| Phase | Platforms | State in v0.1 |\n| --- | --- | --- |\n| 1 — baseline | facebook, instagram, youtube | specified, can be enabled for `publish_now` |\n| 2 — short term, step 1 | soundcloud | declared, not enabled |\n| 3 — short term, step 2 | apple_podcasts, spotify | declared, not enabled (distribution via RSS feed) |\n| 4 — short term, steps 3 and 4 | tiktok, then snapchat | declared, not enabled |\n\nA platform not enabled server-side returns `422 PLATFORM_NOT_YET_ENABLED`.\nA phase can only be enabled once the previous one is (the server refuses\nto enable snapchat before tiktok, etc.) unless the architect explicitly says so.\n",
+      "x-rollout-order": [
+        {
+          "phase": 1,
+          "platforms": [
+            "facebook",
+            "instagram",
+            "youtube"
+          ]
+        },
+        {
+          "phase": 2,
+          "platforms": [
+            "soundcloud"
+          ]
+        },
+        {
+          "phase": 3,
+          "platforms": [
+            "apple_podcasts",
+            "spotify"
+          ]
+        },
+        {
+          "phase": 4,
+          "platforms": [
+            "tiktok"
+          ]
+        },
+        {
+          "phase": 5,
+          "platforms": [
+            "snapchat"
+          ]
+        }
+      ]
+    },
+    "ChannelFormat": {
+      "type": "string",
+      "description": "Formats per platform **[ASSUMPTION]**. `carousel_or_single` (original contract)\nis kept: the agent picks based on the number of approved visuals.\n",
+      "enum": [
+        "feed_post",
+        "link_post",
+        "single_image",
+        "carousel",
+        "carousel_or_single",
+        "reel",
+        "story",
+        "video_post",
+        "short",
+        "youtube_short",
+        "youtube_video",
+        "video_or_short",
+        "audio_track",
+        "podcast_episode",
+        "short_vertical",
+        "snap_story",
+        "spotlight"
+      ]
+    },
+    "JobStatus": {
+      "type": "string",
+      "description": "Statuses of the original contract + **[ASSUMPTION]** `QUEUED`, `PROCESSING`, `CANCELLED`\n(needed for a 202 response and for cancellation).\nTerminal: `PUBLISHED`, `PARTIAL_SUCCESS`, `FAILED`, `CANCELLED`, and `READY`\nfor the `draft`/`dry_run` modes.\n",
+      "enum": [
+        "QUEUED",
+        "PROCESSING",
+        "READY",
+        "SCHEDULED",
+        "PUBLISHED",
+        "NEEDS_INPUT",
+        "BLOCKED_BY_GATE",
+        "PARTIAL_SUCCESS",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "ChannelStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "READY",
+        "SCHEDULED",
+        "PUBLISHED",
+        "BLOCKED",
+        "FAILED",
+        "CANCELLED",
+        "SKIPPED"
+      ]
+    },
+    "PublishingJobRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "execution",
+        "content_brief"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string",
+          "description": "[DEPRECATED] Duplicates the X-Request-Id header. If both are given, they must be equal."
+        },
+        "idempotency_key": {
+          "type": "string",
+          "description": "[DEPRECATED] Duplicates the Idempotency-Key header. If given, it must equal the header, otherwise 400 INVALID_PAYLOAD."
+        },
+        "requester": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/Requester"
+            }
+          ],
+          "description": "Optional (absent from the publish_now examples); otherwise the caller is taken from the token."
+        },
+        "target": {
+          "$ref": "#/$defs/TargetRequest"
+        },
+        "execution": {
+          "$ref": "#/$defs/Execution"
+        },
+        "content_brief": {
+          "$ref": "#/$defs/ContentBrief"
+        },
+        "auth": {
+          "description": "[DEPRECATED — informative] `auth` block from the Google Workspace example. Identity\nand scopes are **always** read from the Bearer token (issued after Google Workspace\nSSO), never from the body: a body can be forged. If given\nand different from the token → 403 FORBIDDEN_BRAND_SCOPE.\n",
+          "type": "object",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "google_workspace_sso"
+              ]
+            },
+            "actor_email": {
+              "type": "string",
+              "format": "email"
+            },
+            "scopes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "crm_integration": {
+          "$ref": "#/$defs/CrmIntegrationRequest"
+        },
+        "email_and_account_policy": {
+          "$ref": "#/$defs/EmailAndAccountPolicy"
+        }
+      }
+    },
+    "SalesforceId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9]{15}([a-zA-Z0-9]{3})?$",
+      "description": "Salesforce ID, 15 or 18 characters."
+    },
+    "CrmIntegrationRequest": {
+      "type": "object",
+      "description": "**Per-job** Salesforce overrides. Defaults come from the brand profile `crm`\nblock (versioned in Git). **[ASSUMPTION]** `brand_field_api_name`\nand `trigger_flow_on_lead` are accepted for compatibility but ignored if they\ndiffer from the brand config (warning `CRM_OVERRIDE_IGNORED`):\na caller must never be able to route leads to another brand's Flow.\n",
+      "additionalProperties": false,
+      "required": [
+        "provider"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "salesforce"
+          ]
+        },
+        "sync_leads": {
+          "type": "boolean",
+          "default": true
+        },
+        "campaign_id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/SalesforceId"
+            }
+          ],
+          "description": "Salesforce Campaign (prefix 701). Must belong to the target brand."
+        },
+        "lead_source": {
+          "type": "string"
+        },
+        "brand_field_api_name": {
+          "type": "string",
+          "description": "[DEPRECATED] See block description."
+        },
+        "trigger_flow_on_lead": {
+          "type": "string",
+          "description": "[DEPRECATED] See block description."
+        },
+        "utm": {
+          "type": "object",
+          "description": "[ASSUMPTION] Generated automatically when missing: utm_source=<platform>, utm_medium=social, utm_campaign=<campaign_id|job_id>, utm_content=<job_id>, plus a `brand_id` parameter.",
+          "properties": {
+            "utm_source": {
+              "type": "string"
+            },
+            "utm_medium": {
+              "type": "string"
+            },
+            "utm_campaign": {
+              "type": "string"
+            },
+            "utm_content": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "EmailAndAccountPolicy": {
+      "type": "object",
+      "description": "Email / account verification policy for this job.\nNon-negotiable rule: the agent never reads a verification code from a mailbox\nto enter it itself, never solves a CAPTCHA and never passes 2FA.\nAt most it may **detect** that a verification email arrived in the brand mailbox\nand notify a human operator, who submits the code via\n`POST /accounts/{account_id}/verify-email`.\n",
+      "additionalProperties": false,
+      "properties": {
+        "email_provider": {
+          "type": "string",
+          "enum": [
+            "google_workspace"
+          ]
+        },
+        "sender_alias": {
+          "type": "string",
+          "format": "email"
+        },
+        "allow_automated_email_verification": {
+          "const": false,
+          "default": false,
+          "description": "Sent as `true` in an early contract example. **Fixed to `false`**: email\nverification stays a human gate (`BLOCKED_BY_GATE` +\n`COMPLETE_PLATFORM_VERIFICATION`). `true` → 400 INVALID_PAYLOAD.\n"
+        },
+        "notify_operator_on_verification_email": {
+          "type": "boolean",
+          "default": true,
+          "description": "[ASSUMPTION] Compliant replacement for the intent above: notify the human, never act in their place."
+        },
+        "halt_on_2fa_or_captcha": {
+          "const": true,
+          "default": true,
+          "description": "Always true, cannot be disabled."
+        }
+      }
+    },
+    "Requester": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caller_id",
+        "caller_type"
+      ],
+      "properties": {
+        "caller_id": {
+          "type": "string",
+          "description": "Must match the identity carried by the Bearer token, otherwise 403."
+        },
+        "caller_type": {
+          "type": "string",
+          "enum": [
+            "service",
+            "user",
+            "agent"
+          ]
+        },
+        "callback_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        }
+      }
+    },
+    "TargetRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "brand_id",
+        "channels"
+      ],
+      "properties": {
+        "entity_id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "brand_id": {
+          "$ref": "#/$defs/BrandId"
+        },
+        "has_website": {
+          "type": "boolean",
+          "description": "[DEPRECATED, informational] The reference value lives in the brand profile. If provided and different: warning `BRAND_PROFILE_MISMATCH`; the profile wins."
+        },
+        "website_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "[DEPRECATED, informational] Same as `has_website`."
+        },
+        "channels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/ChannelRequest"
+          }
+        }
+      }
+    },
+    "ChannelRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "platform",
+        "account_id",
+        "format"
+      ],
+      "properties": {
+        "platform": {
+          "$ref": "#/$defs/Platform"
+        },
+        "account_id": {
+          "$ref": "#/$defs/AccountId"
+        },
+        "format": {
+          "$ref": "#/$defs/ChannelFormat"
+        }
+      }
+    },
+    "Execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "publish_now",
+            "schedule",
+            "draft",
+            "dry_run"
+          ],
+          "description": "`publish_now` publishes as soon as generation and checks are complete.\nGates stay active: a brand with `require_human_approval`\n(Pharmacie Privee) or in `compliance_strict_mode` moves to `BLOCKED_BY_GATE`\nand only publishes after `resume` with `decision: approve`. A brand in\n`status: draft` (unresolved `to_confirm` fields) cannot publish.\n"
+        },
+        "delay_seconds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600,
+          "default": 0,
+          "description": "Delay before publishing in `publish_now` mode (0 = immediate)."
+        },
+        "scheduled_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Required when `mode = schedule`. Must carry an explicit offset.\n**[ASSUMPTION]** The `scheduled_at` offset wins; `timezone` is used\nonly for display and for the brand's publishing windows.\nA mismatch between the two (e.g. +01:00 vs a zone in summer time) raises a\n`TIMEZONE_OFFSET_MISMATCH` warning.\n"
+        },
+        "timezone": {
+          "type": "string",
+          "description": "IANA zone, e.g. Europe/Paris.",
+          "examples": [
+            "Europe/Paris"
+          ]
+        },
+        "require_human_approval": {
+          "type": "boolean",
+          "default": false
+        },
+        "allow_auto_retry": {
+          "type": "boolean",
+          "default": true
+        },
+        "schedule_strategy": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "next_brand_window",
+            "batch"
+          ],
+          "default": "exact",
+          "description": "**[ASSUMPTION]** `next_brand_window`: shifts to the brand's next allowed slot.\n`batch`: the job joins the brand's next scheduled batch\n(grouped preparation, recommended to keep costs down).\n"
+        },
+        "cost_policy": {
+          "$ref": "#/$defs/CostPolicy"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "schedule"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scheduled_at"
+            ]
+          }
+        }
+      ]
+    },
+    "CostPolicy": {
+      "type": "object",
+      "description": "Job cost guardrails (\"free and scheduled first\" principle). The brand caps\n(profile `budget`) always apply; this block can only\ntighten them. Any expected overrun stops the job in `BLOCKED_BY_GATE` with\nthe `APPROVE_SPEND` action, never a silent spend.\n",
+      "additionalProperties": false,
+      "properties": {
+        "reuse_assets_first": {
+          "type": "boolean",
+          "default": true,
+          "description": "Look for a reusable asset in R2 (same brand only) before any generation."
+        },
+        "allow_paid_generation": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allows Gemini / ElevenLabs beyond the brand's free quota. `false` means a gate when the free quota is exhausted."
+        },
+        "max_job_cost_eur": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Cap for this job. 0 = free only."
+        },
+        "allow_crm_sync": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ignored if the brand has `crm.enabled = false`."
+        }
+      }
+    },
+    "ContentBrief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic"
+      ],
+      "properties": {
+        "objective": {
+          "type": "string",
+          "enum": [
+            "awareness",
+            "engagement",
+            "traffic",
+            "lead_generation",
+            "conversion",
+            "community"
+          ],
+          "description": "[ASSUMPTION] Only `awareness` appeared in the original contract."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 500
+        },
+        "key_points": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "cta": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "cta_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "Destination link. Rules:\n- Brand with `has_website: true`: the domain must belong to the brand\n  (`website_url` or `allowed_link_domains`), otherwise `BRAND_RULE_VIOLATION`\n  (`CROSS_BRAND_LINK`): prevents a leadlike.fr link on a Pharmacie Privee post.\n  The server fills in missing UTMs (`utm_source=<platform>`,\n  `utm_medium=social`, `utm_campaign`, `utm_content=<job_id>`, `brand_id`).\n  If absent, defaults to the brand `website_url`.\n- Brand with `has_website: false` (HalomotPaz): `null` expected; no\n  web link is added and no warning is raised.\n"
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "description": "Defaults to the brand `locale`."
+        },
+        "forbidden_topics": {
+          "type": "array",
+          "description": "Added to (never replacing) the brand profile's forbidden topics.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provided_assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProvidedAsset"
+          }
+        },
+        "visual_generation": {
+          "$ref": "#/$defs/VisualGenerationRequest"
+        },
+        "voice_generation": {
+          "$ref": "#/$defs/VoiceGenerationRequest"
+        },
+        "video_generation": {
+          "$ref": "#/$defs/VideoGenerationRequest"
+        }
+      }
+    },
+    "VideoGenerationRequest": {
+      "type": "object",
+      "description": "Video production request, executed in the Claude studio (never in the Worker).",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "generator": {
+          "type": "string",
+          "enum": [
+            "elevenlabs"
+          ],
+          "default": "elevenlabs"
+        },
+        "aspect_ratio": {
+          "$ref": "#/$defs/AspectRatio"
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180
+        },
+        "with_voiceover": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "VoiceGenerationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "generator": {
+          "type": "string",
+          "enum": [
+            "elevenlabs"
+          ],
+          "default": "elevenlabs"
+        },
+        "ai_voice_disclosure": {
+          "type": "boolean",
+          "default": true,
+          "description": "Adds an \"AI-generated voice\" notice to the description (required for podcast episodes, recommended everywhere)."
+        },
+        "script": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Text to read. If null, the agent writes the script from the brief (subject to the same brand checks)."
+        },
+        "locale": {
+          "type": "string",
+          "description": "Defaults to `content_brief.language`; picks the brand voice for that language."
+        },
+        "voice_id_override": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Must be a voice declared in the brand `voice_engine`",
+          "otherwise 422.": null
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        }
+      }
+    },
+    "ProvidedAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id",
+        "type",
+        "url",
+        "role"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video",
+            "audio"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "reference_product",
+            "reference_style",
+            "final_asset",
+            "logo"
+          ],
+          "description": "`final_asset` = publish as is; `reference_*` = guidance for the generation studio."
+        },
+        "aspect_ratio": {
+          "$ref": "#/$defs/AspectRatio"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "storage_key": {
+          "type": "string",
+          "pattern": "^brd_[a-z0-9_]{3,64}/",
+          "description": "R2 key. Must start with the job `brand_id`, otherwise `CROSS_BRAND_ASSET`."
+        },
+        "generated_by": {
+          "type": "object",
+          "description": "Provenance of an asset produced by the Claude studio (no generation in the Worker).",
+          "properties": {
+            "studio": {
+              "type": "string",
+              "enum": [
+                "claude_project"
+              ]
+            },
+            "provider": {
+              "type": "string",
+              "enum": [
+                "elevenlabs",
+                "gemini"
+              ]
+            },
+            "model": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            },
+            "brand_kit_id": {
+              "type": "string"
+            },
+            "generation_id": {
+              "type": "string"
+            },
+            "ai_generated": {
+              "type": "boolean",
+              "default": true
+            },
+            "provider_plan": {
+              "type": "string",
+              "description": "Provider plan at generation time (e.g. ElevenLabs `free`, `starter`). Audio generated on `free` stays non-commercial even after upgrading to a paid plan."
+            }
+          }
+        }
+      }
+    },
+    "AspectRatio": {
+      "type": "string",
+      "enum": [
+        "1:1",
+        "4:5",
+        "1.91:1",
+        "9:16",
+        "16:9"
+      ]
+    },
+    "VisualGenerationRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Image production request. The Worker calls no generator: without a provided\n`final_asset` image, it returns `NEEDS_INPUT` + `PRODUCE_MEDIA` with the\nplan (prompts built from the brand). The studio first reuses a\nbrand R2 asset if `cost_policy.reuse_assets_first`.\n"
+        },
+        "generator": {
+          "type": "string",
+          "enum": [
+            "gemini",
+            "elevenlabs"
+          ],
+          "default": "gemini"
+        },
+        "aspect_ratios": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AspectRatio"
+          }
+        },
+        "variants_per_ratio": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "default": 1
+        },
+        "style_override": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "One-off art direction override; cannot lift a brand prohibition."
+        }
+      }
+    },
+    "PublishingJob": {
+      "type": "object",
+      "required": [
+        "job_id",
+        "status",
+        "created_at",
+        "updated_at",
+        "target"
+      ],
+      "properties": {
+        "request_id": {
+          "type": "string"
+        },
+        "job_id": {
+          "$ref": "#/$defs/JobId"
+        },
+        "status": {
+          "$ref": "#/$defs/JobStatus"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "publish_now",
+            "schedule",
+            "draft",
+            "dry_run"
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "target": {
+          "type": "object",
+          "required": [
+            "entity_id",
+            "brand_id",
+            "channels"
+          ],
+          "properties": {
+            "entity_id": {
+              "$ref": "#/$defs/EntityId"
+            },
+            "brand_id": {
+              "$ref": "#/$defs/BrandId"
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ChannelResult"
+              }
+            }
+          }
+        },
+        "rule_checks": {
+          "$ref": "#/$defs/RuleChecks"
+        },
+        "generated_content": {
+          "$ref": "#/$defs/GeneratedContent"
+        },
+        "next_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NextAction"
+          }
+        },
+        "cost_impact": {
+          "$ref": "#/$defs/CostImpact"
+        },
+        "audit": {
+          "$ref": "#/$defs/Audit"
+        }
+      }
+    },
+    "CostImpact": {
+      "type": "object",
+      "description": "The report's \"Cost & Free-Tier Impact\" section.",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "default": "EUR"
+        },
+        "estimated_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "actual_cost": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "within_free_tier": {
+          "type": "boolean"
+        },
+        "reused_asset_ids": {
+          "type": "array",
+          "description": "R2 assets reused instead of a generation.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "usage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "provider",
+              "unit",
+              "quantity"
+            ],
+            "properties": {
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "gemini",
+                  "elevenlabs",
+                  "salesforce",
+                  "cloudflare_r2",
+                  "cloudflare_workers",
+                  "cloudflare_queues"
+                ]
+              },
+              "unit": {
+                "type": "string",
+                "examples": [
+                  "images",
+                  "characters",
+                  "api_calls",
+                  "gb_month",
+                  "requests"
+                ]
+              },
+              "quantity": {
+                "type": "number"
+              },
+              "free_quota_remaining": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "period_end": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ChannelResult": {
+      "type": "object",
+      "required": [
+        "platform",
+        "account_id",
+        "channel_status"
+      ],
+      "properties": {
+        "platform": {
+          "$ref": "#/$defs/Platform"
+        },
+        "account_id": {
+          "$ref": "#/$defs/AccountId"
+        },
+        "format": {
+          "$ref": "#/$defs/ChannelFormat"
+        },
+        "channel_status": {
+          "$ref": "#/$defs/ChannelStatus"
+        },
+        "scheduled_for": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "external_post_id": {
+          "type": "string",
+          "description": "Platform-side post ID (native scheduled Facebook post, or published post)."
+        },
+        "external_container_id": {
+          "type": "string",
+          "description": "Instagram media container ID. **[ASSUMPTION]** For a scheduled job it is\nonly created at publish time (see GAPS.md: containers\nexpire), so it is absent while the channel is `SCHEDULED`.\n"
+        },
+        "permalink": {
+          "type": "string",
+          "format": "uri"
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "$ref": "#/$defs/Error"
+        }
+      }
+    },
+    "BrandConnections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "brand_id",
+        "data"
+      ],
+      "properties": {
+        "brand_id": {
+          "$ref": "#/$defs/BrandId"
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "platform",
+              "connected",
+              "missing",
+              "token_rotation"
+            ],
+            "properties": {
+              "platform": {
+                "$ref": "#/$defs/Platform"
+              },
+              "connected": {
+                "type": "boolean"
+              },
+              "missing": {
+                "type": "array",
+                "description": "Names of missing secrets (never values).",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9_]+__[A-Z0-9_]+$"
+                }
+              },
+              "token_rotation": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "secret",
+                  "state",
+                  "due_on"
+                ],
+                "properties": {
+                  "secret": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "ok",
+                      "due_soon",
+                      "expired",
+                      "unknown"
+                    ]
+                  },
+                  "due_on": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "RuleCheckItem": {
+      "type": "object",
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "examples": [
+            "HASHTAG_CAP_APPLIED",
+            "FORBIDDEN_CLAIM_DETECTED",
+            "CHANNEL_NOT_CONNECTED",
+            "TOKEN_ROTATION_DUE"
+          ]
+        },
+        "field": {
+          "type": "string",
+          "description": "JSON path of the affected field."
+        },
+        "channel": {
+          "$ref": "#/$defs/Platform"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "RuleChecks": {
+      "type": "object",
+      "required": [
+        "brand_identity_compliant",
+        "platform_specs_compliant"
+      ],
+      "properties": {
+        "brand_identity_compliant": {
+          "type": "boolean"
+        },
+        "platform_specs_compliant": {
+          "type": "boolean"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleCheckItem"
+          }
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RuleCheckItem"
+          }
+        }
+      }
+    },
+    "ChannelCopy": {
+      "type": "object",
+      "required": [
+        "copy"
+      ],
+      "properties": {
+        "copy": {
+          "type": "string"
+        },
+        "hashtags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#[^\\s#]+$"
+          }
+        },
+        "alt_text": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "visual_ids": {
+          "type": "array",
+          "description": "[ASSUMPTION] Visuals attached to this channel (not in the original contract).",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "GeneratedContent": {
+      "type": "object",
+      "properties": {
+        "by_channel": {
+          "type": "object",
+          "description": "Key = platform. **[ASSUMPTION / LIMITATION]** Keying by platform prevents\ntwo accounts of the same platform in one job; prefer `account_id`\nas the key in v1.1.\n",
+          "propertyNames": {
+            "$ref": "#/$defs/Platform"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/ChannelCopy"
+          }
+        },
+        "visuals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GeneratedVisual"
+          }
+        },
+        "audio": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GeneratedAudio"
+          }
+        },
+        "visual_plan": {
+          "type": "array",
+          "description": "Images to produce in the Claude studio (never by the Worker), with prompts built from `gemini_visual_identity` and the brand kit.",
+          "items": {
+            "type": "object",
+            "required": [
+              "aspect_ratio",
+              "prompt"
+            ],
+            "properties": {
+              "aspect_ratio": {
+                "$ref": "#/$defs/AspectRatio"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "negative_prompt": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "video_plan": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "Video to produce in the Claude studio.",
+          "properties": {
+            "aspect_ratio": {
+              "type": "string"
+            },
+            "duration_seconds": {
+              "type": "integer"
+            },
+            "prompt": {
+              "type": "string"
+            }
+          }
+        },
+        "voice_plan": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "ElevenLabs voice to produce in the Claude studio.",
+          "properties": {
+            "voice_id": {
+              "type": "string"
+            },
+            "model_id": {
+              "type": "string"
+            },
+            "locale": {
+              "type": "string"
+            },
+            "script_source": {
+              "type": "string",
+              "enum": [
+                "provided",
+                "to_generate"
+              ]
+            }
+          }
+        },
+        "tracking_url": {
+          "type": "string",
+          "format": "uri",
+          "description": "[ASSUMPTION] CTA URL with UTM and brand_id, used for Salesforce attribution."
+        }
+      }
+    },
+    "GeneratedVisual": {
+      "type": "object",
+      "required": [
+        "generated_asset_id",
+        "generator",
+        "aspect_ratio",
+        "url"
+      ],
+      "properties": {
+        "generated_asset_id": {
+          "type": "string"
+        },
+        "generator": {
+          "type": "string",
+          "enum": [
+            "gemini"
+          ]
+        },
+        "model": {
+          "type": "string",
+          "description": "[ASSUMPTION] Exact Gemini model version used."
+        },
+        "prompt_used": {
+          "type": "string"
+        },
+        "aspect_ratio": {
+          "$ref": "#/$defs/AspectRatio"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "storage_key": {
+          "type": "string",
+          "pattern": "^brd_[a-z0-9_]{3,64}/job_[0-9A-HJKMNP-TV-Z]{26}/",
+          "description": "Isolated R2 key `{brand_id}/{job_id}/...`."
+        },
+        "brand_match_score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Visual compliance score; computation method to be defined (see GAPS.md)."
+        }
+      }
+    },
+    "GeneratedAudio": {
+      "type": "object",
+      "required": [
+        "generated_asset_id",
+        "generator",
+        "url"
+      ],
+      "properties": {
+        "generated_asset_id": {
+          "type": "string"
+        },
+        "generator": {
+          "type": "string",
+          "enum": [
+            "elevenlabs"
+          ]
+        },
+        "voice_id": {
+          "type": "string"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "string"
+        },
+        "script_used": {
+          "type": "string"
+        },
+        "duration_seconds": {
+          "type": "number"
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "mp3",
+            "wav"
+          ]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "storage_key": {
+          "type": "string",
+          "pattern": "^brd_[a-z0-9_]{3,64}/job_[0-9A-HJKMNP-TV-Z]{26}/",
+          "description": "R2 key, always prefixed by brand_id then job_id."
+        }
+      }
+    },
+    "NextAction": {
+      "type": "object",
+      "required": [
+        "action_id",
+        "type",
+        "description"
+      ],
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "HUMAN_APPROVAL_OR_REVISION",
+            "PROVIDE_MISSING_INPUT",
+            "COMPLETE_PLATFORM_VERIFICATION",
+            "REAUTHORIZE_ACCOUNT",
+            "WAIT_FOR_RATE_LIMIT",
+            "APPROVE_SPEND",
+            "PRODUCE_MEDIA"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resume_endpoint": {
+          "type": "string"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "[ASSUMPTION] After this, the job moves to FAILED (e.g. scheduled slot missed)."
+        }
+      }
+    },
+    "Audit": {
+      "type": "object",
+      "properties": {
+        "idempotency_replayed": {
+          "type": "boolean"
+        },
+        "dry_run_enforced": {
+          "type": "boolean",
+          "description": "True when the server has no active publishing adapter; `status` then describes what a real run would return at this step."
+        },
+        "policy_version": {
+          "type": "string",
+          "examples": [
+            "brand_rules_v4.2"
+          ]
+        },
+        "caller_id": {
+          "type": "string"
+        },
+        "approved_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "override_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ResumeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action_id",
+        "decision",
+        "actor"
+      ],
+      "properties": {
+        "action_id": {
+          "type": "string"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "revise",
+            "override",
+            "abort"
+          ],
+          "description": "- `approve`: accepts the content as generated (human approval gate).\n- `revise`: provides a `brief_patch`; content is regenerated and checked again.\n- `override`: explicit exception to a violation; requires the `jobs:override` scope and `reason`.\n- `abort`: moves the job to `CANCELLED`.\n"
+        },
+        "actor": {
+          "type": "object",
+          "required": [
+            "user_id"
+          ],
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "description": "Human making the decision (audited)."
+            },
+            "display_name": {
+              "type": "string"
+            }
+          }
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "brief_patch": {
+          "description": "JSON Merge Patch applied to `content_brief`.",
+          "type": "object"
+        },
+        "execution_patch": {
+          "description": "E.g. a new `scheduled_at` if the original slot has passed.",
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "override"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "revise"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "brief_patch"
+            ]
+          }
+        }
+      ]
+    },
+    "JobEvent": {
+      "type": "object",
+      "required": [
+        "event_id",
+        "event_type",
+        "occurred_at",
+        "job"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string"
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "job.status_changed",
+            "job.channel_status_changed"
+          ]
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "previous_status": {
+          "$ref": "#/$defs/JobStatus"
+        },
+        "job": {
+          "$ref": "#/$defs/PublishingJob"
+        }
+      }
+    },
+    "EntityCreate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "name"
+      ],
+      "properties": {
+        "entity_id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "legal_name": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "default_language": {
+          "type": "string"
+        },
+        "default_timezone": {
+          "type": "string"
+        },
+        "shared_rules": {
+          "description": "Rules inherited by all brands (group compliance, legal prohibitions).",
+          "$ref": "#/$defs/ComplianceRules"
+        }
+      }
+    },
+    "Entity": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/EntityCreate"
+        },
+        {
+          "type": "object",
+          "required": [
+            "status",
+            "created_at"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "active",
+                "inactive"
+              ]
+            },
+            "brand_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/BrandId"
+              }
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "BrandBatchCreate": {
+      "type": "object",
+      "description": "Body of `POST /entities/{entity_id}/brands`, in the format from the original contract\n(creates one or more brands in one call). `entity_id` in the body\nis tolerated but must equal the path parameter, otherwise 400.\n**[ASSUMPTION]** Atomic: if one brand is invalid, none is created.\n",
+      "additionalProperties": false,
+      "required": [
+        "brands"
+      ],
+      "properties": {
+        "entity_id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "brands": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/BrandProfileCreate"
+          }
+        }
+      }
+    },
+    "BrandProfileCreate": {
+      "type": "object",
+      "description": "Brand profile. Base structure taken from the original contract example\n(`locale`, `voice`, `gemini_visual_identity`, `publishing_rules`); fields\nmarked **[ASSUMPTION]** are proposed additions.\n",
+      "additionalProperties": false,
+      "required": [
+        "brand_id",
+        "name",
+        "locale",
+        "voice",
+        "gemini_visual_identity",
+        "publishing_rules"
+      ],
+      "properties": {
+        "brand_id": {
+          "$ref": "#/$defs/BrandId"
+        },
+        "name": {
+          "type": "string",
+          "examples": [
+            "leadlike.fr"
+          ]
+        },
+        "brand_type": {
+          "type": "string",
+          "enum": [
+            "lead_generation",
+            "tech_services",
+            "education",
+            "video_channel",
+            "editorial_blog",
+            "ecommerce"
+          ],
+          "description": "[ASSUMPTION] Type used to pick content templates."
+        },
+        "has_website": {
+          "type": "boolean",
+          "description": "`false` for HalomotPaz (site postponed). A brand without a site has no\ndependency on a destination link or on web UTM/CRM tracking.\n"
+        },
+        "website_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "allowed_link_domains": {
+          "type": "array",
+          "description": "[ASSUMPTION] Link domains allowed besides `website_url` (landing pages, subdomains).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "locale": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
+          "description": "Main language/market (BCP 47), e.g. `fr-FR`, `he-IL`, `en-IL`."
+        },
+        "secondary_locales": {
+          "type": "array",
+          "description": "[ASSUMPTION] Additional allowed languages (e.g. en-IL for leadlike.co.il). A language missing from this list is rejected (INVALID_PAYLOAD).",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+          }
+        },
+        "text_direction": {
+          "type": "string",
+          "enum": [
+            "ltr",
+            "rtl",
+            "auto"
+          ],
+          "default": "auto",
+          "description": "[ASSUMPTION] `rtl` for Hebrew: affects the layout of visuals with text."
+        },
+        "target_audiences": {
+          "type": "array",
+          "description": "[ASSUMPTION]",
+          "items": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "voice": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "tone"
+          ],
+          "properties": {
+            "tone": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "forbidden_terms": {
+              "type": "array",
+              "description": "Terms rejected in generated text AND in the brief (a violation means BLOCKED_BY_GATE).",
+              "items": {
+                "type": "string"
+              }
+            },
+            "max_hashtags": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 30
+            },
+            "mandatory_hashtags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "[ASSUMPTION]"
+            },
+            "address_form": {
+              "type": "string",
+              "enum": [
+                "tu",
+                "vous",
+                "neutral"
+              ],
+              "description": "[ASSUMPTION] Informal / formal form of address."
+            },
+            "emoji_policy": {
+              "type": "string",
+              "enum": [
+                "none",
+                "sparing",
+                "free"
+              ],
+              "description": "[ASSUMPTION]"
+            },
+            "guidelines": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "[ASSUMPTION] Free-form guidance (do / avoid)."
+            }
+          }
+        },
+        "gemini_visual_identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "style",
+            "palette"
+          ],
+          "properties": {
+            "style": {
+              "type": "string",
+              "description": "Art direction injected into every Gemini prompt."
+            },
+            "palette": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^#[0-9A-Fa-f]{6}$"
+              }
+            },
+            "avoid_in_images": {
+              "type": "array",
+              "description": "Elements injected as negatives into the prompt and checked at visual review.",
+              "items": {
+                "type": "string"
+              }
+            },
+            "aspect_ratios": {
+              "type": "array",
+              "description": "Brand default ratios (taken from `visual_engine.aspect_ratios`).",
+              "items": {
+                "$ref": "#/$defs/AspectRatio"
+              }
+            },
+            "model": {
+              "type": "string",
+              "description": "[ASSUMPTION] Gemini model pinned for reproducibility."
+            },
+            "allow_text_in_images": {
+              "type": "boolean",
+              "default": false,
+              "description": "[ASSUMPTION]"
+            },
+            "reference_asset_urls": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uri"
+              },
+              "description": "[ASSUMPTION] Logo, reference visuals."
+            },
+            "min_brand_match_score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.85,
+              "description": "[ASSUMPTION] Below this: regeneration, then BLOCKED_BY_GATE."
+            }
+          }
+        },
+        "publishing_rules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "timezone"
+          ],
+          "properties": {
+            "timezone": {
+              "type": "string",
+              "description": "Zone IANA."
+            },
+            "require_human_approval": {
+              "type": "boolean",
+              "default": false
+            },
+            "compliance_strict_mode": {
+              "type": "boolean",
+              "default": false,
+              "description": "Enables the strict compliance gate: any doubt about a claim\n(health, finance, guaranteed result) produces `BLOCKED_BY_GATE`, never a\npublication. Implies `require_human_approval: true` (otherwise 400).\n"
+            },
+            "working_days": {
+              "type": "array",
+              "description": "[ASSUMPTION] Brand working days (e.g. Sunday to Thursday in Israel).",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri",
+                  "sat",
+                  "sun"
+                ]
+              }
+            },
+            "publishing_windows": {
+              "type": "array",
+              "description": "[ASSUMPTION] Allowed slots, in `timezone`.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "days",
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "days": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "mon",
+                        "tue",
+                        "wed",
+                        "thu",
+                        "fri",
+                        "sat",
+                        "sun"
+                      ]
+                    }
+                  },
+                  "start": {
+                    "type": "string",
+                    "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                  },
+                  "end": {
+                    "type": "string",
+                    "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+                  }
+                }
+              }
+            },
+            "blackout_periods": {
+              "type": "array",
+              "description": "[ASSUMPTION] No-publishing periods (holidays, Shabbat, crises).",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "rrule": {
+                    "type": "string",
+                    "description": "RFC 5545 recurrence rule."
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "max_posts_per_day_per_channel": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "[ASSUMPTION]"
+            },
+            "min_interval_minutes": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "[ASSUMPTION]"
+            },
+            "approvers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "[ASSUMPTION] Humans allowed to approve / override."
+            }
+          }
+        },
+        "storage": {
+          "type": "object",
+          "description": "Per-brand isolated storage. The prefix is **enforced by the server** and\nis always `{brand_id}/` (any other value is rejected): final path\n`r2://social-media-assets/{brand_id}/{job_id}/{asset}`.\n",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "cloudflare_r2"
+              ],
+              "default": "cloudflare_r2"
+            },
+            "prefix": {
+              "type": "string",
+              "pattern": "^brd_[a-z0-9_]{3,64}/$"
+            }
+          }
+        },
+        "media_studio": {
+          "type": "object",
+          "description": "Where and how the brand's media are produced. Always outside the Worker,\nin the project's Claude studio, with the brand kit.\n",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "claude_project"
+              ],
+              "default": "claude_project"
+            },
+            "brand_kit_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "The brand's ElevenLabs brand kit (created once, then reused for every generation). `null` until it exists."
+            },
+            "image_generator": {
+              "type": "string",
+              "enum": [
+                "gemini",
+                "elevenlabs"
+              ],
+              "default": "gemini",
+              "description": "`gemini` by default: free Google AI Studio key, with no billing account\nlinked (quota overrun gives a 429 error, never a bill). `elevenlabs` as\nfallback, on ElevenLabs credits.\n"
+            },
+            "video_enabled": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "voice_engine": {
+          "type": "object",
+          "description": "ElevenLabs voice-over per brand and per language (used by the Claude studio, not by the Worker).",
+          "additionalProperties": false,
+          "required": [
+            "provider",
+            "enabled"
+          ],
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "elevenlabs"
+              ]
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "voices": {
+              "type": "array",
+              "description": "[ASSUMPTION] One voice per locale (fr, he, en). The contract only had a single `voice_id`.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "locale",
+                  "voice_id"
+                ],
+                "properties": {
+                  "locale": {
+                    "type": "string"
+                  },
+                  "voice_id": {
+                    "type": "string",
+                    "description": "Real ElevenLabs voice ID (never invented)."
+                  }
+                }
+              }
+            },
+            "voice_id": {
+              "type": "string",
+              "description": "Default voice (shape of the HalomotPaz example)."
+            },
+            "model_id": {
+              "type": "string",
+              "examples": [
+                "eleven_multilingual_v2"
+              ]
+            },
+            "stability": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "similarity_boost": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "style": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "output_format": {
+              "type": "string",
+              "enum": [
+                "mp3",
+                "wav"
+              ],
+              "default": "mp3"
+            }
+          }
+        },
+        "crm": {
+          "type": "object",
+          "description": "Brand Salesforce binding (source of truth in Git, not in each request).",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "salesforce"
+              ]
+            },
+            "enabled": {
+              "type": "boolean",
+              "default": false
+            },
+            "brand_code": {
+              "type": "string",
+              "description": "Value written to the Lead brand field (e.g. `LEADLIKE_FR`)."
+            },
+            "brand_field_api_name": {
+              "type": "string",
+              "examples": [
+                "Brand_Code__c"
+              ]
+            },
+            "entity_field_api_name": {
+              "type": "string",
+              "examples": [
+                "Entity__c"
+              ]
+            },
+            "default_lead_source": {
+              "type": "string",
+              "examples": [
+                "Social_Engine_Autonomous"
+              ]
+            },
+            "default_campaign_id": {
+              "$ref": "#/$defs/SalesforceId"
+            },
+            "lead_flow_api_name": {
+              "type": "string",
+              "examples": [
+                "Example_Lead_Routing_Flow"
+              ]
+            },
+            "record_isolation": {
+              "type": "string",
+              "enum": [
+                "shared_org",
+                "dedicated_record_type",
+                "dedicated_business_unit"
+              ],
+              "description": "[ASSUMPTION] `dedicated_*` required for Pharmacie Privee (separate consents and health data)."
+            }
+          }
+        },
+        "email": {
+          "type": "object",
+          "description": "Brand Google Workspace mailbox(es).",
+          "additionalProperties": false,
+          "properties": {
+            "provider": {
+              "type": "string",
+              "enum": [
+                "google_workspace"
+              ]
+            },
+            "sender_alias": {
+              "type": "string",
+              "format": "email",
+              "description": "Real address goes in private configuration (secrets or KV), never in this public repository."
+            },
+            "verification_mailbox": {
+              "type": "string",
+              "format": "email",
+              "description": "Mailbox read by a human for social account verification emails."
+            },
+            "human_operators": {
+              "type": "array",
+              "description": "SSO operators notified on a verification BLOCKED_BY_GATE.",
+              "items": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "description": "Brand monthly caps, set by the architect. Beyond them: `BLOCKED_BY_GATE`\n(`APPROVE_SPEND`). Defaults = free only.\n",
+          "additionalProperties": false,
+          "properties": {
+            "monthly_cost_cap_eur": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            },
+            "gemini_images_per_month": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "elevenlabs_characters_per_month": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "soundcloud_upload_minutes_cap": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "SoundCloud free plan limit (about 120 min, to be verified)."
+            },
+            "alert_threshold_pct": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 80
+            }
+          }
+        },
+        "compliance": {
+          "$ref": "#/$defs/ComplianceRules"
+        },
+        "allowed_platforms": {
+          "type": "array",
+          "description": "[ASSUMPTION] Platforms the brand may publish to.",
+          "items": {
+            "$ref": "#/$defs/Platform"
+          }
+        },
+        "cross_brand_campaigns_allowed": {
+          "type": "boolean",
+          "default": false
+        },
+        "commercial_use": {
+          "type": "boolean",
+          "default": true,
+          "description": "True if the brand's posts are commercial (promotion, acquisition,\nmonetization). ElevenLabs media produced on a free plan is forbidden for\na commercial brand (no commercial usage right): `BLOCKED_BY_GATE`.\n"
+        },
+        "to_confirm": {
+          "type": "array",
+          "description": "[ASSUMPTION] Fields intentionally provisional pending a business decision. While the list is not empty, the brand is created with `status: draft` and cannot publish.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_website": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_website"
+            ]
+          },
+          "then": {
+            "required": [
+              "website_url"
+            ],
+            "description": "`website_url: null` is allowed while the URL is pending (the brand then stays in `draft` via `to_confirm`)."
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "publishing_rules": {
+                "properties": {
+                  "compliance_strict_mode": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "compliance_strict_mode"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "publishing_rules": {
+                "properties": {
+                  "require_human_approval": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "require_human_approval"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "BrandProfile": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/BrandProfileCreate"
+        },
+        {
+          "type": "object",
+          "required": [
+            "entity_id",
+            "policy_version",
+            "status"
+          ],
+          "properties": {
+            "entity_id": {
+              "$ref": "#/$defs/EntityId"
+            },
+            "policy_version": {
+              "type": "string",
+              "examples": [
+                "brand_rules_v4.2"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "draft",
+                "active",
+                "inactive"
+              ]
+            },
+            "account_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/AccountId"
+              }
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      ]
+    },
+    "ComplianceRules": {
+      "type": "object",
+      "properties": {
+        "forbidden_terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbidden_claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "pattern",
+              "reason"
+            ],
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Regular expression or typical wording."
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "mandatory_disclaimers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "regulated_sector": {
+          "type": "string",
+          "examples": [
+            "energy",
+            "finance",
+            "health"
+          ]
+        }
+      }
+    },
+    "AccountProvisionRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity_id",
+        "brand_id",
+        "platform",
+        "account_type"
+      ],
+      "properties": {
+        "entity_id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "brand_id": {
+          "$ref": "#/$defs/BrandId"
+        },
+        "platform": {
+          "$ref": "#/$defs/Platform"
+        },
+        "account_type": {
+          "type": "string",
+          "enum": [
+            "facebook_page",
+            "instagram_business",
+            "instagram_creator",
+            "youtube_channel",
+            "soundcloud_profile",
+            "podcast_rss_feed",
+            "tiktok_account",
+            "snapchat_profile"
+          ]
+        },
+        "native_account_id": {
+          "type": "string",
+          "description": "Native ID if already known (otherwise picked by the human during OAuth consent)."
+        },
+        "contact_email": {
+          "type": "string",
+          "format": "email",
+          "description": "Brand Google Workspace address that will receive any verification\ncode. Defaults to the brand profile `email.verification_mailbox`.\nThe code is read and submitted by a human.\n"
+        },
+        "redirect_after_consent": {
+          "type": "string",
+          "format": "uri"
+        },
+        "requested_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "examples": [
+            [
+              "pages_manage_posts",
+              "pages_read_engagement",
+              "instagram_basic",
+              "instagram_content_publish"
+            ]
+          ]
+        }
+      }
+    },
+    "Account": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "platform",
+        "brand_id",
+        "status"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "#/$defs/AccountId"
+        },
+        "platform": {
+          "$ref": "#/$defs/Platform"
+        },
+        "account_type": {
+          "type": "string"
+        },
+        "entity_id": {
+          "$ref": "#/$defs/EntityId"
+        },
+        "brand_id": {
+          "$ref": "#/$defs/BrandId"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PENDING_HUMAN_ACTION",
+            "PENDING_EMAIL_VERIFICATION",
+            "CONNECTED",
+            "TOKEN_EXPIRED",
+            "PERMISSIONS_MISSING",
+            "DISCONNECTED"
+          ]
+        },
+        "authorization_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri",
+          "description": "Official OAuth URL to be opened by an authorized human."
+        },
+        "authorization_expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "token_expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "granted_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing_permissions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "last_health_check_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "connection": {
+          "type": "object",
+          "description": "Direct access path to the platform (no third-party intermediary).",
+          "properties": {
+            "method": {
+              "type": "string",
+              "enum": [
+                "direct_api",
+                "official_mcp"
+              ],
+              "description": "`direct_api`: organic publishing path (Graph API Pages, Instagram API,\nYouTube Data API), through a thin adapter in the Cloudflare Worker.\n`official_mcp`: reserved for administration, diagnostics and ads\nthrough an MCP server published by the vendor (e.g. Meta `mcp.facebook.com/devtools`,\n`mcp.facebook.com/ads`), with least-privilege OAuth (read-only by default).\nThese MCP servers are not used for organic publishing.\n"
+            },
+            "app_owner": {
+              "type": "string",
+              "description": "OAuth app owner (Meta Developer app, Google Cloud project). Must be the architect or their contracting entity."
+            },
+            "api_version": {
+              "type": "string",
+              "examples": [
+                "v24.0"
+              ],
+              "description": "Pinned API version",
+              "upgraded deliberately.": null
+            },
+            "token_type": {
+              "type": "string",
+              "enum": [
+                "page_access_token",
+                "user_access_token",
+                "system_user_token",
+                "oauth_refresh_token"
+              ]
+            },
+            "token_storage": {
+              "type": "string",
+              "enum": [
+                "cloudflare_secret",
+                "encrypted_kv"
+              ],
+              "description": "Tokens never appear in API responses."
+            },
+            "scopes_granted": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "publishing_quota": {
+          "type": "object",
+          "description": "Platform-side publishing quota, **read at the source on every check**\nand never hard-coded (Instagram: `GET /{ig-user-id}/content_publishing_limit`,\nfield `config.quota_total` over a rolling 24 h; a carousel counts as one\npost; YouTube: daily quota units). Scoping notes\nmention 100 and later 50 posts per 24 h: only the value returned by the API counts. The server\nrejects or shifts a job that would exceed it, rather than letting the platform reject it.\n",
+          "properties": {
+            "window": {
+              "type": "string",
+              "enum": [
+                "rolling_24h",
+                "daily_pacific"
+              ]
+            },
+            "limit": {
+              "type": "integer"
+            },
+            "used": {
+              "type": "integer"
+            },
+            "resets_at": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date-time"
+            }
+          }
+        },
+        "next_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/NextAction"
+          }
+        }
+      }
+    },
+    "VerifyEmailRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verification_code",
+        "submitted_by"
+      ],
+      "properties": {
+        "verification_code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "submitted_by": {
+          "type": "object",
+          "required": [
+            "user_id"
+          ],
+          "description": "Human who received and entered the code.",
+          "properties": {
+            "user_id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "ErrorCode": {
+      "type": "string",
+      "description": "See the catalogue in GAPS.md / each code's description.",
+      "enum": [
+        "INVALID_PAYLOAD",
+        "UNAUTHENTICATED",
+        "FORBIDDEN_BRAND_SCOPE",
+        "ENTITY_OR_BRAND_NOT_FOUND",
+        "JOB_NOT_FOUND",
+        "ACCOUNT_NOT_FOUND",
+        "IDEMPOTENCY_KEY_REUSED",
+        "JOB_NOT_RESUMABLE",
+        "CONFLICT_ALREADY_EXISTS",
+        "CRM_SYNC_FAILED",
+        "BUDGET_EXCEEDED",
+        "PLATFORM_NOT_YET_ENABLED",
+        "VOICE_GENERATION_FAILED",
+        "BRAND_NOT_ACTIVE",
+        "PRECONDITION_FAILED",
+        "BRAND_RULE_VIOLATION",
+        "PROMPT_INJECTION_SUSPECTED",
+        "SCHEDULE_OUT_OF_RANGE",
+        "VERIFICATION_CODE_INVALID",
+        "PLATFORM_TOKEN_EXPIRED",
+        "PLATFORM_PERMISSION_MISSING",
+        "VERIFICATION_REQUIRED",
+        "PLATFORM_RATE_LIMITED",
+        "PLATFORM_PUBLISHING_QUOTA_EXHAUSTED",
+        "API_RATE_LIMITED",
+        "VISUAL_GENERATION_FAILED",
+        "PLATFORM_UNAVAILABLE",
+        "INTERNAL_ORCHESTRATOR_ERROR",
+        "NOT_IMPLEMENTED"
+      ]
+    },
+    "ErrorCategory": {
+      "type": "string",
+      "enum": [
+        "VALIDATION",
+        "AUTH_OR_CONNECTION",
+        "PERMISSION",
+        "NOT_FOUND",
+        "CONFLICT",
+        "BRAND_POLICY",
+        "RATE_LIMIT",
+        "UPSTREAM",
+        "INTERNAL"
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "required": [
+        "code",
+        "category",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "category": {
+          "$ref": "#/$defs/ErrorCategory"
+        },
+        "http_status": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "issue"
+            ],
+            "properties": {
+              "field": {
+                "type": "string"
+              },
+              "issue": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "retry_after_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "recommended_action": {
+          "type": "string",
+          "enum": [
+            "FIX_PAYLOAD",
+            "CHECK_CREDENTIALS",
+            "REQUEST_BRAND_SCOPE",
+            "REFRESH_OAUTH_TOKEN",
+            "REAUTHORIZE_ACCOUNT",
+            "COMPLETE_PLATFORM_VERIFICATION",
+            "REVISE_CONTENT",
+            "USE_NEW_IDEMPOTENCY_KEY",
+            "RETRY_LATER",
+            "APPROVE_SPEND",
+            "PRODUCE_MEDIA",
+            "WAIT_FOR_ROLLOUT",
+            "CONTACT_SUPPORT",
+            "NONE"
+          ]
+        },
+        "request_id": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "required": [
+        "error"
+      ],
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/Error"
+        }
+      }
+    }
+  }
+}

@@ -77,3 +77,13 @@ Definition of done: https://leadlike.fr serves the site over HTTPS from Cloudfla
 - Logo: bold wordmark "Leadlike", gray #4a4d4f + blue #0072bc, no tagline (sites/leadlike.fr/logo-leadlike.png, PNG only, no vector yet). INPI filing noted in docs/todo.md.
 - Visual language taken from the Gemini visuals chosen by Maxime: yellow #ffd23f, coral #ff6b57, blue, cream background, Poppins (self-hosted in assets/fonts), bulb and rocket illustrations (assets/). Only the homepage uses it; blog pages still use "vous" and the old style.
 - Open: brief-sending (Worker + Turnstile + Salesforce web-to-lead), blog in "tu" with new style, hreflang (needs /en/ URLs), vector logo.
+
+## Decision 2026-12-05: ToodSuite (multi-brand publishing engine) lives in `toodsuite/`
+- Same repo, no new GitHub repository (rule of 3 Dec). Folder `toodsuite/`: OpenAPI 3.1 contract, `brands/*.json` for the 7 brands, JSON Schemas, Cloudflare Worker in TypeScript, CI `.github/workflows/toodsuite-validate.yml`.
+- State: dry_run only. No Meta/YouTube adapter, no platform token, no deployment. `DRY_RUN_ONLY = "true"` in wrangler.toml.
+- Channel order: Facebook, Instagram, YouTube, then SoundCloud, Apple Podcasts and Spotify, TikTok, Snapchat. Free and scheduled first; Gemini/ElevenLabs only when asked and within brand budget.
+- `halomot-paz/` stays the live publisher for HalomotPaz for now; convergence with ToodSuite later.
+- Media generation (images, audio, video) happens in the Claude project studio with one ElevenLabs brand kit per brand, never in the Worker (no Gemini/ElevenLabs key in the Worker). Worker answers NEEDS_INPUT + PRODUCE_MEDIA with the plan, then accepts final assets stored under `{brand_id}/` in R2.
+- Free first: images via free Google AI Studio Gemini key (no billing account linked); ElevenLabs account is Starter (checked 5 Dec, commercial use OK); studio checks credits before each production and gates under 20% left. Free-plan ElevenLabs media never used for commercial brands.
+- Platform secrets: one Meta Business app; per-brand Cloudflare secrets `<BASE>__<BRAND_ID>` pasted by the architect with `wrangler secret put` (never in Git, `.dev.vars` ignored); 90-day rotation tracked in non-secret `TOKEN_ROTATION`; tokens redacted from logs and errors. Guide: `toodsuite/docs/SECRETS.md`.
+- Open questions: see `toodsuite/openapi/GAPS.md` sections 5, 10, 11, 12 and 13.

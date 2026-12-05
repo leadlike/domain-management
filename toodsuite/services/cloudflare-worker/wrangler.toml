@@ -1,0 +1,26 @@
+# Local configuration. No deployment is forced: `npm run dev` runs the Worker
+# locally. Only run `wrangler deploy` after explicit approval by the architect.
+name = "toodsuite"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[vars]
+# Enabled channel rollout phases (see openapi: x-rollout-order).
+# Phase 1 = facebook, instagram, youtube. Never enable a phase before the previous one.
+ENABLED_PHASES = "1"
+# No publishing adapter exists yet: the Worker always answers in dry_run.
+DRY_RUN_ONLY = "true"
+# Account ElevenLabs plan, checked on 2026-12-05: starter (commercial use allowed).
+# Switch back to "free" if the subscription stops: voice and video will then be blocked
+# for commercial brands. The studio re-checks the plan and credits before every production.
+ELEVENLABS_PLAN = "starter"
+# Platform token rotation dates (not secret). One entry per token secret:
+# TOKEN_ROTATION = '{"META_PAGE_TOKEN__BRD_LEADLIKE_FR": {"renewed_on": "YYYY-MM-DD", "due_on": "YYYY-MM-DD"}}'
+# due_on = renewed_on + 90 days. Alert 14 days before; past that, channel publishing is blocked.
+# Tokens themselves NEVER go here: `wrangler secret put <NAME>` (see toodsuite/docs/SECRETS.md).
+TOKEN_ROTATION = "{}"
+
+# API tokens go in .dev.vars locally (never committed) and in Cloudflare secrets
+# in production (`wrangler secret put API_TOKENS`). Format:
+# API_TOKENS='{"<token>": {"caller_id": "svc_crm_campaign_runner", "brands": ["brd_leadlike_fr"], "scopes": ["publishing:write"]}}'

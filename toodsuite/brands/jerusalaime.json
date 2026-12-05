@@ -1,0 +1,59 @@
+{
+  "brand_id": "brd_jerusalaime",
+  "name": "jerusalaime",
+  "brand_type": "editorial_blog",
+  "has_website": true,
+  "website_url": "https://jerusalaime.pages.dev",
+  "locale": "fr-FR",
+  "voice": {
+    "tone": [
+      "cultural",
+      "editorial",
+      "warm",
+      "precise"
+    ],
+    "forbidden_terms": [
+      "clickbait",
+      "polémique gratuite"
+    ],
+    "max_hashtags": 6,
+    "guidelines": [
+      "Verified historical and geographical references",
+      "no sensationalism"
+    ]
+  },
+  "gemini_visual_identity": {
+    "style": "warm golden-hour architectural and street editorial photography, authentic stone textures, natural light",
+    "palette": [
+      "#C28E5C",
+      "#F5EFE6",
+      "#2C2A29"
+    ],
+    "avoid_in_images": [
+      "neon cyberpunk",
+      "heavy text overlays"
+    ]
+  },
+  "publishing_rules": {
+    "timezone": "Asia/Jerusalem",
+    "require_human_approval": false
+  },
+  "storage": {
+    "provider": "cloudflare_r2",
+    "prefix": "brd_jerusalaime/"
+  },
+  "media_studio": {
+    "provider": "claude_project",
+    "brand_kit_id": null,
+    "image_generator": "gemini"
+  },
+  "crm": {
+    "provider": "salesforce",
+    "enabled": false
+  },
+  "allowed_platforms": [
+    "facebook",
+    "instagram",
+    "youtube"
+  ]
+}
