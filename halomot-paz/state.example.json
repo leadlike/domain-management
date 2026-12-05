@@ -1,0 +1,19 @@
+{
+  "story_id": "003",
+  "language": "fr",
+  "title": "Velou et le petit pont de bois",
+  "description": "Une histoire douce pour s'endormir.",
+  "tags": ["histoire du soir", "enfants"],
+  "production_status": "ready",
+  "test_mode": false,
+  "synthetic_voice": true,
+  "scheduled_publish_utc": "2026-12-09T17:30:00Z",
+  "teaser_mp4_url": "https://media.example.com/fr/003/teaser.mp4",
+  "teaser_description": "Écoute la suite de l'histoire sur YouTube et Apple Podcasts.",
+  "channels": {
+    "youtube": {"status": "pending", "id": null},
+    "facebook": {"status": "pending", "id": null},
+    "instagram": {"status": "pending", "id": null},
+    "telegram": {"status": "pending", "id": null}
+  }
+}

@@ -1,0 +1,65 @@
+name: halomot-paz-distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Canal unique à relancer (youtube, facebook, instagram, telegram). Vide = tous."
+        required: false
+        default: ""
+  # Planification désactivée tant que les secrets R2 ne sont pas posés et les tests d'intégration validés.
+  # Pour l'activer : décommenter les 2 lignes suivantes.
+  # schedule:
+  #   - cron: '5 16-21 * * 2,5'
+
+# Un seul passage à la fois : jamais deux exécutions en parallèle (anti-doublons).
+concurrency:
+  group: halomot-paz-distribution
+  cancel-in-progress: false
+
+# L'état est dans R2, rien n'est commité : lecture seule du dépôt suffit.
+permissions:
+  contents: read
+
+jobs:
+  distribute:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: halomot-paz
+    timeout-minutes: 30
+    # Environment SANS relecteur requis : la validation humaine a lieu une seule fois,
+    # quand tu passes la variable PUBLISH_ENABLED à true (Settings > Secrets and variables > Variables).
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: halomot-paz/requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      - name: Tests (aucun accès aux vrais comptes)
+        run: |
+          python -m unittest discover -s tests -v
+          node --test tests/worker.test.mjs
+
+      - name: Distribution
+        env:
+          PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED || 'false' }}
+          TARGET_CHANNEL: ${{ github.event.inputs.channel }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          YT_TOKEN_JSON_FR: ${{ secrets.YT_TOKEN_JSON_FR }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ secrets.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+          META_FACEBOOK_TOKEN: ${{ secrets.META_FACEBOOK_TOKEN }}
+          META_INSTAGRAM_TOKEN: ${{ secrets.META_INSTAGRAM_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+        run: python -m scripts.main
