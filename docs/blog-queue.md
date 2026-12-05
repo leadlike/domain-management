@@ -16,7 +16,7 @@ Colonnes : article | URL | réseaux (FB = Facebook, IG = Instagram)
 
 | Article | URL | Diffusé |
 | --- | --- | --- |
-| Une idée par jour : pourquoi tester vite bat le fait de tout préparer | /blog/tester-vite-plutot-que-tout-preparer/ | FB à faire (déjà posté le 2026-12-05, reporté) ; IG à faire |
+| Une idée par jour : pourquoi tester vite bat le fait de tout préparer | /blog/tester-vite-plutot-que-tout-preparer/ | FB à faire (Chrome : deux navigateurs connectés, sélection impossible sans Maxime) ; IG à faire |
 | Lancer un side project quand on est salarié | /blog/lancer-un-side-project-quand-on-est-salarie/ | FB 2026-12-05 ; IG à faire |
 | Galères d'un entrepreneur déterminé : le jour où mon idée « prête en 10 minutes » a pris un virage à 180 degrés | /blog/galeres-idee-prete-en-10-minutes/ | à faire |
 | Une idée, un site, une heure | /blog/une-idee-un-site-une-heure/ | à faire |
