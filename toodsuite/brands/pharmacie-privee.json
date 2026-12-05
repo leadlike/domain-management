@@ -7,10 +7,10 @@
   "locale": "fr-FR",
   "voice": {
     "tone": [
-      "prudent",
-      "factuel",
-      "rassurant",
-      "sobre"
+      "cautious",
+      "factual",
+      "reassuring",
+      "understated"
     ],
     "forbidden_terms": [
       "guérit",
@@ -43,11 +43,11 @@
     "forbidden_claims": [
       {
         "pattern": "(guérit|soigne|traite) .*",
-        "reason": "Allégation thérapeutique interdite sans AMM"
+        "reason": "Therapeutic claim forbidden without marketing authorization"
       },
       {
         "pattern": "avant.?après",
-        "reason": "Comparatif santé trompeur"
+        "reason": "Misleading health before/after comparison"
       }
     ]
   },
@@ -72,8 +72,8 @@
     "youtube"
   ],
   "to_confirm": [
-    "pays ciblés",
-    "type de produits (parapharmacie/bien-être vs produits réglementés)",
+    "target countries",
+    "product type (parapharmacy/wellness vs regulated products)",
     "compliance.mandatory_disclaimers"
   ]
 }

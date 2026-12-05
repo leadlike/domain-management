@@ -1,7 +1,7 @@
-"""Extrait les JSON Schemas autonomes de la spec OpenAPI et vérifie les exemples.
+"""Extracts standalone JSON Schemas from the OpenAPI spec and checks the examples.
 
-Usage : python3 -I scripts/build_schemas.py [--check]
-  --check : échoue si schemas/ n'est pas à jour (utilisé en CI).
+Usage: python3 -I scripts/build_schemas.py [--check]
+  --check: fails if schemas/ is out of date (used in CI).
 """
 import json, os, sys, yaml
 from jsonschema import Draft202012Validator
@@ -34,7 +34,7 @@ def main():
     ok = True
     for sch, ex in EXAMPLES:
         errs = list(Draft202012Validator(standalone(sch, 'x')).iter_errors(spec['components']['examples'][ex]['value']))
-        print(f"exemple {ex}: {'OK' if not errs else 'ÉCHEC'}")
+        print(f"example {ex}: {'OK' if not errs else 'FAILED'}")
         for e in errs[:10]:
             print('   ', list(e.absolute_path), e.message[:200]); ok = False
     for name, fn in TARGETS:
@@ -42,7 +42,7 @@ def main():
         path = os.path.join(OUT, fn)
         if check:
             if not os.path.exists(path) or open(path, encoding='utf-8').read() != content:
-                print(f"{fn} n'est pas à jour : lancer python3 -I scripts/build_schemas.py"); ok = False
+                print(f"{fn} is out of date: run python3 -I scripts/build_schemas.py"); ok = False
         else:
             open(path, 'w', encoding='utf-8').write(content)
     sys.exit(0 if ok else 1)

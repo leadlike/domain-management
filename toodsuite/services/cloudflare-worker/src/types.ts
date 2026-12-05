@@ -1,6 +1,6 @@
-// Types minimaux alignés sur openapi/social-engine.openapi.yaml.
-// La validation de forme est faite par JSON Schema (src/validation.ts) ; ces types
-// ne servent qu'au moteur de règles.
+// Minimal types aligned with openapi/social-engine.openapi.yaml.
+// Shape validation is done by JSON Schema (src/validation.ts); these types
+// only serve the rules engine.
 
 export type Platform =
   | 'facebook' | 'instagram' | 'youtube' | 'soundcloud'
@@ -79,10 +79,10 @@ export interface Env {
   API_TOKENS?: string;
   ENABLED_PHASES?: string;
   DRY_RUN_ONLY?: string;
-  /** Plan ElevenLabs du compte (free, starter, creator...). Vérifié par le studio avant chaque production. */
+  /** Account ElevenLabs plan (free, starter, creator...). Checked by the studio before every production. */
   ELEVENLABS_PLAN?: string;
-  /** JSON non secret : { "<NOM_DU_SECRET>": { renewed_on, due_on } } (rotation à 90 jours). */
+  /** Non-secret JSON: { "<SECRET_NAME>": { renewed_on, due_on } } (90-day rotation). */
   TOKEN_ROTATION?: string;
-  /** Secrets par marque, ex. META_PAGE_TOKEN__BRD_LEADLIKE_FR (jamais dans Git). */
+  /** Per-brand secrets, e.g. META_PAGE_TOKEN__BRD_LEADLIKE_FR (never in Git). */
   [secret: string]: string | undefined;
 }

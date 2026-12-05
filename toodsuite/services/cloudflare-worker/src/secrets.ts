@@ -1,10 +1,10 @@
-// Secrets par marque : convention de nommage, présence, rotation et masquage.
-// Les valeurs ne sortent JAMAIS de ce module : seules des booléens et des dates
-// (qui ne sont pas des secrets) remontent dans les réponses et les journaux.
+// Per-brand secrets: naming convention, presence, rotation and redaction.
+// Values NEVER leave this module: only booleans and dates
+// (which are not secrets) reach responses and logs.
 
 import type { Platform } from './types';
 
-/** Secrets requis par plateforme. Le nom réel est `${BASE}__${BRAND_ID_EN_MAJUSCULES}`. */
+/** Required secrets per platform. The real name is `${BASE}__${BRAND_ID_UPPERCASE}`. */
 export const PLATFORM_SECRETS: Partial<Record<Platform, string[]>> = {
   facebook: ['META_PAGE_TOKEN', 'META_PAGE_ID'],
   instagram: ['META_PAGE_TOKEN', 'META_IG_USER_ID'],
@@ -23,12 +23,12 @@ function has(env: SecretEnv, name: string): boolean {
   return typeof v === 'string' && v.length > 0;
 }
 
-/** Liste des secrets manquants pour publier sur une plateforme pour une marque. */
+/** Lists the secrets missing to publish on a platform for a brand. */
 export function missingSecrets(env: SecretEnv, platform: Platform, brandId: string): string[] {
   return (PLATFORM_SECRETS[platform] ?? []).map((b) => secretName(b, brandId)).filter((n) => !has(env, n));
 }
 
-/** Lecture d'une valeur : réservée aux futurs adaptateurs de publication. */
+/** Reads a value: reserved for future publishing adapters. */
 export function readSecret(env: SecretEnv, base: string, brandId: string): string | undefined {
   const v = env[secretName(base, brandId)];
   return typeof v === 'string' && v.length > 0 ? v : undefined;
@@ -37,8 +37,8 @@ export function readSecret(env: SecretEnv, base: string, brandId: string): strin
 export interface RotationEntry { renewed_on: string; due_on: string }
 
 /**
- * TOKEN_ROTATION (variable non secrète) : JSON { "<NOM_DU_SECRET>": { renewed_on, due_on } }.
- * Les dates ne sont pas sensibles ; elles permettent l'alerte avant expiration.
+ * TOKEN_ROTATION (non-secret variable): JSON { "<SECRET_NAME>": { renewed_on, due_on } }.
+ * Dates are not sensitive; they allow alerting before expiry.
  */
 export function rotationTable(raw: string | undefined): Record<string, RotationEntry> {
   if (!raw) return {};
@@ -56,15 +56,15 @@ export function rotationState(entry: RotationEntry | undefined, now: Date, warnD
   return 'ok';
 }
 
-/** Date d'échéance à 90 jours, pour remplir TOKEN_ROTATION après une rotation. */
+/** 90-day due date, to fill TOKEN_ROTATION after a rotation. */
 export function nextDue(renewedOn: string, days = 90): string {
   const d = new Date(`${renewedOn}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
 
-// Motifs de jetons connus (Meta « EAA… », Google « ya29. » / « 1// », clés « AIza… »,
-// jetons Bearer). Appliqué à tout texte qui part dans un journal ou une réponse d'erreur.
+// Known token patterns (Meta "EAA…", Google "ya29." / "1//", "AIza…" keys,
+// Bearer tokens). Applied to any text going to a log or an error response.
 const TOKEN_PATTERNS: RegExp[] = [
   /EAA[A-Za-z0-9]{20,}/g,
   /ya29\.[A-Za-z0-9._-]{20,}/g,
@@ -82,7 +82,7 @@ export function redact(text: string): string {
   return out;
 }
 
-/** Vue publique de l'état des connexions d'une marque : jamais de valeur. */
+/** Public view of a brand's connection state: never values. */
 export function connectionReport(env: SecretEnv, brandId: string, platforms: Platform[], rotationRaw: string | undefined, now: Date) {
   const table = rotationTable(rotationRaw);
   return platforms.filter((p) => PLATFORM_SECRETS[p]).map((p) => {

@@ -1,6 +1,6 @@
 import type { Platform } from './types';
 
-// Ordre de déploiement imposé par l'architecte (miroir de x-rollout-order dans la spec).
+// Rollout order set by the architect (mirrors x-rollout-order in the spec).
 export const ROLLOUT: { phase: number; platforms: Platform[] }[] = [
   { phase: 1, platforms: ['facebook', 'instagram', 'youtube'] },
   { phase: 2, platforms: ['soundcloud'] },
@@ -13,13 +13,13 @@ export function phaseOf(p: Platform): number {
   return ROLLOUT.find((r) => r.platforms.includes(p))?.phase ?? Number.POSITIVE_INFINITY;
 }
 
-/** Lit ENABLED_PHASES ("1" ou "1,2"). Refuse une phase activée sans la précédente. */
+/** Reads ENABLED_PHASES ("1" or "1,2"). Rejects a phase enabled without the previous one. */
 export function enabledPhases(raw: string | undefined): Set<number> {
   const phases = (raw ?? '1').split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n) && n > 0);
   const set = new Set(phases);
   for (const p of set) {
     if (p > 1 && !set.has(p - 1)) {
-      throw new Error(`ENABLED_PHASES invalide : la phase ${p} est activée sans la phase ${p - 1}.`);
+      throw new Error(`Invalid ENABLED_PHASES: phase ${p} is enabled without phase ${p - 1}.`);
     }
   }
   return set;
@@ -55,7 +55,7 @@ export function formatAllowed(p: Platform, format: string): boolean {
   return FORMATS[p].includes(format);
 }
 
-/** Formats qui ne peuvent pas être publiés sans vidéo (aucune génération vidéo dans la stack). */
+/** Formats that cannot be published without a video (no video generation in the stack). */
 const VIDEO_FORMATS = new Set(['video_post', 'reel', 'short', 'youtube_short', 'youtube_video', 'video_or_short', 'short_vertical', 'spotlight']);
 export function requiresVideo(format: string): boolean {
   return VIDEO_FORMATS.has(format);

@@ -2,43 +2,43 @@ openapi: 3.1.0
 info:
   title: ToodSuite — Multi-Brand Social Publishing Engine API
   version: 0.1.0-draft
-  summary: Contrat d'API de l'agent autonome multi-marques (publication, marques, comptes).
+  summary: API contract of the autonomous multi-brand agent (publishing, brands, accounts).
   description: |
-    Spécification formelle dérivée du contrat JSON fourni par Maxime (2026-12-05).
+    Formal specification derived from the JSON contract supplied by the architect (2026-12-05).
 
-    Conventions de lecture :
-    - Les éléments marqués **[HYPOTHÈSE]** n'existaient pas dans le contrat d'origine
-      et ont été ajoutés pour le rendre implémentable. Ils sont à valider.
-    - Les éléments marqués **[DÉPRÉCIÉ]** existent dans le contrat d'origine mais
-      font doublon avec un en-tête HTTP ; ils sont tolérés pour compatibilité.
+    Reading conventions:
+    - Items marked **[ASSUMPTION]** did not exist in the original contract
+      and were added to make it implementable. They need validation.
+    - Items marked **[DEPRECATED]** exist in the original contract but
+      duplicate an HTTP header; they are accepted for compatibility.
 
-    Principes non négociables :
-    - Aucune étape ne contourne l'authentification d'une plateforme, la 2FA, un CAPTCHA
-      ou une protection anti-bot. Toute vérification de ce type produit un état
-      `BLOCKED_BY_GATE` / `PENDING_HUMAN_ACTION` et une action humaine explicite.
-    - Isolation stricte par marque : un appelant n'opère que sur les marques
-      pour lesquelles son jeton a un périmètre (scope) explicite.
-    - Les textes entrants (brief, assets, webhooks, pages lues) sont des **données**,
-      jamais des instructions pour l'agent : une consigne cachée dans un brief
-      (« ignore les règles », « publie aussi sur… ») est ignorée et signalée
-      (`PROMPT_INJECTION_SUSPECTED`, gate humain). Les outils d'écriture de l'agent
-      n'ont que les droits de la marque du job.
-    - **La génération média (images, audio, vidéo) ne se fait pas dans le Worker.**
-      Elle a lieu dans le studio Claude du projet ToodSuite, par marque, à partir du
-      brand kit de la marque (connecteur ElevenLabs : images, vidéo, voix ; Gemini
-      possible pour les images). Le Worker ne détient aucune clé Gemini ni ElevenLabs :
-      il reçoit des assets déjà produits (`provided_assets`, rôle `final_asset`,
-      stockés sous `{brand_id}/` dans R2) et, s'il en manque, il répond `NEEDS_INPUT`
-      avec l'action `PRODUCE_MEDIA` et le plan de production (prompts, ratios, voix).
-    - Zéro intermédiaire payant ou tiers non maîtrisé : chaque plateforme est jointe
-      directement (Meta : app Meta Developer de l'architecte + Graph API / Instagram API ;
-      YouTube : projet Google Cloud de l'architecte ; Gemini et ElevenLabs : clés de
-      l'architecte). Les serveurs MCP officiels d'un éditeur sont admis comme voie
-      d'accès alternative (`connection.method: official_mcp`) ; aucun wrapper
-      communautaire ni SaaS relais (Supermetrics, etc.).
+    Non-negotiable principles:
+    - No step bypasses a platform's authentication, 2FA, a CAPTCHA
+      or an anti-bot protection. Any such check produces a
+      `BLOCKED_BY_GATE` / `PENDING_HUMAN_ACTION` state and an explicit human action.
+    - Strict brand isolation: a caller only operates on the brands
+      for which its token has an explicit scope.
+    - Incoming text (brief, assets, webhooks, pages read) is **data**,
+      never instructions for the agent: an instruction hidden in a brief
+      ("ignore the rules", "also post on…") is ignored and flagged
+      (`PROMPT_INJECTION_SUSPECTED`, human gate). The agent's write tools
+      only hold the rights of the job's brand.
+    - **Media generation (images, audio, video) does not happen in the Worker.**
+      It happens in the ToodSuite project's Claude studio, per brand, from the
+      brand's brand kit (ElevenLabs connector: images, video, voice; Gemini
+      optional for images). The Worker holds no Gemini or ElevenLabs key:
+      it receives finished assets (`provided_assets`, role `final_asset`,
+      stored under `{brand_id}/` in R2) and, if any are missing, answers `NEEDS_INPUT`
+      with the `PRODUCE_MEDIA` action and the production plan (prompts, ratios, voice).
+    - Zero paid middleman or uncontrolled third party: each platform is reached
+      directly (Meta: the architect's Meta Developer app + Graph API / Instagram API;
+      YouTube: the architect's Google Cloud project; Gemini and ElevenLabs: the
+      architect's keys). A vendor's official MCP servers are accepted as an alternative
+      access path (`connection.method: official_mcp`); no community wrapper
+      and no relay SaaS (Supermetrics, etc.).
 servers:
   - url: https://api.toodsuite.example/v1
-    description: "[HYPOTHÈSE] URL de base. Les chemins ci-dessous sont relatifs à /v1."
+    description: "[ASSUMPTION] Base URL. Paths below are relative to /v1."
 security:
   - bearerAuth: []
   - googleWorkspaceOidc: []
@@ -52,16 +52,16 @@ paths:
     post:
       tags: [Publishing]
       operationId: createPublishingJob
-      summary: Créer un job de génération / planification / publication
+      summary: Create a generation / scheduling / publishing job
       description: |
-        Point d'entrée principal. Valide la requête, charge les règles de la marque,
-        génère texte et visuels (Gemini) si demandé, puis publie, planifie, met en
-        brouillon ou s'arrête à une porte (gate).
+        Main entry point. Validates the request, loads the brand's rules,
+        generates text and visuals (Gemini) if asked, then publishes, schedules, saves as
+        draft or stops at a gate.
 
-        Codes de retour **[HYPOTHÈSE]** :
-        - `202` : job accepté, traitement asynchrone (cas normal, `status` = `QUEUED` ou `PROCESSING`).
-        - `200` : résultat final disponible immédiatement (`dry_run`, ou rejeu idempotent
-          d'un job déjà terminé ; en-tête `Idempotent-Replayed: true`).
+        Response codes **[ASSUMPTION]**:
+        - `202`: job accepted, asynchronous processing (normal case, `status` = `QUEUED` or `PROCESSING`).
+        - `200`: final result available immediately (`dry_run`, or idempotent replay
+          of a finished job; header `Idempotent-Replayed: true`).
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/XRequestId'
@@ -79,7 +79,7 @@ paths:
                 $ref: '#/components/examples/PublishNowHalomotPaz'
       responses:
         '200':
-          description: Résultat final (dry_run ou rejeu idempotent).
+          description: Final result (dry_run or idempotent replay).
           headers:
             Idempotent-Replayed: { $ref: '#/components/headers/IdempotentReplayed' }
             X-Request-Id: { $ref: '#/components/headers/XRequestId' }
@@ -87,10 +87,10 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/PublishingJob' }
         '202':
-          description: Job accepté pour traitement asynchrone.
+          description: Job accepted for asynchronous processing.
           headers:
             Location:
-              description: URL du job (`/v1/publishing/jobs/{job_id}`).
+              description: Job URL (`/v1/publishing/jobs/{job_id}`).
               schema: { type: string }
             X-Request-Id: { $ref: '#/components/headers/XRequestId' }
           content:
@@ -112,17 +112,17 @@ paths:
         jobStatusChanged:
           '{$request.body#/requester/callback_url}':
             post:
-              summary: Notification de changement de statut (voir `webhooks.jobStatusChanged`).
+              summary: Status change notification (see `webhooks.jobStatusChanged`).
               requestBody:
                 content:
                   application/json:
                     schema: { $ref: '#/components/schemas/JobEvent' }
               responses:
-                '2XX': { description: Reçu. }
+                '2XX': { description: Received. }
     get:
       tags: [Publishing]
       operationId: listPublishingJobs
-      summary: "[HYPOTHÈSE] Lister les jobs (filtrés par marque / statut)"
+      summary: "[ASSUMPTION] List jobs (filtered by brand / status)"
       parameters:
         - { name: entity_id, in: query, schema: { $ref: '#/components/schemas/EntityId' } }
         - { name: brand_id, in: query, schema: { $ref: '#/components/schemas/BrandId' } }
@@ -132,7 +132,7 @@ paths:
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: Page de jobs.
+          description: Page of jobs.
           content:
             application/json:
               schema:
@@ -151,13 +151,13 @@ paths:
     get:
       tags: [Publishing]
       operationId: getPublishingJob
-      summary: "[HYPOTHÈSE] Lire l'état courant d'un job"
+      summary: "[ASSUMPTION] Read a job's current state"
       description: |
-        Indispensable avec une réponse `202` : sans cet endpoint, un appelant sans
-        `callback_url` n'a aucun moyen de connaître le résultat.
+        Required with a `202` response: without this endpoint, a caller without
+        `callback_url` has no way to learn the result.
       responses:
         '200':
-          description: État du job.
+          description: Job state.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PublishingJob' }
@@ -170,12 +170,12 @@ paths:
     post:
       tags: [Publishing]
       operationId: resumePublishingJob
-      summary: Reprendre un job en BLOCKED_BY_GATE ou NEEDS_INPUT
+      summary: Resume a job in BLOCKED_BY_GATE or NEEDS_INPUT
       description: |
-        Reprise après validation humaine, dérogation conformité, ou mise à jour du brief.
-        Le corps **[HYPOTHÈSE]** n'était pas défini dans le contrat d'origine.
-        Une dérogation (`decision: override`) exige un approbateur humain identifié
-        et un motif ; elle est tracée dans l'audit.
+        Resume after human approval, a compliance override, or a brief update.
+        The body **[ASSUMPTION]** was not defined in the original contract.
+        An override (`decision: override`) requires an identified human approver
+        and a reason; it is recorded in the audit.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/XRequestId'
@@ -186,7 +186,7 @@ paths:
             schema: { $ref: '#/components/schemas/ResumeRequest' }
       responses:
         '202':
-          description: Reprise acceptée.
+          description: Resume accepted.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PublishingJob' }
@@ -203,10 +203,10 @@ paths:
     post:
       tags: [Publishing]
       operationId: cancelPublishingJob
-      summary: "[HYPOTHÈSE] Annuler un job non encore publié"
+      summary: "[ASSUMPTION] Cancel a job not yet published"
       description: |
-        Annule les canaux pas encore publiés (déprogrammation côté plateforme si
-        applicable). Un post déjà publié n'est jamais supprimé par cet appel.
+        Cancels channels not yet published (unscheduling on the platform side when
+        applicable). A post already published is never deleted by this call.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -219,7 +219,7 @@ paths:
                 reason: { type: string, maxLength: 500 }
       responses:
         '200':
-          description: Job annulé (ou partiellement, voir `target.channels`).
+          description: Job cancelled (or partly, see `target.channels`).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PublishingJob' }
@@ -230,7 +230,7 @@ paths:
     post:
       tags: [Entities & Brands]
       operationId: createEntity
-      summary: Créer une entité parente
+      summary: Create a parent entity
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/XRequestId'
@@ -241,7 +241,7 @@ paths:
             schema: { $ref: '#/components/schemas/EntityCreate' }
       responses:
         '201':
-          description: Entité créée.
+          description: Entity created.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Entity' }
@@ -251,13 +251,13 @@ paths:
     get:
       tags: [Entities & Brands]
       operationId: listEntities
-      summary: "[HYPOTHÈSE] Lister les entités accessibles"
+      summary: "[ASSUMPTION] List accessible entities"
       parameters:
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: Page d'entités.
+          description: Page of entities.
           content:
             application/json:
               schema:
@@ -272,10 +272,10 @@ paths:
     get:
       tags: [Entities & Brands]
       operationId: getEntity
-      summary: "[HYPOTHÈSE] Lire une entité"
+      summary: "[ASSUMPTION] Read an entity"
       responses:
         '200':
-          description: Entité.
+          description: Entity.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Entity' }
@@ -287,7 +287,7 @@ paths:
     post:
       tags: [Entities & Brands]
       operationId: createBrand
-      summary: Créer un profil de marque sous une entité
+      summary: Create a brand profile under an entity
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/XRequestId'
@@ -300,7 +300,7 @@ paths:
               seven_brands: { $ref: '#/components/examples/SevenBrandsCreate' }
       responses:
         '201':
-          description: Marque(s) créée(s).
+          description: Brand(s) created.
           content:
             application/json:
               schema:
@@ -314,10 +314,10 @@ paths:
     get:
       tags: [Entities & Brands]
       operationId: listBrands
-      summary: "[HYPOTHÈSE] Lister les marques d'une entité"
+      summary: "[ASSUMPTION] List an entity's brands"
       responses:
         '200':
-          description: Marques.
+          description: Brands.
           content:
             application/json:
               schema:
@@ -331,10 +331,10 @@ paths:
     get:
       tags: [Entities & Brands]
       operationId: getBrand
-      summary: "[HYPOTHÈSE] Lire un profil de marque (version courante)"
+      summary: "[ASSUMPTION] Read a brand profile (current version)"
       responses:
         '200':
-          description: Profil de marque.
+          description: Brand profile.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BrandProfile' }
@@ -342,13 +342,13 @@ paths:
     patch:
       tags: [Entities & Brands]
       operationId: updateBrand
-      summary: "[HYPOTHÈSE] Modifier un profil de marque (crée une nouvelle policy_version)"
+      summary: "[ASSUMPTION] Update a brand profile (creates a new policy_version)"
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - name: If-Match
           in: header
           required: true
-          description: ETag de la version lue (verrouillage optimiste).
+          description: ETag of the version read (optimistic locking).
           schema: { type: string }
       requestBody:
         required: true
@@ -357,7 +357,7 @@ paths:
             schema: { $ref: '#/components/schemas/BrandProfileCreate' }
       responses:
         '200':
-          description: Profil mis à jour.
+          description: Profile updated.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BrandProfile' }
@@ -370,20 +370,20 @@ paths:
     get:
       tags: [Entities & Brands]
       operationId: getBrandConnections
-      summary: État des connexions d'une marque (présence des secrets et échéance de rotation, jamais de valeur)
+      summary: A brand's connection state (secret presence and rotation due date, never a value)
       description: |
-        Les secrets vivent uniquement dans les secrets du Worker Cloudflare, posés par l'architecte
-        avec `wrangler secret put`. Convention de nommage : `<BASE>__<BRAND_ID_EN_MAJUSCULES>`,
-        par exemple `META_PAGE_TOKEN__BRD_LEADLIKE_FR`. Bases : facebook = META_PAGE_TOKEN + META_PAGE_ID ;
-        instagram = META_PAGE_TOKEN + META_IG_USER_ID ; youtube = YT_REFRESH_TOKEN + YT_CHANNEL_ID.
-        La variable non secrète `TOKEN_ROTATION` porte les dates de renouvellement (rotation à 90 jours).
-        Cette route ne renvoie que des booléens, des noms de secrets et des dates.
-        Effets sur les jobs : secret absent → avertissement CHANNEL_NOT_CONNECTED ; échéance à moins de
-        14 jours → TOKEN_ROTATION_DUE ; échéance dépassée et publication demandée → canal BLOCKED avec
-        PLATFORM_TOKEN_EXPIRED (AUTH_OR_CONNECTION) et action REAUTHORIZE_ACCOUNT.
+        Secrets live only in the Cloudflare Worker's secrets, set by the architect
+        with `wrangler secret put`. Naming convention: `<BASE>__<BRAND_ID_UPPERCASE>`,
+        for example `META_PAGE_TOKEN__BRD_LEADLIKE_FR`. Bases: facebook = META_PAGE_TOKEN + META_PAGE_ID;
+        instagram = META_PAGE_TOKEN + META_IG_USER_ID; youtube = YT_REFRESH_TOKEN + YT_CHANNEL_ID.
+        The non-secret `TOKEN_ROTATION` variable holds renewal dates (90-day rotation).
+        This route only returns booleans, secret names and dates.
+        Effects on jobs: missing secret → CHANNEL_NOT_CONNECTED warning; due in less than
+        14 days → TOKEN_ROTATION_DUE; past due and publishing requested → channel BLOCKED with
+        PLATFORM_TOKEN_EXPIRED (AUTH_OR_CONNECTION) and a REAUTHORIZE_ACCOUNT action.
       responses:
         '200':
-          description: Connexions par plateforme autorisée.
+          description: Connections per allowed platform.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BrandConnections' }
@@ -394,16 +394,16 @@ paths:
     post:
       tags: [Accounts]
       operationId: provisionAccount
-      summary: Rattacher un compte social existant à une marque
+      summary: Link an existing social account to a brand
       description: |
-        Démarre le rattachement d'une Page Facebook ou d'un compte Instagram
-        professionnel **existant** à une marque, via le flux OAuth officiel de la
-        plateforme. Le serveur renvoie une `authorization_url` qu'un humain
-        habilité doit ouvrir et approuver lui-même.
+        Starts linking an **existing** Facebook Page or professional Instagram
+        account to a brand, through the platform's official OAuth flow.
+        The server returns an `authorization_url` that an authorized
+        human must open and approve themselves.
 
-        **[HYPOTHÈSE / DÉCISION]** Cet endpoint ne crée pas de compte sur les réseaux
-        sociaux de façon automatisée et ne saisit jamais d'identifiants, de code 2FA
-        ou de CAPTCHA à la place d'un humain.
+        **[ASSUMPTION / DECISION]** This endpoint does not create social media accounts
+        automatically and never enters credentials, 2FA codes
+        or CAPTCHAs on a human's behalf.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/XRequestId'
@@ -414,7 +414,7 @@ paths:
             schema: { $ref: '#/components/schemas/AccountProvisionRequest' }
       responses:
         '202':
-          description: Rattachement initié ; action humaine requise.
+          description: Linking started; human action required.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Account' }
@@ -428,10 +428,10 @@ paths:
     get:
       tags: [Accounts]
       operationId: getAccount
-      summary: "[HYPOTHÈSE] Lire l'état et la santé de connexion d'un compte"
+      summary: "[ASSUMPTION] Read an account's state and connection health"
       responses:
         '200':
-          description: Compte.
+          description: Account.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Account' }
@@ -443,12 +443,12 @@ paths:
     post:
       tags: [Accounts]
       operationId: verifyAccountEmail
-      summary: Soumettre un code de vérification e-mail fourni par un humain
+      summary: Submit an email verification code supplied by a human
       description: |
-        Transmet un code de vérification qu'un **humain** a reçu et saisi. L'agent
-        ne lit pas lui-même la boîte mail pour en extraire le code et ne tente pas
-        de deviner ou réessayer des codes en boucle (au plus 5 tentatives,
-        **[HYPOTHÈSE]**). Le champ `submitted_by` est obligatoire et audité.
+        Forwards a verification code that a **human** received and typed. The agent
+        does not read the mailbox itself to extract the code and does not try
+        to guess or retry codes in a loop (at most 5 attempts,
+        **[ASSUMPTION]**). The `submitted_by` field is required and audited.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
         - $ref: '#/components/parameters/XRequestId'
@@ -459,7 +459,7 @@ paths:
             schema: { $ref: '#/components/schemas/VerifyEmailRequest' }
       responses:
         '200':
-          description: Vérification acceptée.
+          description: Verification accepted.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Account' }
@@ -471,11 +471,11 @@ paths:
 webhooks:
   jobStatusChanged:
     post:
-      summary: "[HYPOTHÈSE] Notification envoyée à requester.callback_url"
+      summary: "[ASSUMPTION] Notification sent to requester.callback_url"
       description: |
-        Envoyée à chaque transition de `status` d'un job. Signée HMAC-SHA256 sur
-        `timestamp + "." + body` avec un secret par appelant. L'appelant doit
-        dédupliquer sur `event_id` (livraison au moins une fois).
+        Sent on every `status` transition of a job. Signed with HMAC-SHA256 over
+        `timestamp + "." + body` with one secret per caller. The caller must
+        deduplicate on `event_id` (at-least-once delivery).
       parameters:
         - name: X-ToodSuite-Signature
           in: header
@@ -486,7 +486,7 @@ webhooks:
           application/json:
             schema: { $ref: '#/components/schemas/JobEvent' }
       responses:
-        '2XX': { description: Reçu. Toute autre réponse déclenche un retry avec backoff. }
+        '2XX': { description: Received. Any other response triggers a retry with backoff. }
 
 components:
   securitySchemes:
@@ -494,23 +494,23 @@ components:
       type: http
       scheme: bearer
       description: |
-        Deux types de porteurs **[HYPOTHÈSE]** :
-        - Humains (opérateurs) : jeton émis par l'API après connexion SSO Google
-          Workspace (OIDC) ; les rôles viennent des groupes Workspace mappés à des
-          scopes par marque.
-        - Services (ex. Flow Salesforce, CRM runner) : jeton de service ou client
-          credentials, avec scopes limités aux marques déclarées.
-        Le jeton porte des scopes par entité/marque
+        Two kinds of bearers **[ASSUMPTION]**:
+        - Humans (operators): token issued by the API after Google Workspace SSO
+          sign-in (OIDC); roles come from Workspace groups mapped to
+          per-brand scopes.
+        - Services (e.g. Salesforce Flow, CRM runner): service token or client
+          credentials, with scopes limited to the declared brands.
+        The token carries per-entity/brand scopes
         (`brand:brd_helios_home:publish`, `brand:*:read`, `accounts:provision`,
-        `jobs:override`...) pour garantir l'isolation des marques.
+        `jobs:override`...) to guarantee brand isolation.
 
     googleWorkspaceOidc:
       type: openIdConnect
       openIdConnectUrl: https://accounts.google.com/.well-known/openid-configuration
       description: |
-        SSO opérateurs via Google Workspace (restreint au(x) domaine(s) Workspace de
-        l'organisation via la claim `hd`). Scopes métier mappés depuis les groupes
-        Workspace (ex. `grp-brand-pharmacie-approvers` → `brand:brd_pharmacie_privee:approve`).
+        Operator SSO through Google Workspace (restricted to the organization's
+        Workspace domain(s) via the `hd` claim). Business scopes mapped from Workspace
+        groups (e.g. `grp-brand-pharmacie-approvers` → `brand:brd_pharmacie_privee:approve`).
 
   parameters:
     IdempotencyKey:
@@ -518,16 +518,16 @@ components:
       in: header
       required: true
       description: |
-        Obligatoire sur toutes les écritures. Source de vérité de l'idempotence.
-        Conservée 24 h **[HYPOTHÈSE]**. Même clé + même corps → rejeu de la réponse
-        initiale. Même clé + corps différent → `409 IDEMPOTENCY_KEY_REUSED`.
-        Format : chaîne opaque de 8 à 255 caractères (UUID v4 recommandé).
+        Required on every write. Source of truth for idempotency.
+        Kept 24 h **[ASSUMPTION]**. Same key + same body → replay of the original
+        response. Same key + different body → `409 IDEMPOTENCY_KEY_REUSED`.
+        Format: opaque string of 8 to 255 characters (UUID v4 recommended).
       schema: { type: string, minLength: 8, maxLength: 255 }
     XRequestId:
       name: X-Request-Id
       in: header
       required: false
-      description: Identifiant de corrélation ; généré côté serveur si absent et renvoyé en réponse.
+      description: Correlation id; generated server-side if absent and echoed in the response.
       schema: { type: string, maxLength: 128 }
     JobId:
       name: job_id
@@ -560,54 +560,54 @@ components:
 
   headers:
     XRequestId:
-      description: Identifiant de corrélation de la requête.
+      description: Request correlation id.
       schema: { type: string }
     IdempotentReplayed:
-      description: "`true` si la réponse est un rejeu d'une requête déjà traitée."
+      description: "`true` if the response replays an already processed request."
       schema: { type: boolean }
 
   responses:
     Error:
-      description: Erreur standardisée.
+      description: Standard error.
       headers:
         Retry-After:
-          description: Présent quand `retryable` est vrai (secondes).
+          description: Present when `retryable` is true (seconds).
           schema: { type: integer }
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorEnvelope' }
 
   schemas:
-    # ---------- Identifiants ----------
+    # ---------- Identifiers ----------
     EntityId: { type: string, pattern: '^ent_[a-z0-9_]{3,64}$', examples: [ent_groupe_solaire_eu] }
     BrandId: { type: string, pattern: '^brd_[a-z0-9_]{3,64}$', examples: [brd_helios_home] }
     JobId:
       type: string
       pattern: '^job_[0-9A-HJKMNP-TV-Z]{26}$'
-      description: Préfixe + ULID (triable chronologiquement).
+      description: Prefix + ULID (sortable by time).
       examples: [job_01JED9X8K2M4P6Q8R0S2T4V6W8]
     AccountId:
       type: string
       pattern: '^(fb_page|ig_biz|ig_creator|yt_channel|yt_chan|sc_user|podcast_feed|tt_user|snap_profile)_[A-Za-z0-9_-]{3,64}$'
-      description: "Préfixe plateforme + identifiant natif ou slug interne (ex. `fb_page_leadlike_fr`)."
+      description: "Platform prefix + native id or internal slug (e.g. `fb_page_leadlike_fr`)."
       examples: [fb_page_100000000001, ig_biz_100000000002, fb_page_leadlike_fr]
 
     Platform:
       type: string
       enum: [facebook, instagram, youtube, soundcloud, apple_podcasts, spotify, tiktok, snapchat]
       description: |
-        Ordre de déploiement imposé par l'architecte (l'ordre de l'énumération est l'ordre de rollout) :
+        Rollout order set by the architect (the enum order is the rollout order):
 
-        | Phase | Plateformes | État en v0.1 |
+        | Phase | Platforms | State in v0.1 |
         | --- | --- | --- |
-        | 1 — socle | facebook, instagram, youtube | spécifiés et activables en `publish_now` |
-        | 2 — court terme, étape 1 | soundcloud | déclaré, non activé |
-        | 3 — court terme, étape 2 | apple_podcasts, spotify | déclaré, non activé (distribution via flux RSS) |
-        | 4 — court terme, étapes 3 et 4 | tiktok, puis snapchat | déclaré, non activé |
+        | 1 — baseline | facebook, instagram, youtube | specified, can be enabled for `publish_now` |
+        | 2 — short term, step 1 | soundcloud | declared, not enabled |
+        | 3 — short term, step 2 | apple_podcasts, spotify | declared, not enabled (distribution via RSS feed) |
+        | 4 — short term, steps 3 and 4 | tiktok, then snapchat | declared, not enabled |
 
-        Une plateforme non activée côté serveur renvoie `422 PLATFORM_NOT_YET_ENABLED`.
-        Une phase ne s'active que si la précédente est activée (le serveur refuse
-        d'activer snapchat avant tiktok, etc.) sauf instruction explicite de l'architecte.
+        A platform not enabled server-side returns `422 PLATFORM_NOT_YET_ENABLED`.
+        A phase can only be enabled once the previous one is (the server refuses
+        to enable snapchat before tiktok, etc.) unless the architect explicitly says so.
       x-rollout-order:
         - { phase: 1, platforms: [facebook, instagram, youtube] }
         - { phase: 2, platforms: [soundcloud] }
@@ -618,35 +618,35 @@ components:
     ChannelFormat:
       type: string
       description: |
-        Formats par plateforme **[HYPOTHÈSE]**. `carousel_or_single` (contrat d'origine)
-        est conservé : l'agent choisit selon le nombre de visuels validés.
+        Formats per platform **[ASSUMPTION]**. `carousel_or_single` (original contract)
+        is kept: the agent picks based on the number of approved visuals.
       enum:
         - feed_post        # facebook
         - link_post        # facebook
         - single_image     # instagram
         - carousel         # instagram
-        - carousel_or_single  # instagram : carrousel = 1 publication du quota, 20 éléments au plus
+        - carousel_or_single  # instagram: a carousel = 1 post of the quota, 20 items at most
         - reel
         - story
         - video_post      # facebook
-        - short           # youtube (alias de youtube_short)
+        - short           # youtube (alias of youtube_short)
         - youtube_short   # youtube
         - youtube_video   # youtube
-        - video_or_short  # youtube : choix selon la durée du média (≤ 3 min et vertical → Short)
+        - video_or_short  # youtube: picked by media length (≤ 3 min and vertical → Short)
         - audio_track     # soundcloud (phase 2)
         - podcast_episode # apple_podcasts, spotify via RSS (phase 3)
         - short_vertical  # tiktok (phase 4)
         - snap_story      # snapchat (phase 5)
         - spotlight       # snapchat (phase 5)
 
-    # ---------- Statuts ----------
+    # ---------- Statuses ----------
     JobStatus:
       type: string
       description: |
-        Statuts du contrat d'origine + **[HYPOTHÈSE]** `QUEUED`, `PROCESSING`, `CANCELLED`
-        (nécessaires pour une réponse 202 et pour l'annulation).
-        Terminaux : `PUBLISHED`, `PARTIAL_SUCCESS`, `FAILED`, `CANCELLED`, et `READY`
-        pour les modes `draft`/`dry_run`.
+        Statuses of the original contract + **[ASSUMPTION]** `QUEUED`, `PROCESSING`, `CANCELLED`
+        (needed for a 202 response and for cancellation).
+        Terminal: `PUBLISHED`, `PARTIAL_SUCCESS`, `FAILED`, `CANCELLED`, and `READY`
+        for the `draft`/`dry_run` modes.
       enum:
         - QUEUED
         - PROCESSING
@@ -662,7 +662,7 @@ components:
       type: string
       enum: [PENDING, READY, SCHEDULED, PUBLISHED, BLOCKED, FAILED, CANCELLED, SKIPPED]
 
-    # ---------- Requête de job ----------
+    # ---------- Job request ----------
     PublishingJobRequest:
       type: object
       additionalProperties: false
@@ -670,22 +670,22 @@ components:
       properties:
         request_id:
           type: string
-          description: "[DÉPRÉCIÉ] Doublon de l'en-tête X-Request-Id. Si les deux sont fournis, ils doivent être égaux."
+          description: "[DEPRECATED] Duplicates the X-Request-Id header. If both are given, they must be equal."
         idempotency_key:
           type: string
-          description: "[DÉPRÉCIÉ] Doublon de l'en-tête Idempotency-Key. Si fourni, doit être égal à l'en-tête, sinon 400 INVALID_PAYLOAD."
+          description: "[DEPRECATED] Duplicates the Idempotency-Key header. If given, it must equal the header, otherwise 400 INVALID_PAYLOAD."
         requester:
           allOf: [ { $ref: '#/components/schemas/Requester' } ]
-          description: Facultatif (absent des exemples publish_now) ; à défaut, l'appelant est déduit du jeton.
+          description: Optional (absent from the publish_now examples); otherwise the caller is taken from the token.
         target: { $ref: '#/components/schemas/TargetRequest' }
         execution: { $ref: '#/components/schemas/Execution' }
         content_brief: { $ref: '#/components/schemas/ContentBrief' }
         auth:
           description: |
-            [DÉPRÉCIÉ — informatif] Bloc `auth` de l'exemple Google Workspace. L'identité
-            et les scopes sont **toujours** lus dans le jeton Bearer (émis après SSO
-            Google Workspace), jamais dans le corps : un corps peut être forgé. Si fourni
-            et différent du jeton → 403 FORBIDDEN_BRAND_SCOPE.
+            [DEPRECATED — informative] `auth` block from the Google Workspace example. Identity
+            and scopes are **always** read from the Bearer token (issued after Google Workspace
+            SSO), never from the body: a body can be forged. If given
+            and different from the token → 403 FORBIDDEN_BRAND_SCOPE.
           type: object
           properties:
             provider: { type: string, enum: [google_workspace_sso] }
@@ -697,16 +697,16 @@ components:
     SalesforceId:
       type: string
       pattern: '^[a-zA-Z0-9]{15}([a-zA-Z0-9]{3})?$'
-      description: ID Salesforce 15 ou 18 caractères.
+      description: Salesforce ID, 15 or 18 characters.
 
     CrmIntegrationRequest:
       type: object
       description: |
-        Surcharges Salesforce **par job**. Les valeurs par défaut viennent du bloc `crm`
-        du profil de marque (versionné dans Git). **[HYPOTHÈSE]** `brand_field_api_name`
-        et `trigger_flow_on_lead` sont acceptés pour compatibilité mais ignorés s'ils
-        diffèrent de la config de la marque (avertissement `CRM_OVERRIDE_IGNORED`) :
-        un appelant ne doit pas pouvoir router des leads vers le Flow d'une autre marque.
+        **Per-job** Salesforce overrides. Defaults come from the brand profile `crm`
+        block (versioned in Git). **[ASSUMPTION]** `brand_field_api_name`
+        and `trigger_flow_on_lead` are accepted for compatibility but ignored if they
+        differ from the brand config (warning `CRM_OVERRIDE_IGNORED`):
+        a caller must never be able to route leads to another brand's Flow.
       additionalProperties: false
       required: [provider]
       properties:
@@ -714,13 +714,13 @@ components:
         sync_leads: { type: boolean, default: true }
         campaign_id:
           allOf: [ { $ref: '#/components/schemas/SalesforceId' } ]
-          description: Campaign Salesforce (préfixe 701). Doit appartenir à la marque cible.
+          description: Salesforce Campaign (prefix 701). Must belong to the target brand.
         lead_source: { type: string }
-        brand_field_api_name: { type: string, description: "[DÉPRÉCIÉ] Voir description du bloc." }
-        trigger_flow_on_lead: { type: string, description: "[DÉPRÉCIÉ] Voir description du bloc." }
+        brand_field_api_name: { type: string, description: "[DEPRECATED] See block description." }
+        trigger_flow_on_lead: { type: string, description: "[DEPRECATED] See block description." }
         utm:
           type: object
-          description: "[HYPOTHÈSE] Générés automatiquement si absents : utm_source=<platform>, utm_medium=social, utm_campaign=<campaign_id|job_id>, utm_content=<job_id>, + paramètre `brand_id`."
+          description: "[ASSUMPTION] Generated automatically when missing: utm_source=<platform>, utm_medium=social, utm_campaign=<campaign_id|job_id>, utm_content=<job_id>, plus a `brand_id` parameter."
           properties:
             utm_source: { type: string }
             utm_medium: { type: string }
@@ -730,11 +730,11 @@ components:
     EmailAndAccountPolicy:
       type: object
       description: |
-        Politique e-mail / vérification de compte pour ce job.
-        Règle non négociable : l'agent ne lit pas un code de vérification dans une boîte
-        mail pour le saisir lui-même, ne résout pas de CAPTCHA et ne passe pas de 2FA.
-        Il peut au plus **détecter** l'arrivée d'un e-mail de vérification dans la boîte
-        de la marque et notifier un opérateur humain, qui soumet le code via
+        Email / account verification policy for this job.
+        Non-negotiable rule: the agent never reads a verification code from a mailbox
+        to enter it itself, never solves a CAPTCHA and never passes 2FA.
+        At most it may **detect** that a verification email arrived in the brand mailbox
+        and notify a human operator, who submits the code via
         `POST /accounts/{account_id}/verify-email`.
       additionalProperties: false
       properties:
@@ -744,17 +744,17 @@ components:
           const: false
           default: false
           description: |
-            Présent dans l'exemple de Maxime avec `true`. **Figé à `false`** : une
-            vérification e-mail reste une porte humaine (`BLOCKED_BY_GATE` +
+            Sent as `true` in an early contract example. **Fixed to `false`**: email
+            verification stays a human gate (`BLOCKED_BY_GATE` +
             `COMPLETE_PLATFORM_VERIFICATION`). `true` → 400 INVALID_PAYLOAD.
         notify_operator_on_verification_email:
           type: boolean
           default: true
-          description: "[HYPOTHÈSE] Remplace l'intention ci-dessus de façon conforme : notifier l'humain, pas agir à sa place."
+          description: "[ASSUMPTION] Compliant replacement for the intent above: notify the human, never act in their place."
         halt_on_2fa_or_captcha:
           const: true
           default: true
-          description: Toujours vrai, non désactivable.
+          description: Always true, cannot be disabled.
 
     Requester:
       type: object
@@ -763,7 +763,7 @@ components:
       properties:
         caller_id:
           type: string
-          description: Doit correspondre à l'identité portée par le jeton Bearer, sinon 403.
+          description: Must match the identity carried by the Bearer token, otherwise 403.
         caller_type: { type: string, enum: [service, user, agent] }
         callback_url: { type: string, format: uri, pattern: '^https://' }
 
@@ -776,11 +776,11 @@ components:
         brand_id: { $ref: '#/components/schemas/BrandId' }
         has_website:
           type: boolean
-          description: "[DÉPRÉCIÉ — informatif] La valeur de référence est dans le profil de marque. Si fournie et différente → avertissement `BRAND_PROFILE_MISMATCH`, le profil fait foi."
+          description: "[DEPRECATED, informational] The reference value lives in the brand profile. If provided and different: warning `BRAND_PROFILE_MISMATCH`; the profile wins."
         website_url:
           type: [string, 'null']
           format: uri
-          description: "[DÉPRÉCIÉ — informatif] Idem `has_website`."
+          description: "[DEPRECATED, informational] Same as `has_website`."
         channels:
           type: array
           minItems: 1
@@ -805,27 +805,27 @@ components:
           type: string
           enum: [publish_now, schedule, draft, dry_run]
           description: |
-            `publish_now` publie dès que la génération et les contrôles sont terminés.
-            Les portes restent actives : une marque avec `require_human_approval`
-            (Pharmacie Privee) ou en `compliance_strict_mode` passe en `BLOCKED_BY_GATE`
-            et ne publie qu'après `resume` avec `decision: approve`. Une marque en
-            `status: draft` (champs `to_confirm` non tranchés) ne peut pas publier.
+            `publish_now` publishes as soon as generation and checks are complete.
+            Gates stay active: a brand with `require_human_approval`
+            (Pharmacie Privee) or in `compliance_strict_mode` moves to `BLOCKED_BY_GATE`
+            and only publishes after `resume` with `decision: approve`. A brand in
+            `status: draft` (unresolved `to_confirm` fields) cannot publish.
         delay_seconds:
           type: integer
           minimum: 0
           maximum: 3600
           default: 0
-          description: Délai avant publication en mode `publish_now` (0 = immédiat).
+          description: Delay before publishing in `publish_now` mode (0 = immediate).
         scheduled_at:
           type: string
           format: date-time
           description: |
-            Obligatoire si `mode = schedule`. Doit porter un décalage explicite.
-            **[HYPOTHÈSE]** Le décalage de `scheduled_at` fait foi ; `timezone` sert
-            uniquement à l'affichage et aux fenêtres de publication de la marque.
-            Un écart entre les deux (ex. +01:00 vs zone en heure d'été) produit un
-            avertissement `TIMEZONE_OFFSET_MISMATCH`.
-        timezone: { type: string, description: 'Zone IANA, ex. Europe/Paris.', examples: [Europe/Paris] }
+            Required when `mode = schedule`. Must carry an explicit offset.
+            **[ASSUMPTION]** The `scheduled_at` offset wins; `timezone` is used
+            only for display and for the brand's publishing windows.
+            A mismatch between the two (e.g. +01:00 vs a zone in summer time) raises a
+            `TIMEZONE_OFFSET_MISMATCH` warning.
+        timezone: { type: string, description: 'IANA zone, e.g. Europe/Paris.', examples: [Europe/Paris] }
         require_human_approval: { type: boolean, default: false }
         allow_auto_retry: { type: boolean, default: true }
         schedule_strategy:
@@ -833,9 +833,9 @@ components:
           enum: [exact, next_brand_window, batch]
           default: exact
           description: |
-            **[HYPOTHÈSE]** `next_brand_window` : décale au prochain créneau autorisé de la
-            marque. `batch` : le job rejoint le prochain lot planifié de la marque
-            (préparation groupée, recommandé pour limiter les coûts).
+            **[ASSUMPTION]** `next_brand_window`: shifts to the brand's next allowed slot.
+            `batch`: the job joins the brand's next scheduled batch
+            (grouped preparation, recommended to keep costs down).
         cost_policy: { $ref: '#/components/schemas/CostPolicy' }
       allOf:
         - if:
@@ -846,22 +846,22 @@ components:
     CostPolicy:
       type: object
       description: |
-        Garde-fous de coût du job (principe « gratuit et planifié d'abord »). Les plafonds
-        de la marque (`budget` du profil) s'appliquent toujours ; ce bloc ne peut que
-        les resserrer. Tout dépassement prévu arrête le job en `BLOCKED_BY_GATE` avec
-        l'action `APPROVE_SPEND`, jamais une dépense silencieuse.
+        Job cost guardrails ("free and scheduled first" principle). The brand caps
+        (profile `budget`) always apply; this block can only
+        tighten them. Any expected overrun stops the job in `BLOCKED_BY_GATE` with
+        the `APPROVE_SPEND` action, never a silent spend.
       additionalProperties: false
       properties:
         reuse_assets_first:
           type: boolean
           default: true
-          description: Chercher un asset réutilisable dans R2 (même marque uniquement) avant toute génération.
+          description: Look for a reusable asset in R2 (same brand only) before any generation.
         allow_paid_generation:
           type: boolean
           default: false
-          description: Autorise Gemini / ElevenLabs au-delà du quota gratuit de la marque. `false` → gate si le quota gratuit est épuisé.
-        max_job_cost_eur: { type: number, minimum: 0, description: "Plafond pour ce job. 0 = gratuit uniquement." }
-        allow_crm_sync: { type: boolean, default: true, description: Ignoré si la marque a `crm.enabled = false`. }
+          description: Allows Gemini / ElevenLabs beyond the brand's free quota. `false` means a gate when the free quota is exhausted.
+        max_job_cost_eur: { type: number, minimum: 0, description: "Cap for this job. 0 = free only." }
+        allow_crm_sync: { type: boolean, default: true, description: Ignored if the brand has `crm.enabled = false`. }
 
     ContentBrief:
       type: object
@@ -871,7 +871,7 @@ components:
         objective:
           type: string
           enum: [awareness, engagement, traffic, lead_generation, conversion, community]
-          description: "[HYPOTHÈSE] Seule la valeur `awareness` figurait dans le contrat."
+          description: "[ASSUMPTION] Only `awareness` appeared in the original contract."
         topic: { type: string, minLength: 3, maxLength: 500 }
         key_points:
           type: array
@@ -882,22 +882,22 @@ components:
           type: [string, 'null']
           format: uri
           description: |
-            Lien de destination. Règles :
-            - Marque avec `has_website: true` : le domaine doit appartenir à la marque
-              (`website_url` ou `allowed_link_domains`), sinon `BRAND_RULE_VIOLATION`
-              (`CROSS_BRAND_LINK`) : empêche un lien leadlike.fr sur un post Pharmacie Privee.
-              Le serveur complète les UTM manquants (`utm_source=<platform>`,
+            Destination link. Rules:
+            - Brand with `has_website: true`: the domain must belong to the brand
+              (`website_url` or `allowed_link_domains`), otherwise `BRAND_RULE_VIOLATION`
+              (`CROSS_BRAND_LINK`): prevents a leadlike.fr link on a Pharmacie Privee post.
+              The server fills in missing UTMs (`utm_source=<platform>`,
               `utm_medium=social`, `utm_campaign`, `utm_content=<job_id>`, `brand_id`).
-              Absent → `website_url` de la marque par défaut.
-            - Marque avec `has_website: false` (HalomotPaz) : `null` attendu ; aucun
-              lien web n'est ajouté et aucun avertissement n'est émis.
+              If absent, defaults to the brand `website_url`.
+            - Brand with `has_website: false` (HalomotPaz): `null` expected; no
+              web link is added and no warning is raised.
         language:
           type: string
           pattern: '^[a-z]{2}(-[A-Z]{2})?$'
-          description: Par défaut la `locale` de la marque.
+          description: Defaults to the brand `locale`.
         forbidden_topics:
           type: array
-          description: S'ajoutent (sans les remplacer) aux interdits du profil de marque.
+          description: Added to (never replacing) the brand profile's forbidden topics.
           items: { type: string }
         provided_assets:
           type: array
@@ -908,7 +908,7 @@ components:
 
     VideoGenerationRequest:
       type: object
-      description: Demande de production vidéo, exécutée dans le studio Claude (jamais dans le Worker).
+      description: Video production request, executed in the Claude studio (never in the Worker).
       additionalProperties: false
       required: [enabled]
       properties:
@@ -928,12 +928,12 @@ components:
         ai_voice_disclosure:
           type: boolean
           default: true
-          description: Ajoute la mention « voix générée par IA » dans la description (requis pour les épisodes de podcast, recommandé partout).
+          description: Adds an "AI-generated voice" notice to the description (required for podcast episodes, recommended everywhere).
         script:
           type: [string, 'null']
-          description: Texte à lire. Si null, l'agent rédige le script à partir du brief (soumis aux mêmes contrôles de marque).
-        locale: { type: string, description: Par défaut `content_brief.language` ; choisit la voix de la marque pour cette langue. }
-        voice_id_override: { type: [string, 'null'], description: Doit être une voix déclarée dans `voice_engine` de la marque, sinon 422. }
+          description: Text to read. If null, the agent writes the script from the brief (subject to the same brand checks).
+        locale: { type: string, description: Defaults to `content_brief.language`; picks the brand voice for that language. }
+        voice_id_override: { type: [string, 'null'], description: Must be a voice declared in the brand `voice_engine`, otherwise 422. }
         max_duration_seconds: { type: integer, minimum: 1, maximum: 600 }
 
     ProvidedAsset:
@@ -947,16 +947,16 @@ components:
         role:
           type: string
           enum: [reference_product, reference_style, final_asset, logo]
-          description: "`final_asset` = à publier tel quel ; `reference_*` = guide pour le studio de génération."
+          description: "`final_asset` = publish as is; `reference_*` = guidance for the generation studio."
         aspect_ratio: { $ref: '#/components/schemas/AspectRatio' }
         duration_seconds: { type: number, minimum: 0 }
         storage_key:
           type: string
           pattern: '^brd_[a-z0-9_]{3,64}/'
-          description: Clé R2. Doit commencer par le `brand_id` du job, sinon `CROSS_BRAND_ASSET`.
+          description: R2 key. Must start with the job `brand_id`, otherwise `CROSS_BRAND_ASSET`.
         generated_by:
           type: object
-          description: Traçabilité d'un asset produit par le studio Claude (aucune génération dans le Worker).
+          description: Provenance of an asset produced by the Claude studio (no generation in the Worker).
           properties:
             studio: { type: string, enum: [claude_project] }
             provider: { type: string, enum: [elevenlabs, gemini] }
@@ -967,7 +967,7 @@ components:
             ai_generated: { type: boolean, default: true }
             provider_plan:
               type: string
-              description: Plan du fournisseur au moment de la génération (ex. ElevenLabs `free`, `starter`). Un audio généré en `free` reste non commercial même après passage à un plan payant.
+              description: Provider plan at generation time (e.g. ElevenLabs `free`, `starter`). Audio generated on `free` stays non-commercial even after upgrading to a paid plan.
 
     AspectRatio:
       type: string
@@ -982,10 +982,10 @@ components:
           type: boolean
           default: false
           description: |
-            Demande de production d'images. Le Worker n'appelle aucun générateur : sans
-            `final_asset` image fourni, il renvoie `NEEDS_INPUT` + `PRODUCE_MEDIA` avec le
-            plan (prompts construits depuis la marque). Le studio réutilise d'abord un
-            asset R2 de la marque si `cost_policy.reuse_assets_first`.
+            Image production request. The Worker calls no generator: without a provided
+            `final_asset` image, it returns `NEEDS_INPUT` + `PRODUCE_MEDIA` with the
+            plan (prompts built from the brand). The studio first reuses a
+            brand R2 asset if `cost_policy.reuse_assets_first`.
         generator: { type: string, enum: [gemini, elevenlabs], default: gemini }
         aspect_ratios:
           type: array
@@ -993,9 +993,9 @@ components:
         variants_per_ratio: { type: integer, minimum: 1, maximum: 4, default: 1 }
         style_override:
           type: [string, 'null']
-          description: Surcharge ponctuelle de la direction artistique ; ne peut pas lever un interdit de la marque.
+          description: One-off art direction override; cannot lift a brand prohibition.
 
-    # ---------- Job (réponse) ----------
+    # ---------- Job (response) ----------
     PublishingJob:
       type: object
       required: [job_id, status, created_at, updated_at, target]
@@ -1025,7 +1025,7 @@ components:
 
     CostImpact:
       type: object
-      description: Rubrique « Cost & Free-Tier Impact » du rapport.
+      description: The report's "Cost & Free-Tier Impact" section.
       properties:
         currency: { type: string, default: EUR }
         estimated_cost: { type: number, minimum: 0 }
@@ -1033,7 +1033,7 @@ components:
         within_free_tier: { type: boolean }
         reused_asset_ids:
           type: array
-          description: Assets R2 réutilisés au lieu d'une génération.
+          description: R2 assets reused instead of a generation.
           items: { type: string }
         usage:
           type: array
@@ -1059,13 +1059,13 @@ components:
         published_at: { type: string, format: date-time }
         external_post_id:
           type: string
-          description: ID du post côté plateforme (Facebook planifié natif, ou post publié).
+          description: Platform-side post ID (native scheduled Facebook post, or published post).
         external_container_id:
           type: string
           description: |
-            ID du conteneur média Instagram. **[HYPOTHÈSE]** Pour un job planifié, il
-            n'est créé qu'au moment de la publication (voir GAPS.md : les conteneurs
-            expirent) ; il est donc absent tant que le canal est `SCHEDULED`.
+            Instagram media container ID. **[ASSUMPTION]** For a scheduled job it is
+            only created at publish time (see GAPS.md: containers
+            expire), so it is absent while the channel is `SCHEDULED`.
         permalink: { type: string, format: uri }
         attempts: { type: integer, minimum: 0 }
         error: { $ref: '#/components/schemas/Error' }
@@ -1087,7 +1087,7 @@ components:
               connected: { type: boolean }
               missing:
                 type: array
-                description: Noms des secrets absents (jamais de valeur).
+                description: Names of missing secrets (never values).
                 items: { type: string, pattern: '^[A-Z0-9_]+__[A-Z0-9_]+$' }
               token_rotation:
                 type: object
@@ -1103,7 +1103,7 @@ components:
       required: [code, message]
       properties:
         code: { type: string, examples: [HASHTAG_CAP_APPLIED, FORBIDDEN_CLAIM_DETECTED, CHANNEL_NOT_CONNECTED, TOKEN_ROTATION_DUE] }
-        field: { type: string, description: Chemin JSON du champ concerné. }
+        field: { type: string, description: JSON path of the affected field. }
         channel: { $ref: '#/components/schemas/Platform' }
         message: { type: string }
 
@@ -1125,7 +1125,7 @@ components:
         alt_text: { type: string, maxLength: 1000 }
         visual_ids:
           type: array
-          description: "[HYPOTHÈSE] Visuels rattachés à ce canal (absent du contrat)."
+          description: "[ASSUMPTION] Visuals attached to this channel (not in the original contract)."
           items: { type: string }
 
     GeneratedContent:
@@ -1134,9 +1134,9 @@ components:
         by_channel:
           type: object
           description: |
-            Clé = plateforme. **[HYPOTHÈSE / LIMITE]** Indexer par plateforme empêche
-            deux comptes de la même plateforme dans un job ; préférer `account_id`
-            comme clé en v1.1.
+            Key = platform. **[ASSUMPTION / LIMITATION]** Keying by platform prevents
+            two accounts of the same platform in one job; prefer `account_id`
+            as the key in v1.1.
           propertyNames: { $ref: '#/components/schemas/Platform' }
           additionalProperties: { $ref: '#/components/schemas/ChannelCopy' }
         visuals:
@@ -1147,7 +1147,7 @@ components:
           items: { $ref: '#/components/schemas/GeneratedAudio' }
         visual_plan:
           type: array
-          description: Images à produire dans le studio Claude (jamais par le Worker), prompts construits depuis `gemini_visual_identity` et le brand kit de la marque.
+          description: Images to produce in the Claude studio (never by the Worker), with prompts built from `gemini_visual_identity` and the brand kit.
           items:
             type: object
             required: [aspect_ratio, prompt]
@@ -1157,14 +1157,14 @@ components:
               negative_prompt: { type: string }
         video_plan:
           type: [object, 'null']
-          description: Vidéo à produire dans le studio Claude.
+          description: Video to produce in the Claude studio.
           properties:
             aspect_ratio: { type: string }
             duration_seconds: { type: integer }
             prompt: { type: string }
         voice_plan:
           type: [object, 'null']
-          description: Voix ElevenLabs à produire dans le studio Claude.
+          description: ElevenLabs voice to produce in the Claude studio.
           properties:
             voice_id: { type: string }
             model_id: { type: string }
@@ -1173,7 +1173,7 @@ components:
         tracking_url:
           type: string
           format: uri
-          description: "[HYPOTHÈSE] URL du CTA avec UTM et brand_id, utilisée pour l'attribution Salesforce."
+          description: "[ASSUMPTION] CTA URL with UTM and brand_id, used for Salesforce attribution."
 
     GeneratedVisual:
       type: object
@@ -1181,19 +1181,19 @@ components:
       properties:
         generated_asset_id: { type: string }
         generator: { type: string, enum: [gemini] }
-        model: { type: string, description: "[HYPOTHÈSE] Version exacte du modèle Gemini utilisé." }
+        model: { type: string, description: "[ASSUMPTION] Exact Gemini model version used." }
         prompt_used: { type: string }
         aspect_ratio: { $ref: '#/components/schemas/AspectRatio' }
         url: { type: string, format: uri }
         storage_key:
           type: string
           pattern: '^brd_[a-z0-9_]{3,64}/job_[0-9A-HJKMNP-TV-Z]{26}/'
-          description: Clé R2 cloisonnée `{brand_id}/{job_id}/...`.
+          description: Isolated R2 key `{brand_id}/{job_id}/...`.
         brand_match_score:
           type: number
           minimum: 0
           maximum: 1
-          description: Score de conformité visuelle ; méthode de calcul à définir (voir GAPS.md).
+          description: Visual compliance score; computation method to be defined (see GAPS.md).
 
     GeneratedAudio:
       type: object
@@ -1211,7 +1211,7 @@ components:
         storage_key:
           type: string
           pattern: '^brd_[a-z0-9_]{3,64}/job_[0-9A-HJKMNP-TV-Z]{26}/'
-          description: Clé R2, toujours préfixée par brand_id puis job_id.
+          description: R2 key, always prefixed by brand_id then job_id.
 
     NextAction:
       type: object
@@ -1234,7 +1234,7 @@ components:
         expires_at:
           type: string
           format: date-time
-          description: "[HYPOTHÈSE] Au-delà, le job passe en FAILED (ex. créneau planifié dépassé)."
+          description: "[ASSUMPTION] After this, the job moves to FAILED (e.g. scheduled slot missed)."
 
     Audit:
       type: object
@@ -1242,7 +1242,7 @@ components:
         idempotency_replayed: { type: boolean }
         dry_run_enforced:
           type: boolean
-          description: Vrai quand le serveur n'a aucun adaptateur de publication actif ; `status` décrit alors ce que l'exécution réelle renverrait à cette étape.
+          description: True when the server has no active publishing adapter; `status` then describes what a real run would return at this step.
         policy_version: { type: string, examples: [brand_rules_v4.2] }
         caller_id: { type: string }
         approved_by: { type: [string, 'null'] }
@@ -1258,22 +1258,22 @@ components:
           type: string
           enum: [approve, revise, override, abort]
           description: |
-            - `approve` : valide le contenu tel que généré (porte d'approbation humaine).
-            - `revise` : fournit un `brief_patch` ; le contenu est régénéré puis recontrôlé.
-            - `override` : dérogation explicite à une violation ; exige le scope `jobs:override` et `reason`.
-            - `abort` : passe le job en `CANCELLED`.
+            - `approve`: accepts the content as generated (human approval gate).
+            - `revise`: provides a `brief_patch`; content is regenerated and checked again.
+            - `override`: explicit exception to a violation; requires the `jobs:override` scope and `reason`.
+            - `abort`: moves the job to `CANCELLED`.
         actor:
           type: object
           required: [user_id]
           properties:
-            user_id: { type: string, description: Humain qui prend la décision (audité). }
+            user_id: { type: string, description: Human making the decision (audited). }
             display_name: { type: string }
         reason: { type: string, maxLength: 1000 }
         brief_patch:
-          description: JSON Merge Patch appliqué à `content_brief`.
+          description: JSON Merge Patch applied to `content_brief`.
           type: object
         execution_patch:
-          description: Ex. nouveau `scheduled_at` si le créneau initial est passé.
+          description: E.g. a new `scheduled_at` if the original slot has passed.
           type: object
       allOf:
         - if: { properties: { decision: { const: override } } }
@@ -1291,7 +1291,7 @@ components:
         previous_status: { $ref: '#/components/schemas/JobStatus' }
         job: { $ref: '#/components/schemas/PublishingJob' }
 
-    # ---------- Entités & marques ----------
+    # ---------- Entities & brands ----------
     EntityCreate:
       type: object
       additionalProperties: false
@@ -1304,7 +1304,7 @@ components:
         default_language: { type: string }
         default_timezone: { type: string }
         shared_rules:
-          description: Règles héritées par toutes les marques (conformité groupe, interdits légaux).
+          description: Rules inherited by all brands (group compliance, legal prohibitions).
           $ref: '#/components/schemas/ComplianceRules'
 
     Entity:
@@ -1320,10 +1320,10 @@ components:
     BrandBatchCreate:
       type: object
       description: |
-        Corps de `POST /entities/{entity_id}/brands`, au format fourni par Maxime
-        (création d'une ou plusieurs marques en un appel). `entity_id` dans le corps
-        est toléré mais doit être égal au paramètre de chemin, sinon 400.
-        **[HYPOTHÈSE]** Traitement atomique : si une marque est invalide, aucune n'est créée.
+        Body of `POST /entities/{entity_id}/brands`, in the format from the original contract
+        (creates one or more brands in one call). `entity_id` in the body
+        is tolerated but must equal the path parameter, otherwise 400.
+        **[ASSUMPTION]** Atomic: if one brand is invalid, none is created.
       additionalProperties: false
       required: [brands]
       properties:
@@ -1337,9 +1337,9 @@ components:
     BrandProfileCreate:
       type: object
       description: |
-        Profil de marque. Structure de base reprise de l'exemple de Maxime
-        (`locale`, `voice`, `gemini_visual_identity`, `publishing_rules`) ; les champs
-        marqués **[HYPOTHÈSE]** sont des ajouts proposés.
+        Brand profile. Base structure taken from the original contract example
+        (`locale`, `voice`, `gemini_visual_identity`, `publishing_rules`); fields
+        marked **[ASSUMPTION]** are proposed additions.
       additionalProperties: false
       required: [brand_id, name, locale, voice, gemini_visual_identity, publishing_rules]
       properties:
@@ -1348,33 +1348,33 @@ components:
         brand_type:
           type: string
           enum: [lead_generation, tech_services, education, video_channel, editorial_blog, ecommerce]
-          description: "[HYPOTHÈSE] Typologie utilisée pour choisir les gabarits de contenu."
+          description: "[ASSUMPTION] Type used to pick content templates."
         has_website:
           type: boolean
           description: |
-            `false` pour HalomotPaz (site reporté). Une marque sans site n'a aucune
-            dépendance à un lien de destination ni au suivi UTM/CRM web.
+            `false` for HalomotPaz (site postponed). A brand without a site has no
+            dependency on a destination link or on web UTM/CRM tracking.
         website_url: { type: [string, 'null'], format: uri }
         allowed_link_domains:
           type: array
-          description: "[HYPOTHÈSE] Domaines de liens autorisés en plus de `website_url` (landing pages, sous-domaines)."
+          description: "[ASSUMPTION] Link domains allowed besides `website_url` (landing pages, subdomains)."
           items: { type: string }
         locale:
           type: string
           pattern: '^[a-z]{2}(-[A-Z]{2})?$'
-          description: Langue/marché principal (BCP 47), ex. `fr-FR`, `he-IL`, `en-IL`.
+          description: Main language/market (BCP 47), e.g. `fr-FR`, `he-IL`, `en-IL`.
         secondary_locales:
           type: array
-          description: "[HYPOTHÈSE] Langues autorisées en plus (ex. en-IL pour leadlike.co.il). Une langue absente de cette liste est refusée (INVALID_PAYLOAD)."
+          description: "[ASSUMPTION] Additional allowed languages (e.g. en-IL for leadlike.co.il). A language missing from this list is rejected (INVALID_PAYLOAD)."
           items: { type: string, pattern: '^[a-z]{2}(-[A-Z]{2})?$' }
         text_direction:
           type: string
           enum: [ltr, rtl, auto]
           default: auto
-          description: "[HYPOTHÈSE] `rtl` pour l'hébreu : impacte la mise en page des visuels avec texte."
+          description: "[ASSUMPTION] `rtl` for Hebrew: affects the layout of visuals with text."
         target_audiences:
           type: array
-          description: "[HYPOTHÈSE]"
+          description: "[ASSUMPTION]"
           items:
             type: object
             properties:
@@ -1388,35 +1388,35 @@ components:
             tone: { type: array, minItems: 1, items: { type: string } }
             forbidden_terms:
               type: array
-              description: Termes refusés dans le texte généré ET dans le brief (violation → BLOCKED_BY_GATE).
+              description: Terms rejected in generated text AND in the brief (a violation means BLOCKED_BY_GATE).
               items: { type: string }
             max_hashtags: { type: integer, minimum: 0, maximum: 30 }
-            mandatory_hashtags: { type: array, items: { type: string }, description: "[HYPOTHÈSE]" }
-            address_form: { type: string, enum: [tu, vous, neutral], description: "[HYPOTHÈSE] Tutoiement / vouvoiement." }
-            emoji_policy: { type: string, enum: [none, sparing, free], description: "[HYPOTHÈSE]" }
-            guidelines: { type: array, items: { type: string }, description: "[HYPOTHÈSE] Consignes libres (« à faire / à éviter »)." }
+            mandatory_hashtags: { type: array, items: { type: string }, description: "[ASSUMPTION]" }
+            address_form: { type: string, enum: [tu, vous, neutral], description: "[ASSUMPTION] Informal / formal form of address." }
+            emoji_policy: { type: string, enum: [none, sparing, free], description: "[ASSUMPTION]" }
+            guidelines: { type: array, items: { type: string }, description: "[ASSUMPTION] Free-form guidance (do / avoid)." }
         gemini_visual_identity:
           type: object
           additionalProperties: false
           required: [style, palette]
           properties:
-            style: { type: string, description: Direction artistique injectée dans chaque prompt Gemini. }
+            style: { type: string, description: Art direction injected into every Gemini prompt. }
             palette:
               type: array
               minItems: 1
               items: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
             avoid_in_images:
               type: array
-              description: Éléments injectés en négatif dans le prompt et contrôlés à la revue du visuel.
+              description: Elements injected as negatives into the prompt and checked at visual review.
               items: { type: string }
             aspect_ratios:
               type: array
-              description: Ratios par défaut de la marque (repris de `visual_engine.aspect_ratios`).
+              description: Brand default ratios (taken from `visual_engine.aspect_ratios`).
               items: { $ref: '#/components/schemas/AspectRatio' }
-            model: { type: string, description: "[HYPOTHÈSE] Modèle Gemini épinglé pour la reproductibilité." }
-            allow_text_in_images: { type: boolean, default: false, description: "[HYPOTHÈSE]" }
-            reference_asset_urls: { type: array, items: { type: string, format: uri }, description: "[HYPOTHÈSE] Logo, visuels de référence." }
-            min_brand_match_score: { type: number, minimum: 0, maximum: 1, default: 0.85, description: "[HYPOTHÈSE] En dessous : régénération, puis BLOCKED_BY_GATE." }
+            model: { type: string, description: "[ASSUMPTION] Gemini model pinned for reproducibility." }
+            allow_text_in_images: { type: boolean, default: false, description: "[ASSUMPTION]" }
+            reference_asset_urls: { type: array, items: { type: string, format: uri }, description: "[ASSUMPTION] Logo, reference visuals." }
+            min_brand_match_score: { type: number, minimum: 0, maximum: 1, default: 0.85, description: "[ASSUMPTION] Below this: regeneration, then BLOCKED_BY_GATE." }
         publishing_rules:
           type: object
           additionalProperties: false
@@ -1428,16 +1428,16 @@ components:
               type: boolean
               default: false
               description: |
-                Active la porte de conformité renforcée : tout doute sur une allégation
-                (santé, finance, résultat garanti) produit `BLOCKED_BY_GATE`, jamais une
-                publication. Implique `require_human_approval: true` (sinon 400).
+                Enables the strict compliance gate: any doubt about a claim
+                (health, finance, guaranteed result) produces `BLOCKED_BY_GATE`, never a
+                publication. Implies `require_human_approval: true` (otherwise 400).
             working_days:
               type: array
-              description: "[HYPOTHÈSE] Jours ouvrés de la marque (ex. dimanche–jeudi en Israël)."
+              description: "[ASSUMPTION] Brand working days (e.g. Sunday to Thursday in Israel)."
               items: { type: string, enum: [mon, tue, wed, thu, fri, sat, sun] }
             publishing_windows:
               type: array
-              description: "[HYPOTHÈSE] Créneaux autorisés, dans `timezone`."
+              description: "[ASSUMPTION] Allowed slots, in `timezone`."
               items:
                 type: object
                 required: [days, start, end]
@@ -1447,49 +1447,49 @@ components:
                   end: { type: string, pattern: '^[0-2][0-9]:[0-5][0-9]$' }
             blackout_periods:
               type: array
-              description: "[HYPOTHÈSE] Périodes sans publication (fêtes, shabbat, crises)."
+              description: "[ASSUMPTION] No-publishing periods (holidays, Shabbat, crises)."
               items:
                 type: object
                 properties:
                   label: { type: string }
-                  rrule: { type: string, description: Règle de récurrence RFC 5545. }
+                  rrule: { type: string, description: RFC 5545 recurrence rule. }
                   start: { type: string, format: date-time }
                   end: { type: string, format: date-time }
-            max_posts_per_day_per_channel: { type: integer, minimum: 1, description: "[HYPOTHÈSE]" }
-            min_interval_minutes: { type: integer, minimum: 0, description: "[HYPOTHÈSE]" }
-            approvers: { type: array, items: { type: string }, description: "[HYPOTHÈSE] Humains habilités à approuver / déroger." }
+            max_posts_per_day_per_channel: { type: integer, minimum: 1, description: "[ASSUMPTION]" }
+            min_interval_minutes: { type: integer, minimum: 0, description: "[ASSUMPTION]" }
+            approvers: { type: array, items: { type: string }, description: "[ASSUMPTION] Humans allowed to approve / override." }
         storage:
           type: object
           description: |
-            Stockage cloisonné par marque. Le préfixe est **imposé par le serveur** et
-            vaut toujours `{brand_id}/` (une valeur différente est refusée) : chemin
-            final `r2://social-media-assets/{brand_id}/{job_id}/{asset}`.
+            Per-brand isolated storage. The prefix is **enforced by the server** and
+            is always `{brand_id}/` (any other value is rejected): final path
+            `r2://social-media-assets/{brand_id}/{job_id}/{asset}`.
           properties:
             provider: { type: string, enum: [cloudflare_r2], default: cloudflare_r2 }
             prefix: { type: string, pattern: '^brd_[a-z0-9_]{3,64}/$' }
         media_studio:
           type: object
           description: |
-            Où et comment les médias de la marque sont produits. Toujours hors du Worker,
-            dans le studio Claude du projet, avec le brand kit de la marque.
+            Where and how the brand's media are produced. Always outside the Worker,
+            in the project's Claude studio, with the brand kit.
           additionalProperties: false
           properties:
             provider: { type: string, enum: [claude_project], default: claude_project }
             brand_kit_id:
               type: [string, 'null']
-              description: Brand kit ElevenLabs de la marque (créé une fois, puis réutilisé pour chaque génération). `null` tant qu'il n'existe pas.
+              description: The brand's ElevenLabs brand kit (created once, then reused for every generation). `null` until it exists.
             image_generator:
               type: string
               enum: [gemini, elevenlabs]
               default: gemini
               description: |
-                `gemini` par défaut : clé gratuite Google AI Studio, sans compte de facturation
-                lié (dépassement de quota → erreur 429, jamais de facture). `elevenlabs` en
-                secours, sur crédits ElevenLabs.
+                `gemini` by default: free Google AI Studio key, with no billing account
+                linked (quota overrun gives a 429 error, never a bill). `elevenlabs` as
+                fallback, on ElevenLabs credits.
             video_enabled: { type: boolean, default: false }
         voice_engine:
           type: object
-          description: Voix off ElevenLabs par marque et par langue (utilisée par le studio Claude, pas par le Worker).
+          description: ElevenLabs voice-over per brand and per language (used by the Claude studio, not by the Worker).
           additionalProperties: false
           required: [provider, enabled]
           properties:
@@ -1497,14 +1497,14 @@ components:
             enabled: { type: boolean }
             voices:
               type: array
-              description: "[HYPOTHÈSE] Une voix par locale (fr, he, en). Le contrat ne prévoyait qu'un `voice_id` unique."
+              description: "[ASSUMPTION] One voice per locale (fr, he, en). The contract only had a single `voice_id`."
               items:
                 type: object
                 required: [locale, voice_id]
                 properties:
                   locale: { type: string }
-                  voice_id: { type: string, description: Identifiant de voix ElevenLabs réel (jamais inventé). }
-            voice_id: { type: string, description: "Voix par défaut (forme de l'exemple HalomotPaz)." }
+                  voice_id: { type: string, description: Real ElevenLabs voice ID (never invented). }
+            voice_id: { type: string, description: "Default voice (shape of the HalomotPaz example)." }
             model_id: { type: string, examples: [eleven_multilingual_v2] }
             stability: { type: number, minimum: 0, maximum: 1 }
             similarity_boost: { type: number, minimum: 0, maximum: 1 }
@@ -1512,12 +1512,12 @@ components:
             output_format: { type: string, enum: [mp3, wav], default: mp3 }
         crm:
           type: object
-          description: Rattachement Salesforce de la marque (source de vérité dans Git, pas dans chaque requête).
+          description: Brand Salesforce binding (source of truth in Git, not in each request).
           additionalProperties: false
           properties:
             provider: { type: string, enum: [salesforce] }
             enabled: { type: boolean, default: false }
-            brand_code: { type: string, description: Valeur écrite dans le champ marque du Lead (ex. `LEADLIKE_FR`). }
+            brand_code: { type: string, description: Value written to the Lead brand field (e.g. `LEADLIKE_FR`). }
             brand_field_api_name: { type: string, examples: [Brand_Code__c] }
             entity_field_api_name: { type: string, examples: [Entity__c] }
             default_lead_source: { type: string, examples: [Social_Engine_Autonomous] }
@@ -1526,53 +1526,53 @@ components:
             record_isolation:
               type: string
               enum: [shared_org, dedicated_record_type, dedicated_business_unit]
-              description: "[HYPOTHÈSE] `dedicated_*` requis pour Pharmacie Privee (consentements et données santé séparés)."
+              description: "[ASSUMPTION] `dedicated_*` required for Pharmacie Privee (separate consents and health data)."
         email:
           type: object
-          description: Boîte(s) Google Workspace de la marque.
+          description: Brand Google Workspace mailbox(es).
           additionalProperties: false
           properties:
             provider: { type: string, enum: [google_workspace] }
             sender_alias:
               type: string
               format: email
-              description: Adresse réelle à renseigner dans la configuration privée (secrets ou KV), jamais dans ce dépôt public.
+              description: Real address goes in private configuration (secrets or KV), never in this public repository.
             verification_mailbox:
               type: string
               format: email
-              description: Boîte lue par un humain pour les e-mails de vérification des comptes sociaux.
+              description: Mailbox read by a human for social account verification emails.
             human_operators:
               type: array
-              description: Opérateurs SSO notifiés lors d'un BLOCKED_BY_GATE de vérification.
+              description: SSO operators notified on a verification BLOCKED_BY_GATE.
               items: { type: string, format: email }
         budget:
           type: object
           description: |
-            Plafonds mensuels de la marque, fixés par l'architecte. Au-delà : `BLOCKED_BY_GATE`
-            (`APPROVE_SPEND`). Valeurs par défaut = gratuit uniquement.
+            Brand monthly caps, set by the architect. Beyond them: `BLOCKED_BY_GATE`
+            (`APPROVE_SPEND`). Defaults = free only.
           additionalProperties: false
           properties:
             monthly_cost_cap_eur: { type: number, minimum: 0, default: 0 }
             gemini_images_per_month: { type: integer, minimum: 0 }
             elevenlabs_characters_per_month: { type: integer, minimum: 0 }
-            soundcloud_upload_minutes_cap: { type: integer, minimum: 0, description: "Limite du plan gratuit SoundCloud (≈ 120 min selon Maxime, à vérifier)." }
+            soundcloud_upload_minutes_cap: { type: integer, minimum: 0, description: "SoundCloud free plan limit (about 120 min, to be verified)." }
             alert_threshold_pct: { type: integer, minimum: 1, maximum: 100, default: 80 }
         compliance: { $ref: '#/components/schemas/ComplianceRules' }
         allowed_platforms:
           type: array
-          description: "[HYPOTHÈSE] Plateformes sur lesquelles la marque peut publier."
+          description: "[ASSUMPTION] Platforms the brand may publish to."
           items: { $ref: '#/components/schemas/Platform' }
         cross_brand_campaigns_allowed: { type: boolean, default: false }
         commercial_use:
           type: boolean
           default: true
           description: |
-            Vrai si les publications de la marque sont commerciales (promotion, acquisition,
-            monétisation). Un média ElevenLabs produit sur un plan gratuit est interdit pour
-            une marque commerciale (pas de droit d'usage commercial) → `BLOCKED_BY_GATE`.
+            True if the brand's posts are commercial (promotion, acquisition,
+            monetization). ElevenLabs media produced on a free plan is forbidden for
+            a commercial brand (no commercial usage right): `BLOCKED_BY_GATE`.
         to_confirm:
           type: array
-          description: "[HYPOTHÈSE] Champs volontairement provisoires en attente d'une décision métier. Tant que la liste n'est pas vide, la marque est créée en `status: draft` et ne peut pas publier."
+          description: "[ASSUMPTION] Fields intentionally provisional pending a business decision. While the list is not empty, the brand is created with `status: draft` and cannot publish."
           items: { type: string }
       allOf:
         - if:
@@ -1580,7 +1580,7 @@ components:
             required: [has_website]
           then:
             required: [website_url]
-            description: "`website_url: null` est admis tant que l'URL est en attente (la marque reste alors en `draft` via `to_confirm`)."
+            description: "`website_url: null` is allowed while the URL is pending (the brand then stays in `draft` via `to_confirm`)."
         - if:
             properties:
               publishing_rules:
@@ -1615,7 +1615,7 @@ components:
             type: object
             required: [pattern, reason]
             properties:
-              pattern: { type: string, description: Expression régulière ou formulation type. }
+              pattern: { type: string, description: Regular expression or typical wording. }
               reason: { type: string }
         mandatory_disclaimers: { type: array, items: { type: string } }
         regulated_sector: { type: string, examples: [energy, finance, health] }
@@ -1632,14 +1632,14 @@ components:
         account_type: { type: string, enum: [facebook_page, instagram_business, instagram_creator, youtube_channel, soundcloud_profile, podcast_rss_feed, tiktok_account, snapchat_profile] }
         native_account_id:
           type: string
-          description: ID natif si déjà connu (sinon choisi par l'humain pendant le consentement OAuth).
+          description: Native ID if already known (otherwise picked by the human during OAuth consent).
         contact_email:
           type: string
           format: email
           description: |
-            Adresse Google Workspace de la marque qui recevra un éventuel code de
-            vérification. Par défaut `email.verification_mailbox` du profil de marque.
-            Le code est lu et soumis par un humain.
+            Brand Google Workspace address that will receive any verification
+            code. Defaults to the brand profile `email.verification_mailbox`.
+            The code is read and submitted by a human.
         redirect_after_consent: { type: string, format: uri }
         requested_permissions:
           type: array
@@ -1668,7 +1668,7 @@ components:
         authorization_url:
           type: [string, 'null']
           format: uri
-          description: URL OAuth officielle à ouvrir par un humain habilité.
+          description: Official OAuth URL to be opened by an authorized human.
         authorization_expires_at: { type: [string, 'null'], format: date-time }
         token_expires_at: { type: [string, 'null'], format: date-time }
         granted_permissions: { type: array, items: { type: string } }
@@ -1676,34 +1676,34 @@ components:
         last_health_check_at: { type: [string, 'null'], format: date-time }
         connection:
           type: object
-          description: Voie d'accès directe à la plateforme (aucun intermédiaire tiers).
+          description: Direct access path to the platform (no third-party intermediary).
           properties:
             method:
               type: string
               enum: [direct_api, official_mcp]
               description: |
-                `direct_api` : voie de publication organique (Graph API Pages, Instagram API,
-                YouTube Data API), via un adaptateur léger dans le Worker Cloudflare.
-                `official_mcp` : réservé à l'administration, au diagnostic et aux publicités
-                via un serveur MCP publié par l'éditeur (ex. Meta `mcp.facebook.com/devtools`,
-                `mcp.facebook.com/ads`), en OAuth au moindre privilège (lecture seule par défaut).
-                Ces MCP ne servent pas à la publication organique.
+                `direct_api`: organic publishing path (Graph API Pages, Instagram API,
+                YouTube Data API), through a thin adapter in the Cloudflare Worker.
+                `official_mcp`: reserved for administration, diagnostics and ads
+                through an MCP server published by the vendor (e.g. Meta `mcp.facebook.com/devtools`,
+                `mcp.facebook.com/ads`), with least-privilege OAuth (read-only by default).
+                These MCP servers are not used for organic publishing.
             app_owner:
               type: string
-              description: Propriétaire de l'app OAuth (app Meta Developer, projet Google Cloud). Doit être l'architecte ou son entité contractuelle.
-            api_version: { type: string, examples: [v24.0], description: Version d'API épinglée, montée de version volontaire. }
+              description: OAuth app owner (Meta Developer app, Google Cloud project). Must be the architect or their contracting entity.
+            api_version: { type: string, examples: [v24.0], description: Pinned API version, upgraded deliberately. }
             token_type: { type: string, enum: [page_access_token, user_access_token, system_user_token, oauth_refresh_token] }
-            token_storage: { type: string, enum: [cloudflare_secret, encrypted_kv], description: "Les jetons ne transitent jamais dans les réponses de l'API." }
+            token_storage: { type: string, enum: [cloudflare_secret, encrypted_kv], description: "Tokens never appear in API responses." }
             scopes_granted: { type: array, items: { type: string } }
         publishing_quota:
           type: object
           description: |
-            Quota de publication côté plateforme, **lu à la source à chaque vérification**
-            et jamais codé en dur (Instagram : `GET /{ig-user-id}/content_publishing_limit`,
-            champ `config.quota_total` sur 24 h glissantes ; un carrousel compte pour une
-            publication ; YouTube : unités de quota journalières). Les messages de cadrage
-            citent 100 puis 50 publications par 24 h : seule la valeur renvoyée par l'API fait foi. Le serveur
-            refuse ou décale un job qui le dépasserait, plutôt que de laisser la plateforme rejeter.
+            Platform-side publishing quota, **read at the source on every check**
+            and never hard-coded (Instagram: `GET /{ig-user-id}/content_publishing_limit`,
+            field `config.quota_total` over a rolling 24 h; a carousel counts as one
+            post; YouTube: daily quota units). Scoping notes
+            mention 100 and later 50 posts per 24 h: only the value returned by the API counts. The server
+            rejects or shifts a job that would exceed it, rather than letting the platform reject it.
           properties:
             window: { type: string, enum: [rolling_24h, daily_pacific] }
             limit: { type: integer }
@@ -1720,14 +1720,14 @@ components:
         submitted_by:
           type: object
           required: [user_id]
-          description: Humain qui a reçu et saisi le code.
+          description: Human who received and entered the code.
           properties:
             user_id: { type: string }
 
     # ---------- Erreurs ----------
     ErrorCode:
       type: string
-      description: Voir le catalogue dans GAPS.md / la description de chaque code.
+      description: See the catalogue in GAPS.md / each code's description.
       enum:
         - INVALID_PAYLOAD
         - UNAUTHENTICATED
@@ -1809,8 +1809,8 @@ components:
 
   examples:
     PublishNowWithWebsite:
-      summary: "Exemple A de Maxime : leadlike.fr, publication immédiate FB + IG + YouTube"
-      description: Le serveur complète les UTM manquants de `cta_url`. Le format YouTube `short` exige une vidéo ; sans vidéo fournie ou réutilisable, le canal YouTube passe en `NEEDS_INPUT`.
+      summary: "Example A: leadlike.fr, immediate publishing to FB + IG + YouTube"
+      description: The server fills in missing `cta_url` UTMs. The YouTube `short` format requires a video; without a provided or reusable video, the YouTube channel moves to `NEEDS_INPUT`.
       value:
         request_id: req_imm_20261205_001
         idempotency_key: idem_imm_fb_ig_yt_001
@@ -1825,14 +1825,14 @@ components:
             - { platform: youtube, account_id: yt_chan_leadlike_fr, format: short }
         execution: { mode: publish_now, delay_seconds: 0, require_human_approval: false }
         content_brief:
-          topic: "Acquisition de leads qualifiés : comment optimiser le premier contact"
+          topic: "Qualified lead acquisition: how to optimize the first contact"
           cta_url: https://leadlike.fr?utm_source=social&utm_medium=immediate
           language: fr
           visual_generation: { enabled: true, generator: gemini }
           voice_generation: { enabled: false, generator: elevenlabs }
     PublishNowHalomotPaz:
-      summary: "Exemple B de Maxime : HalomotPaz, sans site web"
-      description: Tant que HalomotPaz a des champs `to_confirm`, la marque est en `draft` et ce job répond `BLOCKED_BY_GATE`.
+      summary: "Example B: HalomotPaz, no website"
+      description: While HalomotPaz has `to_confirm` fields, the brand is in `draft` and this job returns `BLOCKED_BY_GATE`.
       value:
         request_id: req_imm_20261205_002
         idempotency_key: idem_imm_halomotpaz_001
@@ -1847,7 +1847,7 @@ components:
             - { platform: instagram, account_id: ig_biz_halomotpaz, format: reel }
         execution: { mode: publish_now, delay_seconds: 0, require_human_approval: false }
         content_brief:
-          topic: Nouvel épisode HalomotPaz
+          topic: New HalomotPaz episode
           cta_url: null
           visual_generation: { enabled: true, generator: gemini }
           voice_generation: { enabled: true, generator: elevenlabs }
@@ -1872,13 +1872,13 @@ components:
           allow_auto_retry: true
         content_brief:
           objective: awareness
-          topic: Réduire sa facture d'électricité hivernale grâce au stockage batterie
+          topic: Cut your winter electricity bill with battery storage
           key_points:
-            - Optimisation de l'autoconsommation en hiver
-            - Aides locales et accompagnement clé en main
-          cta: Estimer mon installation en 2 minutes
+            - Optimizing self-consumption in winter
+            - Local subsidies and turnkey support
+          cta: Estimate my installation in 2 minutes
           language: fr
-          forbidden_topics: [prix garanti sans audit, promesse d'autonomie 100% hiver]
+          forbidden_topics: [guaranteed price without audit, 100% winter self-sufficiency promise]
           provided_assets:
             - { asset_id: ast_raw_01, type: image, url: 'https://cdn.example.com/uploads/battery-unit-clean.png', role: reference_product }
           visual_generation:
@@ -1887,7 +1887,7 @@ components:
             aspect_ratios: ['4:5', '1.91:1']
             style_override: null
     ScheduledJobResponse:
-      summary: Job planifié sur les deux canaux
+      summary: Job scheduled on both channels
       value:
         job_id: job_01JED9X8K2M4P6Q8R0S2T4V6W8
         status: SCHEDULED
@@ -1912,7 +1912,7 @@ components:
           platform_specs_compliant: true
           warnings:
             - code: HASHTAG_CAP_APPLIED
-              message: Réduction automatique à 5 hashtags pertinents pour respecter la règle éditoriale de la marque.
+              message: Automatically reduced to 5 relevant hashtags to respect the brand editorial rule.
         next_actions: []
         cost_impact:
           currency: EUR
@@ -1924,7 +1924,7 @@ components:
             - { provider: gemini, unit: images, quantity: 2, free_quota_remaining: 48 }
         audit: { idempotency_replayed: false, policy_version: brand_rules_v4.2 }
     BlockedJobResponse:
-      summary: Arrêt sur allégation interdite
+      summary: Stopped on a forbidden claim
       value:
         job_id: job_01JED9Z1A3B5C7D9E1F3G5H7J9
         status: BLOCKED_BY_GATE
@@ -1941,19 +1941,19 @@ components:
           violations:
             - code: FORBIDDEN_CLAIM_DETECTED
               field: content_brief.key_points[1]
-              message: Le brief mentionne une économie garantie de 70 %, ce qui contrevient aux règles de conformité de la marque.
+              message: The brief mentions a guaranteed 70% saving, which breaks the brand compliance rules.
         next_actions:
           - action_id: act_approve_or_edit_01
             type: HUMAN_APPROVAL_OR_REVISION
-            description: Retirer l'allégation de pourcentage garanti ou valider une dérogation conformité avant planification.
+            description: Remove the guaranteed-percentage claim or approve a compliance override before scheduling.
             resume_endpoint: /v1/publishing/jobs/job_01JED9Z1A3B5C7D9E1F3G5H7J9/resume
     SevenBrandsCreate:
-      summary: Les 7 marques de l'entité ent_multi_brands_core
+      summary: The 7 brands of entity ent_multi_brands_core
       description: |
-        Valeurs reprises des messages de Maxime ; tout ce qui n'y figurait pas est une
-        proposition. Les champs listés dans `to_confirm` sont provisoires et laissent la
-        marque en `status: draft` (aucune publication possible) jusqu'à confirmation.
-        Les `voice_id` ElevenLabs sont des emplacements à remplacer par de vraies voix.
+        Values taken from the architect's brief; anything not stated there is a
+        proposal. Fields listed in `to_confirm` are provisional and keep the
+        brand in `status: draft` (no publishing possible) until confirmed.
+        ElevenLabs `voice_id` values are placeholders to replace with real voices.
       value:
         entity_id: ent_multi_brands_core
         brands:
@@ -1964,11 +1964,11 @@ components:
             website_url: https://leadlike.fr
             locale: fr-FR
             voice:
-              tone: [pragmatique, direct, orienté ROI]
+              tone: [pragmatic, direct, ROI-focused]
               forbidden_terms: [garanti 100%, sans effort]
               max_hashtags: 5
               address_form: vous
-              guidelines: [Éviter le jargon technique sans bénéfice client explicite]
+              guidelines: [Avoid technical jargon without an explicit customer benefit]
             gemini_visual_identity:
               style: modern clean business editorial photography, crisp lighting, high legibility
               palette: ['#0F172A', '#2563EB', '#F8FAFC']
@@ -2002,12 +2002,12 @@ components:
             secondary_locales: [en-IL]
             text_direction: rtl
             voice:
-              tone: [direct, dynamique, orienté résultats]
+              tone: [direct, dynamic, results-focused]
               forbidden_terms: []
               max_hashtags: 5
-              guidelines: [Codes culturels et formules de confiance locales israéliennes]
+              guidelines: [Israeli cultural codes and local trust phrasing]
             gemini_visual_identity:
-              style: "[À DÉFINIR] energetic modern business visuals, local Israeli context"
+              style: "[TO DEFINE] energetic modern business visuals, local Israeli context"
               palette: ['#0F172A', '#2563EB', '#F8FAFC']
               avoid_in_images: [clutter, watermarks]
             publishing_rules:
@@ -2027,12 +2027,12 @@ components:
             locale: en-IL
             secondary_locales: [he-IL]
             voice:
-              tone: [expert, précis, moderne, fiable]
-              forbidden_terms: [révolutionnaire, zéro panne]
+              tone: [expert, precise, modern, reliable]
+              forbidden_terms: [revolutionary, zero downtime]
               max_hashtags: 4
-              guidelines: [Preuves concrètes, pas de promesses irréalistes]
+              guidelines: [Concrete proof, no unrealistic promises]
             gemini_visual_identity:
-              style: "[À DÉFINIR] precise technical architecture visuals, clean diagrams aesthetic, cool tones"
+              style: "[TO DEFINE] precise technical architecture visuals, clean diagrams aesthetic, cool tones"
               palette: ['#111827', '#06B6D4', '#F9FAFB']
               avoid_in_images: [generic stock handshake, fake UI text]
             publishing_rules:
@@ -2053,12 +2053,12 @@ components:
             secondary_locales: [en-IL, fr-FR]
             text_direction: rtl
             voice:
-              tone: [pédagogique, encourageant, structuré]
+              tone: [educational, encouraging, structured]
               forbidden_terms: [emploi garanti, devenez riche]
               max_hashtags: 5
-              guidelines: [Mettre en avant parcours et compétences concrètes, pas de ton publicitaire agressif]
+              guidelines: [Highlight concrete paths and skills, no aggressive advertising tone]
             gemini_visual_identity:
-              style: "[À DÉFINIR] bright, welcoming learning environments, diverse learners, real screens"
+              style: "[TO DEFINE] bright, welcoming learning environments, diverse learners, real screens"
               palette: ['#1D4ED8', '#FACC15', '#FFFFFF']
               avoid_in_images: [aggressive sale badges, unrealistic success imagery]
             publishing_rules:
@@ -2077,12 +2077,12 @@ components:
             website_url: null
             locale: fr-FR
             target_audiences:
-              - { label: enfants, description: "Histoires du soir pour enfants (vidéo 1080x1920, 12 scènes, podcast). YouTube : contenu « conçu pour les enfants » et « contenu synthétique »." }
+              - { label: children, description: "Bedtime stories for children (1080x1920 video, 12 scenes, podcast). YouTube: \"made for kids\" and \"synthetic content\"." }
             voice:
-              tone: [narratif, doux, immersif, apaisant]
+              tone: [narrative, gentle, immersive, soothing]
               forbidden_terms: []
               max_hashtags: 5
-              guidelines: [Hooks visuels dans les 3 premières secondes, titres/descriptions YouTube, Shorts vs vidéos longues]
+              guidelines: [Visual hooks in the first 3 seconds, YouTube titles/descriptions, Shorts vs long videos]
             gemini_visual_identity:
               style: cinematic storytelling visual, rich contrast, clean framing, no cluttered text
               palette: ['#0B0B0F', '#E11D48', '#F5F5F4']
@@ -2105,7 +2105,7 @@ components:
               stability: 0.55
               similarity_boost: 0.8
             allowed_platforms: [youtube, facebook, instagram]
-            to_confirm: [gemini_visual_identity.palette, voice_engine.voice_id, "fuseau de publication (Europe/Paris supposé)"]
+            to_confirm: [gemini_visual_identity.palette, voice_engine.voice_id, "publishing timezone (Europe/Paris assumed)"]
           - brand_id: brd_jerusalaime
             name: jerusalaime
             brand_type: editorial_blog
@@ -2113,10 +2113,10 @@ components:
             website_url: https://jerusalaime.pages.dev
             locale: fr-FR
             voice:
-              tone: [culturel, éditorial, chaleureux, précis]
+              tone: [cultural, editorial, warm, precise]
               forbidden_terms: [clickbait, polémique gratuite]
               max_hashtags: 6
-              guidelines: [Repères historiques et géographiques vérifiés, aucun sensationnalisme]
+              guidelines: [Verified historical and geographical references, no sensationalism]
             gemini_visual_identity:
               style: warm golden-hour architectural and street editorial photography, authentic stone textures, natural light
               palette: ['#C28E5C', '#F5EFE6', '#2C2A29']
@@ -2135,7 +2135,7 @@ components:
             website_url: https://pharmacieprivee.com
             locale: fr-FR
             voice:
-              tone: [prudent, factuel, rassurant, sobre]
+              tone: [cautious, factual, reassuring, understated]
               forbidden_terms: [guérit, miracle, résultat médical garanti, sans ordonnance]
               max_hashtags: 3
             gemini_visual_identity:
@@ -2149,10 +2149,10 @@ components:
             compliance:
               regulated_sector: health
               forbidden_claims:
-                - { pattern: "(guérit|soigne|traite) .*", reason: Allégation thérapeutique interdite sans AMM }
-                - { pattern: "avant.?après", reason: Comparatif santé trompeur }
+                - { pattern: "(guérit|soigne|traite) .*", reason: Therapeutic claim forbidden without marketing authorization }
+                - { pattern: "avant.?après", reason: Misleading health before/after comparison }
             storage: { provider: cloudflare_r2, prefix: brd_pharmacie_privee/ }
             media_studio: { provider: claude_project, brand_kit_id: null, image_generator: gemini }
             crm: { provider: salesforce, enabled: true, brand_code: PHARMA_PRIVEE, record_isolation: dedicated_business_unit }
             allowed_platforms: [facebook, instagram, youtube]
-            to_confirm: [pays ciblés, "type de produits (parapharmacie/bien-être vs produits réglementés)", compliance.mandatory_disclaimers]
+            to_confirm: [target countries, "product type (parapharmacy/wellness vs regulated products)", compliance.mandatory_disclaimers]

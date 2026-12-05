@@ -7,9 +7,9 @@
   "locale": "fr-FR",
   "voice": {
     "tone": [
-      "pragmatique",
+      "pragmatic",
       "direct",
-      "orienté ROI"
+      "ROI-focused"
     ],
     "forbidden_terms": [
       "garanti 100%",
@@ -18,7 +18,7 @@
     "max_hashtags": 5,
     "address_form": "vous",
     "guidelines": [
-      "Éviter le jargon technique sans bénéfice client explicite"
+      "Avoid technical jargon without an explicit customer benefit"
     ]
   },
   "gemini_visual_identity": {

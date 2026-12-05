@@ -1,91 +1,91 @@
-# Secrets ToodSuite : app Meta, jetons par marque, Cloudflare
+# ToodSuite secrets: Meta app, per-brand tokens, Cloudflare
 
-Ce guide est public. Il ne contient et ne doit jamais contenir de jeton, d'identifiant de Page,
-d'identifiant de compte, d'adresse e-mail ou d'URL privée. Les valeurs vivent **uniquement** dans
-les secrets du Worker Cloudflare, et c'est l'architecte qui les colle lui-même.
+This guide is public. It does not and must never contain a token, Page ID, account ID, email address
+or private URL. Values live **only** in the Cloudflare Worker secrets, and the architect pastes them
+personally.
 
-Règles fixes :
+Fixed rules:
 
-- Aucun secret dans Git : ni sur `main`, ni sur les branches de préversion (`toodsuite/v0.1-dry-run`),
-  ni dans les README, ni dans les exemples.
-- `.dev.vars` (secrets locaux) est ignoré par Git. Seul `.dev.vars.example`, avec des valeurs factices, est commité.
-- Le Worker ne renvoie et ne journalise jamais une valeur : les journaux et les messages d'erreur passent
-  par `redact()` (`src/secrets.ts`), qui masque les jetons Meta (`EAA…`), Google (`ya29.`, `1//`, `AIza…`),
-  `Bearer …` et les paramètres `access_token=`, `refresh_token=`, `client_secret=`, `api_key=`.
-- 2FA, CAPTCHA et vérifications e-mail restent faits par un humain. Rien n'est automatisé de ce côté.
-- Le Worker reste en `DRY_RUN_ONLY = "true"` tant que l'architecte n'a pas donné son accord.
+- No secret in Git: not on `main`, not on preview branches (`toodsuite/v0.1-dry-run`), not in READMEs,
+  not in examples.
+- `.dev.vars` (local secrets) is ignored by Git. Only `.dev.vars.example`, with dummy values, is committed.
+- The Worker never returns or logs a value: logs and error messages go through `redact()` (`src/secrets.ts`),
+  which masks Meta tokens (`EAA…`), Google tokens (`ya29.`, `1//`, `AIza…`), `Bearer …` and the
+  `access_token=`, `refresh_token=`, `client_secret=`, `api_key=` parameters.
+- 2FA, CAPTCHA and email verification stay with a human. Nothing on that side is automated.
+- The Worker stays at `DRY_RUN_ONLY = "true"` until the architect approves otherwise.
 
-## 1. Préparer l'app Meta (une seule app pour toutes les marques)
+## 1. Prepare the Meta app (one app for all brands)
 
-1. Sur developers.facebook.com, créer une app de type **Business**, rattachée au **portefeuille Business
-   (Business Manager) qui possède les Pages des marques**. Pharmacie Privee peut avoir son propre portefeuille
-   si l'on veut l'isoler complètement.
-2. Compléter l'identité de l'app : nom, icône, URL de politique de confidentialité, e-mail de contact
-   (une adresse de l'architecte, jamais écrite dans ce dépôt).
-3. Laisser l'app en mode **Développement** (test) tant que ToodSuite est en dry_run.
-4. Vérifier que chaque compte Instagram est en **Business ou Creator** et relié à la Page Facebook de sa marque.
-   Un compte personnel ne peut pas publier par l'API.
+1. On developers.facebook.com, create a **Business** app attached to the **Business portfolio
+   (Business Manager) that owns the brands' Pages**. Pharmacie Privee may have its own portfolio
+   to isolate it completely.
+2. Complete the app identity: name, icon, privacy policy URL, contact email
+   (an architect address, never written in this repository).
+3. Keep the app in **Development** (test) mode while ToodSuite is in dry_run.
+4. Check that each Instagram account is **Business or Creator** and linked to its brand's Facebook Page.
+   A personal account cannot publish through the API.
 
-### Permissions minimales (moindre privilège)
+### Minimal permissions (least privilege)
 
-| Usage | Permissions |
+| Use | Permissions |
 |---|---|
-| Lister les Pages et obtenir leurs jetons | `pages_show_list` |
-| Publier sur une Page | `pages_manage_posts`, `pages_read_engagement` |
-| Publier sur Instagram | `instagram_basic`, `instagram_content_publish` |
-| Rattachement Business (si demandé par Meta) | `business_management` |
+| List Pages and get their tokens | `pages_show_list` |
+| Publish to a Page | `pages_manage_posts`, `pages_read_engagement` |
+| Publish to Instagram | `instagram_basic`, `instagram_content_publish` |
+| Business attachment (if Meta asks) | `business_management` |
 
-Ne rien demander d'autre (pas de pubs, pas de messagerie) tant que ce n'est pas utile. Les noms de permissions
-évoluent : les relire dans la documentation Meta avant la revue d'app.
+Request nothing else (no ads, no messaging) until it is needed. Permission names change: check them
+in the Meta documentation before app review.
 
-## 2. Jeton court → jeton long → jeton de Page
+## 2. Short token → long token → Page token
 
-Les URL ci-dessous suivent la documentation Meta
-([jetons longue durée](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived),
-[jetons d'accès](https://developers.facebook.com/docs/facebook-login/guides/access-tokens)).
-Remplacer `vXX.0` par la version courante de la Graph API. **À vérifier** au moment de le faire.
+The URLs below follow the Meta documentation
+([long-lived tokens](https://developers.facebook.com/docs/facebook-login/guides/access-tokens/get-long-lived),
+[access tokens](https://developers.facebook.com/docs/facebook-login/guides/access-tokens)).
+Replace `vXX.0` with the current Graph API version. **Verify** at the time you do it.
 
-1. **Jeton utilisateur court** (environ 1 h) : Graph API Explorer, sélectionner l'app, cocher uniquement
-   les permissions du tableau, se connecter avec le compte administrateur des Pages.
-2. **Jeton utilisateur long** (environ 60 jours), depuis un terminal local, jamais dans un fichier commité :
+1. **Short user token** (about 1 h): Graph API Explorer, select the app, tick only the permissions in
+   the table, sign in with the Pages admin account.
+2. **Long user token** (about 60 days), from a local terminal, never in a committed file:
 
    ```
    GET https://graph.facebook.com/vXX.0/oauth/access_token
        ?grant_type=fb_exchange_token
        &client_id=<APP_ID>
        &client_secret=<APP_SECRET>
-       &fb_exchange_token=<JETON_COURT>
+       &fb_exchange_token=<SHORT_TOKEN>
    ```
-3. **Jeton de Page**, un par Page de marque :
-
-   ```
-   GET https://graph.facebook.com/vXX.0/me/accounts?access_token=<JETON_LONG>
-   ```
-   La réponse liste chaque Page avec son `id` et son `access_token`. Un jeton de Page obtenu depuis un jeton
-   utilisateur long n'a en principe pas de date d'expiration, mais il est invalidé si le mot de passe change,
-   si l'app est retirée ou si les droits changent. D'où la rotation à 90 jours ci-dessous.
-4. **Identifiant Instagram** de la marque :
+3. **Page token**, one per brand Page:
 
    ```
-   GET https://graph.facebook.com/vXX.0/<PAGE_ID>?fields=instagram_business_account&access_token=<JETON_DE_PAGE>
+   GET https://graph.facebook.com/vXX.0/me/accounts?access_token=<LONG_TOKEN>
+   ```
+   The response lists each Page with its `id` and `access_token`. A Page token obtained from a long user
+   token normally has no expiry date, but it is invalidated if the password changes, the app is removed
+   or permissions change. Hence the 90-day rotation below.
+4. The brand's **Instagram ID**:
+
+   ```
+   GET https://graph.facebook.com/vXX.0/<PAGE_ID>?fields=instagram_business_account&access_token=<PAGE_TOKEN>
    ```
 
-Alternative plus robuste plus tard : un **utilisateur système** du Business Manager avec un jeton dédié.
+A sturdier option later: a Business Manager **system user** with a dedicated token.
 
-Ne jamais coller ces réponses dans un chat, un ticket ou un commit. Fermer le terminal une fois les secrets posés.
+Never paste these responses into a chat, ticket or commit. Close the terminal once the secrets are set.
 
-## 3. Nommage des secrets par marque
+## 3. Per-brand secret naming
 
-Convention : `<BASE>__<BRAND_ID_EN_MAJUSCULES>`. Les secrets d'une marque ne servent jamais à une autre :
-un jeton `…__BRD_JERUSALAIME` ne connecte pas leadlike.fr (test automatique).
+Convention: `<BASE>__<BRAND_ID_UPPERCASE>`. One brand's secrets never serve another: a
+`…__BRD_JERUSALAIME` token does not connect leadlike.fr (automated test).
 
-| Plateforme | Secrets requis |
+| Platform | Required secrets |
 |---|---|
-| Facebook | `META_PAGE_TOKEN__<MARQUE>`, `META_PAGE_ID__<MARQUE>` |
-| Instagram | `META_PAGE_TOKEN__<MARQUE>`, `META_IG_USER_ID__<MARQUE>` |
-| YouTube | `YT_REFRESH_TOKEN__<MARQUE>`, `YT_CHANNEL_ID__<MARQUE>` |
+| Facebook | `META_PAGE_TOKEN__<BRAND>`, `META_PAGE_ID__<BRAND>` |
+| Instagram | `META_PAGE_TOKEN__<BRAND>`, `META_IG_USER_ID__<BRAND>` |
+| YouTube | `YT_REFRESH_TOKEN__<BRAND>`, `YT_CHANNEL_ID__<BRAND>` |
 
-| Marque | Suffixe |
+| Brand | Suffix |
 |---|---|
 | leadlike.fr | `BRD_LEADLIKE_FR` |
 | leadlike.co.il | `BRD_LEADLIKE_CO_IL` |
@@ -95,11 +95,11 @@ un jeton `…__BRD_JERUSALAIME` ne connecte pas leadlike.fr (test automatique).
 | jerusalaime | `BRD_JERUSALAIME` |
 | Pharmacie Privee | `BRD_PHARMACIE_PRIVEE` |
 
-Le suffixe est le `brand_id` de `brands/*.json` en majuscules. Le vérifier dans le fichier de la marque.
+The suffix is the `brand_id` from `brands/*.json` in uppercase. Check it in the brand's file.
 
-## 4. Coller les secrets (l'architecte, lui-même)
+## 4. Paste the secrets (the architect, personally)
 
-Depuis `toodsuite/services/cloudflare-worker`, connecté à son compte Cloudflare (`npx wrangler login`) :
+From `toodsuite/services/cloudflare-worker`, signed in to the Cloudflare account (`npx wrangler login`):
 
 ```
 npx wrangler secret put META_PAGE_TOKEN__BRD_LEADLIKE_FR
@@ -107,62 +107,62 @@ npx wrangler secret put META_PAGE_ID__BRD_LEADLIKE_FR
 npx wrangler secret put META_IG_USER_ID__BRD_LEADLIKE_FR
 ```
 
-Wrangler demande la valeur de façon interactive : la coller à l'invite, jamais en argument de ligne de commande
-(elle resterait dans l'historique du shell). Répéter pour chaque marque et chaque plateforme.
+Wrangler asks for the value interactively: paste it at the prompt, never as a command-line argument
+(it would stay in shell history). Repeat for each brand and platform.
 
-Attention : `wrangler secret put` sur un Worker qui n'existe pas encore le crée. Le Worker `toodsuite` n'est pas
-encore déployé : attendre le feu vert de déploiement en dry_run avant de poser les secrets de production.
+Warning: `wrangler secret put` on a Worker that does not exist yet creates it. The `toodsuite` Worker is not
+deployed yet: wait for the dry_run deployment go-ahead before setting production secrets.
 
-Vérifier ensuite sans voir les valeurs :
+Then check without seeing the values:
 
 ```
 npx wrangler secret list
-GET /v1/brands/brd_leadlike_fr/connections   (jeton d'API avec le scope brands:read)
+GET /v1/brands/brd_leadlike_fr/connections   (API token with the brands:read scope)
 ```
 
-La route `/connections` ne renvoie que `connected`, les noms des secrets manquants et l'échéance de rotation.
+The `/connections` route only returns `connected`, the names of missing secrets and the rotation due date.
 
-En local, copier `.dev.vars.example` vers `.dev.vars` et n'y mettre que des valeurs factices ou de test.
+Locally, copy `.dev.vars.example` to `.dev.vars` and put only dummy or test values in it.
 
-## 5. Rotation à 90 jours
+## 5. 90-day rotation
 
-Après chaque pose ou renouvellement d'un jeton, mettre à jour la variable **non secrète** `TOKEN_ROTATION`
-dans `wrangler.toml` (des dates, aucune valeur) :
+After each token is set or renewed, update the **non-secret** `TOKEN_ROTATION` variable in
+`wrangler.toml` (dates only, no values):
 
 ```toml
 TOKEN_ROTATION = '{"META_PAGE_TOKEN__BRD_LEADLIKE_FR": {"renewed_on": "2026-12-10", "due_on": "2027-03-10"}}'
 ```
 
-`due_on` = `renewed_on` + 90 jours (`nextDue()` dans `src/secrets.ts`). Effets sur les jobs :
+`due_on` = `renewed_on` + 90 days (`nextDue()` in `src/secrets.ts`). Effects on jobs:
 
-| État | Effet |
+| State | Effect |
 |---|---|
-| Secret absent | Avertissement `CHANNEL_NOT_CONNECTED` |
-| Échéance dans moins de 14 jours | Avertissement `TOKEN_ROTATION_DUE` |
-| Échéance dépassée, publication demandée | Canal `BLOCKED`, erreur `PLATFORM_TOKEN_EXPIRED` (AUTH_OR_CONNECTION), action `REAUTHORIZE_ACCOUNT`, statut `BLOCKED_BY_GATE` |
+| Secret missing | `CHANNEL_NOT_CONNECTED` warning |
+| Due in less than 14 days | `TOKEN_ROTATION_DUE` warning |
+| Past due, publishing requested | Channel `BLOCKED`, error `PLATFORM_TOKEN_EXPIRED` (AUTH_OR_CONNECTION), action `REAUTHORIZE_ACCOUNT`, status `BLOCKED_BY_GATE` |
 
-Côté API ToodSuite, un appel sans jeton valide répond `401 UNAUTHENTICATED`, sans détail ni valeur.
-Quand les adaptateurs existeront, un `401` ou l'erreur OAuth 190 renvoyé par Meta donnera le même
-`PLATFORM_TOKEN_EXPIRED` sur le canal, avec le message passé par `redact()`.
+On the ToodSuite API side, a call without a valid token returns `401 UNAUTHENTICATED`, with no detail or value.
+Once the adapters exist, a `401` or OAuth error 190 from Meta will give the same `PLATFORM_TOKEN_EXPIRED`
+on the channel, with the message passed through `redact()`.
 
-## 6. Notes de l'architecte (infra existante, hors ToodSuite)
+## 6. Architect notes (existing infrastructure, outside ToodSuite)
 
-- Protéger les Workers MCP existants (cloudflare, google-admin, ovh, salesforce, sumit, meta) par un jeton
-  d'accès. Ce dépôt ne les modifie pas : changement à faire par l'architecte ou avec son accord explicite.
-- Garder `halomot-paz` intact : il reste l'éditeur en production de HalomotPaz.
-- Vérifier le Worker `old-union-8eb4` (routes, liaisons, trafic) avant toute suppression.
-- Pharmacie Privee reste derrière `BLOCKED_BY_GATE` et une validation humaine, même en `publish_now`.
+- Protect the existing MCP Workers (cloudflare, google-admin, ovh, salesforce, sumit, meta) with an access
+  token. This repository does not change them: the change is made by the architect or with explicit approval.
+- Keep `halomot-paz` intact: it remains the production publisher for HalomotPaz.
+- Check the `old-union-8eb4` Worker (routes, bindings, traffic) before any deletion.
+- Pharmacie Privee stays behind `BLOCKED_BY_GATE` and human approval, even in `publish_now`.
 
-## 7. Liste de contrôle avant le premier envoi réel
+## 7. Checklist before the first real publish
 
-- [ ] App Meta en mode Business, rattachée au bon portefeuille, identité complète
-- [ ] Comptes Instagram en Business ou Creator, reliés à la bonne Page
-- [ ] Permissions limitées au tableau de la section 1
-- [ ] Jetons de Page posés avec `wrangler secret put`, nommés par marque
-- [ ] `TOKEN_ROTATION` à jour (+90 jours)
-- [ ] `/connections` affiche `connected: true` pour les canaux visés
-- [ ] `git grep -nE "EAA[A-Za-z0-9]{20}|access_token=|ya29\."` ne renvoie rien sur la branche
-- [ ] `.dev.vars` absent de `git status`
-- [ ] Workers MCP protégés par jeton d'accès, `halomot-paz` intact, `old-union-8eb4` vérifié
-- [ ] Un job de test en dry_run sur leadlike.fr : statut `READY`, aucun avertissement de connexion
-- [ ] Accord explicite de l'architecte pour passer `DRY_RUN_ONLY = "false"`
+- [ ] Meta app in Business mode, attached to the right portfolio, identity complete
+- [ ] Instagram accounts in Business or Creator mode, linked to the right Page
+- [ ] Permissions limited to the table in section 1
+- [ ] Page tokens set with `wrangler secret put`, named per brand
+- [ ] `TOKEN_ROTATION` up to date (+90 days)
+- [ ] `/connections` shows `connected: true` for the target channels
+- [ ] `git grep -nE "EAA[A-Za-z0-9]{20}|access_token=|ya29\."` returns nothing on the branch
+- [ ] `.dev.vars` absent from `git status`
+- [ ] MCP Workers protected by access token, `halomot-paz` intact, `old-union-8eb4` checked
+- [ ] A dry_run test job on leadlike.fr: status `READY`, no connection warning
+- [ ] Explicit architect approval to set `DRY_RUN_ONLY = "false"`

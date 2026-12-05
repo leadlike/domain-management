@@ -1,70 +1,68 @@
-# Identité visuelle ToodSuite
+# ToodSuite visual identity
 
-ToodSuite a sa propre identité, distincte des 7 marques qu'il diffuse (en particulier de la palette
-ardoise et bleu proposée pour leadlike.fr). Proposition du 5 décembre 2026, à valider par l'architecte.
+ToodSuite has its own identity, distinct from the 7 brands it publishes for (in particular from the slate
+and blue palette proposed for leadlike.fr). Proposal dated 5 December 2026, pending the architect's approval.
 
 ## Direction
 
-- **Idée :** un noyau qui reçoit un contenu et le diffuse vers des canaux, sans mélange. Motif : un disque
-  sombre central, des routes courbes violettes, des tuiles arrondies pour les canaux, des points menthe
-  pour « publié ».
-- **Style :** illustration plate et géométrique, traits de 3 px, coins très arrondis (12 à 16 px),
-  aplats sans dégradé ni ombre, beaucoup d'espace négatif.
-- **Ton :** calme, précis, technique sans jargon. Vouvoiement sur le site.
-- **À éviter :** logos des plateformes, personnes réalistes, robots et cerveaux « IA », néons, dégradés
-  arc-en-ciel, texte incrusté dans les images, filigranes.
+- **Idea:** a core that receives content and distributes it to channels, without mixing. Motif: a dark
+  central disc, curved violet routes, rounded tiles for channels, mint dots for "published".
+- **Style:** flat geometric illustration, 3 px strokes, very rounded corners (12 to 16 px), solid fills
+  with no gradient or shadow, plenty of negative space.
+- **Tone:** calm, precise, technical without jargon. Formal address ("vous") on the French site.
+- **Avoid:** platform logos, realistic people, "AI" robots and brains, neon, rainbow gradients, text
+  embedded in images, watermarks.
 
 ## Palette
 
-| Rôle | Couleur |
+| Role | Color |
 |---|---|
-| Encre (texte, noyau) | `#161427` |
-| Texte secondaire | `#4B4862` |
-| Violet ToodSuite (accent, routes) | `#5B3DF5` |
-| Menthe (publié, succès) | `#2DD4A7` |
-| Teinte de fond des illustrations | `#EFECFF` |
-| Papier (sections alternées) | `#F7F6F2` |
-| Filets | `#E6E3DA` |
+| Ink (text, core) | `#161427` |
+| Secondary text | `#4B4862` |
+| ToodSuite violet (accent, routes) | `#5B3DF5` |
+| Mint (published, success) | `#2DD4A7` |
+| Illustration background tint | `#EFECFF` |
+| Paper (alternating sections) | `#F7F6F2` |
+| Rules | `#E6E3DA` |
 
-Typographie : police système (`system-ui`), titres en 600 à 700, interlettrage légèrement serré.
+Typography: system font (`system-ui`), headings at 600 to 700, slightly tight letter spacing.
 
-## Visuels du site (version actuelle)
+## Site visuals (current version)
 
-Les quatre visuels de `sites/toodsuite.com/assets/` sont des SVG dessinés à la main dans cette palette :
-zéro crédit, poids de quelques Ko, nets à toutes les tailles. Ils peuvent être remplacés plus tard par
-des images générées avec le prompt ci-dessous.
+The four visuals in `sites/toodsuite.com/assets/` are hand-drawn SVGs in this palette: zero credits,
+a few KB each, sharp at every size. They can later be replaced by images generated with the prompt below.
 
-| Fichier | Section | Format |
+| File | Section | Format |
 |---|---|---|
-| `hero.svg` | Accueil | 4:3 (560 × 420) |
-| `channels.svg` | Diffusion multi-réseaux | 9:2 (720 × 160) |
-| `download.svg` | Télécharger le code | 9:5 (360 × 200) |
-| `signup.svg` | S'inscrire | 9:5 (360 × 200) |
+| `hero.svg` | Home | 4:3 (560 × 420) |
+| `channels.svg` | Multi-network distribution | 9:2 (720 × 160) |
+| `download.svg` | Download the code | 9:5 (360 × 200) |
+| `signup.svg` | Sign up | 9:5 (360 × 200) |
 
-## Prompt de génération (Gemini en priorité, ElevenLabs si accord)
+## Generation prompt (Gemini first, ElevenLabs only with approval)
 
-Règles de sobriété : réutiliser d'abord un visuel existant dans R2 (`toodsuite/site/`), une génération par
-visuel, pas de variantes multiples, vérifier les crédits ElevenLabs avant (arrêt sous 20 %).
+Frugality rules: reuse an existing visual in R2 (`toodsuite/site/`) first, one generation per visual, no
+multiple variants, check ElevenLabs credits beforehand (stop below 20%).
 
 ```text
-Tu es le directeur visuel de ToodSuite, un moteur qui publie le contenu de plusieurs marques sur leurs réseaux sans jamais les mélanger.
+You are the visual director of ToodSuite, an engine that publishes several brands' content to their networks without ever mixing them.
 
-Direction artistique (à respecter strictement) :
-- Illustration plate et géométrique, aplats, aucun dégradé, aucune ombre portée, aucun effet 3D.
-- Palette exclusive : encre #161427, violet #5B3DF5, menthe #2DD4A7, fond lavande très clair #EFECFF, blanc.
-- Formes : disque central sombre, routes courbes fines, tuiles carrées aux coins très arrondis, petits points menthe.
-- Beaucoup d'espace négatif ; composition aérée, lisible en petit.
-- Interdits : texte, lettres, chiffres, logo, filigrane, logos de réseaux sociaux, visages, personnes réalistes, robots, cerveaux, néons.
+Art direction (follow strictly):
+- Flat geometric illustration, solid fills, no gradient, no drop shadow, no 3D effect.
+- Exclusive palette: ink #161427, violet #5B3DF5, mint #2DD4A7, very light lavender background #EFECFF, white.
+- Shapes: dark central disc, thin curved routes, square tiles with very rounded corners, small mint dots.
+- Plenty of negative space; airy composition, readable at small sizes.
+- Forbidden: text, letters, numbers, logo, watermark, social network logos, faces, realistic people, robots, brains, neon.
 
-Scène à produire : {scene}
-Format : {aspect_ratio}. Espace négatif réservé : {negative_space}.
+Scene to produce: {scene}
+Format: {aspect_ratio}. Reserved negative space: {negative_space}.
 
-Réponds avec l'image seule.
+Reply with the image only.
 ```
 
-| Visuel | `{scene}` | `{aspect_ratio}` | `{negative_space}` |
+| Visual | `{scene}` | `{aspect_ratio}` | `{negative_space}` |
 |---|---|---|---|
-| Accueil | Un disque sombre au centre, cerclé de violet, d'où partent cinq routes courbes vers cinq tuiles blanches (une image, un cercle, un bouton lecture, des barres audio, une silhouette simplifiée) ; trois points menthe sur les routes | 4:3 | aucun |
-| Diffusion multi-réseaux | Une feuille de texte stylisée à gauche, reliée à un petit disque sombre, d'où trois routes partent vers une tuile image, une tuile vidéo verticale et une tuile audio | 9:2 | aucun |
-| Télécharger le code | Une fenêtre de code sombre aux lignes colorées (violet, menthe, blanc estompé), un rond menthe avec une flèche vers le bas en bas à droite | 9:5 | marge gauche |
-| S'inscrire | Trois cartes en escalier, de gauche à droite : un profil, deux anneaux reliés (connexion), une carte sombre avec une coche menthe | 9:5 | aucun |
+| Home | A dark disc in the center, ringed in violet, with five curved routes leading to five white tiles (an image, a circle, a play button, audio bars, a simplified silhouette); three mint dots on the routes | 4:3 | none |
+| Multi-network distribution | A stylized text sheet on the left, linked to a small dark disc, from which three routes lead to an image tile, a vertical video tile and an audio tile | 9:2 | none |
+| Download the code | A dark code window with colored lines (violet, mint, faded white), a mint circle with a down arrow at the bottom right | 9:5 | left margin |
+| Sign up | Three stepped cards, left to right: a profile, two linked rings (connection), a dark card with a mint check mark | 9:5 | none |

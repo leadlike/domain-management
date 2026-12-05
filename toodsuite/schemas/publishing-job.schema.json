@@ -20,7 +20,7 @@
     "JobId": {
       "type": "string",
       "pattern": "^job_[0-9A-HJKMNP-TV-Z]{26}$",
-      "description": "Préfixe + ULID (triable chronologiquement).",
+      "description": "Prefix + ULID (sortable by time).",
       "examples": [
         "job_01JED9X8K2M4P6Q8R0S2T4V6W8"
       ]
@@ -28,7 +28,7 @@
     "AccountId": {
       "type": "string",
       "pattern": "^(fb_page|ig_biz|ig_creator|yt_channel|yt_chan|sc_user|podcast_feed|tt_user|snap_profile)_[A-Za-z0-9_-]{3,64}$",
-      "description": "Préfixe plateforme + identifiant natif ou slug interne (ex. `fb_page_leadlike_fr`).",
+      "description": "Platform prefix + native id or internal slug (e.g. `fb_page_leadlike_fr`).",
       "examples": [
         "fb_page_100000000001",
         "ig_biz_100000000002",
@@ -47,7 +47,7 @@
         "tiktok",
         "snapchat"
       ],
-      "description": "Ordre de déploiement imposé par l'architecte (l'ordre de l'énumération est l'ordre de rollout) :\n\n| Phase | Plateformes | État en v0.1 |\n| --- | --- | --- |\n| 1 — socle | facebook, instagram, youtube | spécifiés et activables en `publish_now` |\n| 2 — court terme, étape 1 | soundcloud | déclaré, non activé |\n| 3 — court terme, étape 2 | apple_podcasts, spotify | déclaré, non activé (distribution via flux RSS) |\n| 4 — court terme, étapes 3 et 4 | tiktok, puis snapchat | déclaré, non activé |\n\nUne plateforme non activée côté serveur renvoie `422 PLATFORM_NOT_YET_ENABLED`.\nUne phase ne s'active que si la précédente est activée (le serveur refuse\nd'activer snapchat avant tiktok, etc.) sauf instruction explicite de l'architecte.\n",
+      "description": "Rollout order set by the architect (the enum order is the rollout order):\n\n| Phase | Platforms | State in v0.1 |\n| --- | --- | --- |\n| 1 — baseline | facebook, instagram, youtube | specified, can be enabled for `publish_now` |\n| 2 — short term, step 1 | soundcloud | declared, not enabled |\n| 3 — short term, step 2 | apple_podcasts, spotify | declared, not enabled (distribution via RSS feed) |\n| 4 — short term, steps 3 and 4 | tiktok, then snapchat | declared, not enabled |\n\nA platform not enabled server-side returns `422 PLATFORM_NOT_YET_ENABLED`.\nA phase can only be enabled once the previous one is (the server refuses\nto enable snapchat before tiktok, etc.) unless the architect explicitly says so.\n",
       "x-rollout-order": [
         {
           "phase": 1,
@@ -86,7 +86,7 @@
     },
     "ChannelFormat": {
       "type": "string",
-      "description": "Formats par plateforme **[HYPOTHÈSE]**. `carousel_or_single` (contrat d'origine)\nest conservé : l'agent choisit selon le nombre de visuels validés.\n",
+      "description": "Formats per platform **[ASSUMPTION]**. `carousel_or_single` (original contract)\nis kept: the agent picks based on the number of approved visuals.\n",
       "enum": [
         "feed_post",
         "link_post",
@@ -109,7 +109,7 @@
     },
     "JobStatus": {
       "type": "string",
-      "description": "Statuts du contrat d'origine + **[HYPOTHÈSE]** `QUEUED`, `PROCESSING`, `CANCELLED`\n(nécessaires pour une réponse 202 et pour l'annulation).\nTerminaux : `PUBLISHED`, `PARTIAL_SUCCESS`, `FAILED`, `CANCELLED`, et `READY`\npour les modes `draft`/`dry_run`.\n",
+      "description": "Statuses of the original contract + **[ASSUMPTION]** `QUEUED`, `PROCESSING`, `CANCELLED`\n(needed for a 202 response and for cancellation).\nTerminal: `PUBLISHED`, `PARTIAL_SUCCESS`, `FAILED`, `CANCELLED`, and `READY`\nfor the `draft`/`dry_run` modes.\n",
       "enum": [
         "QUEUED",
         "PROCESSING",
@@ -147,11 +147,11 @@
       "properties": {
         "request_id": {
           "type": "string",
-          "description": "[DÉPRÉCIÉ] Doublon de l'en-tête X-Request-Id. Si les deux sont fournis, ils doivent être égaux."
+          "description": "[DEPRECATED] Duplicates the X-Request-Id header. If both are given, they must be equal."
         },
         "idempotency_key": {
           "type": "string",
-          "description": "[DÉPRÉCIÉ] Doublon de l'en-tête Idempotency-Key. Si fourni, doit être égal à l'en-tête, sinon 400 INVALID_PAYLOAD."
+          "description": "[DEPRECATED] Duplicates the Idempotency-Key header. If given, it must equal the header, otherwise 400 INVALID_PAYLOAD."
         },
         "requester": {
           "allOf": [
@@ -159,7 +159,7 @@
               "$ref": "#/$defs/Requester"
             }
           ],
-          "description": "Facultatif (absent des exemples publish_now) ; à défaut, l'appelant est déduit du jeton."
+          "description": "Optional (absent from the publish_now examples); otherwise the caller is taken from the token."
         },
         "target": {
           "$ref": "#/$defs/TargetRequest"
@@ -171,7 +171,7 @@
           "$ref": "#/$defs/ContentBrief"
         },
         "auth": {
-          "description": "[DÉPRÉCIÉ — informatif] Bloc `auth` de l'exemple Google Workspace. L'identité\net les scopes sont **toujours** lus dans le jeton Bearer (émis après SSO\nGoogle Workspace), jamais dans le corps : un corps peut être forgé. Si fourni\net différent du jeton → 403 FORBIDDEN_BRAND_SCOPE.\n",
+          "description": "[DEPRECATED — informative] `auth` block from the Google Workspace example. Identity\nand scopes are **always** read from the Bearer token (issued after Google Workspace\nSSO), never from the body: a body can be forged. If given\nand different from the token → 403 FORBIDDEN_BRAND_SCOPE.\n",
           "type": "object",
           "properties": {
             "provider": {
@@ -203,11 +203,11 @@
     "SalesforceId": {
       "type": "string",
       "pattern": "^[a-zA-Z0-9]{15}([a-zA-Z0-9]{3})?$",
-      "description": "ID Salesforce 15 ou 18 caractères."
+      "description": "Salesforce ID, 15 or 18 characters."
     },
     "CrmIntegrationRequest": {
       "type": "object",
-      "description": "Surcharges Salesforce **par job**. Les valeurs par défaut viennent du bloc `crm`\ndu profil de marque (versionné dans Git). **[HYPOTHÈSE]** `brand_field_api_name`\net `trigger_flow_on_lead` sont acceptés pour compatibilité mais ignorés s'ils\ndiffèrent de la config de la marque (avertissement `CRM_OVERRIDE_IGNORED`) :\nun appelant ne doit pas pouvoir router des leads vers le Flow d'une autre marque.\n",
+      "description": "**Per-job** Salesforce overrides. Defaults come from the brand profile `crm`\nblock (versioned in Git). **[ASSUMPTION]** `brand_field_api_name`\nand `trigger_flow_on_lead` are accepted for compatibility but ignored if they\ndiffer from the brand config (warning `CRM_OVERRIDE_IGNORED`):\na caller must never be able to route leads to another brand's Flow.\n",
       "additionalProperties": false,
       "required": [
         "provider"
@@ -229,22 +229,22 @@
               "$ref": "#/$defs/SalesforceId"
             }
           ],
-          "description": "Campaign Salesforce (préfixe 701). Doit appartenir à la marque cible."
+          "description": "Salesforce Campaign (prefix 701). Must belong to the target brand."
         },
         "lead_source": {
           "type": "string"
         },
         "brand_field_api_name": {
           "type": "string",
-          "description": "[DÉPRÉCIÉ] Voir description du bloc."
+          "description": "[DEPRECATED] See block description."
         },
         "trigger_flow_on_lead": {
           "type": "string",
-          "description": "[DÉPRÉCIÉ] Voir description du bloc."
+          "description": "[DEPRECATED] See block description."
         },
         "utm": {
           "type": "object",
-          "description": "[HYPOTHÈSE] Générés automatiquement si absents : utm_source=<platform>, utm_medium=social, utm_campaign=<campaign_id|job_id>, utm_content=<job_id>, + paramètre `brand_id`.",
+          "description": "[ASSUMPTION] Generated automatically when missing: utm_source=<platform>, utm_medium=social, utm_campaign=<campaign_id|job_id>, utm_content=<job_id>, plus a `brand_id` parameter.",
           "properties": {
             "utm_source": {
               "type": "string"
@@ -264,7 +264,7 @@
     },
     "EmailAndAccountPolicy": {
       "type": "object",
-      "description": "Politique e-mail / vérification de compte pour ce job.\nRègle non négociable : l'agent ne lit pas un code de vérification dans une boîte\nmail pour le saisir lui-même, ne résout pas de CAPTCHA et ne passe pas de 2FA.\nIl peut au plus **détecter** l'arrivée d'un e-mail de vérification dans la boîte\nde la marque et notifier un opérateur humain, qui soumet le code via\n`POST /accounts/{account_id}/verify-email`.\n",
+      "description": "Email / account verification policy for this job.\nNon-negotiable rule: the agent never reads a verification code from a mailbox\nto enter it itself, never solves a CAPTCHA and never passes 2FA.\nAt most it may **detect** that a verification email arrived in the brand mailbox\nand notify a human operator, who submits the code via\n`POST /accounts/{account_id}/verify-email`.\n",
       "additionalProperties": false,
       "properties": {
         "email_provider": {
@@ -280,17 +280,17 @@
         "allow_automated_email_verification": {
           "const": false,
           "default": false,
-          "description": "Présent dans l'exemple de Maxime avec `true`. **Figé à `false`** : une\nvérification e-mail reste une porte humaine (`BLOCKED_BY_GATE` +\n`COMPLETE_PLATFORM_VERIFICATION`). `true` → 400 INVALID_PAYLOAD.\n"
+          "description": "Sent as `true` in an early contract example. **Fixed to `false`**: email\nverification stays a human gate (`BLOCKED_BY_GATE` +\n`COMPLETE_PLATFORM_VERIFICATION`). `true` → 400 INVALID_PAYLOAD.\n"
         },
         "notify_operator_on_verification_email": {
           "type": "boolean",
           "default": true,
-          "description": "[HYPOTHÈSE] Remplace l'intention ci-dessus de façon conforme : notifier l'humain, pas agir à sa place."
+          "description": "[ASSUMPTION] Compliant replacement for the intent above: notify the human, never act in their place."
         },
         "halt_on_2fa_or_captcha": {
           "const": true,
           "default": true,
-          "description": "Toujours vrai, non désactivable."
+          "description": "Always true, cannot be disabled."
         }
       }
     },
@@ -304,7 +304,7 @@
       "properties": {
         "caller_id": {
           "type": "string",
-          "description": "Doit correspondre à l'identité portée par le jeton Bearer, sinon 403."
+          "description": "Must match the identity carried by the Bearer token, otherwise 403."
         },
         "caller_type": {
           "type": "string",
@@ -338,7 +338,7 @@
         },
         "has_website": {
           "type": "boolean",
-          "description": "[DÉPRÉCIÉ — informatif] La valeur de référence est dans le profil de marque. Si fournie et différente → avertissement `BRAND_PROFILE_MISMATCH`, le profil fait foi."
+          "description": "[DEPRECATED, informational] The reference value lives in the brand profile. If provided and different: warning `BRAND_PROFILE_MISMATCH`; the profile wins."
         },
         "website_url": {
           "type": [
@@ -346,7 +346,7 @@
             "null"
           ],
           "format": "uri",
-          "description": "[DÉPRÉCIÉ — informatif] Idem `has_website`."
+          "description": "[DEPRECATED, informational] Same as `has_website`."
         },
         "channels": {
           "type": "array",
@@ -393,23 +393,23 @@
             "draft",
             "dry_run"
           ],
-          "description": "`publish_now` publie dès que la génération et les contrôles sont terminés.\nLes portes restent actives : une marque avec `require_human_approval`\n(Pharmacie Privee) ou en `compliance_strict_mode` passe en `BLOCKED_BY_GATE`\net ne publie qu'après `resume` avec `decision: approve`. Une marque en\n`status: draft` (champs `to_confirm` non tranchés) ne peut pas publier.\n"
+          "description": "`publish_now` publishes as soon as generation and checks are complete.\nGates stay active: a brand with `require_human_approval`\n(Pharmacie Privee) or in `compliance_strict_mode` moves to `BLOCKED_BY_GATE`\nand only publishes after `resume` with `decision: approve`. A brand in\n`status: draft` (unresolved `to_confirm` fields) cannot publish.\n"
         },
         "delay_seconds": {
           "type": "integer",
           "minimum": 0,
           "maximum": 3600,
           "default": 0,
-          "description": "Délai avant publication en mode `publish_now` (0 = immédiat)."
+          "description": "Delay before publishing in `publish_now` mode (0 = immediate)."
         },
         "scheduled_at": {
           "type": "string",
           "format": "date-time",
-          "description": "Obligatoire si `mode = schedule`. Doit porter un décalage explicite.\n**[HYPOTHÈSE]** Le décalage de `scheduled_at` fait foi ; `timezone` sert\nuniquement à l'affichage et aux fenêtres de publication de la marque.\nUn écart entre les deux (ex. +01:00 vs zone en heure d'été) produit un\navertissement `TIMEZONE_OFFSET_MISMATCH`.\n"
+          "description": "Required when `mode = schedule`. Must carry an explicit offset.\n**[ASSUMPTION]** The `scheduled_at` offset wins; `timezone` is used\nonly for display and for the brand's publishing windows.\nA mismatch between the two (e.g. +01:00 vs a zone in summer time) raises a\n`TIMEZONE_OFFSET_MISMATCH` warning.\n"
         },
         "timezone": {
           "type": "string",
-          "description": "Zone IANA, ex. Europe/Paris.",
+          "description": "IANA zone, e.g. Europe/Paris.",
           "examples": [
             "Europe/Paris"
           ]
@@ -430,7 +430,7 @@
             "batch"
           ],
           "default": "exact",
-          "description": "**[HYPOTHÈSE]** `next_brand_window` : décale au prochain créneau autorisé de la\nmarque. `batch` : le job rejoint le prochain lot planifié de la marque\n(préparation groupée, recommandé pour limiter les coûts).\n"
+          "description": "**[ASSUMPTION]** `next_brand_window`: shifts to the brand's next allowed slot.\n`batch`: the job joins the brand's next scheduled batch\n(grouped preparation, recommended to keep costs down).\n"
         },
         "cost_policy": {
           "$ref": "#/$defs/CostPolicy"
@@ -455,28 +455,28 @@
     },
     "CostPolicy": {
       "type": "object",
-      "description": "Garde-fous de coût du job (principe « gratuit et planifié d'abord »). Les plafonds\nde la marque (`budget` du profil) s'appliquent toujours ; ce bloc ne peut que\nles resserrer. Tout dépassement prévu arrête le job en `BLOCKED_BY_GATE` avec\nl'action `APPROVE_SPEND`, jamais une dépense silencieuse.\n",
+      "description": "Job cost guardrails (\"free and scheduled first\" principle). The brand caps\n(profile `budget`) always apply; this block can only\ntighten them. Any expected overrun stops the job in `BLOCKED_BY_GATE` with\nthe `APPROVE_SPEND` action, never a silent spend.\n",
       "additionalProperties": false,
       "properties": {
         "reuse_assets_first": {
           "type": "boolean",
           "default": true,
-          "description": "Chercher un asset réutilisable dans R2 (même marque uniquement) avant toute génération."
+          "description": "Look for a reusable asset in R2 (same brand only) before any generation."
         },
         "allow_paid_generation": {
           "type": "boolean",
           "default": false,
-          "description": "Autorise Gemini / ElevenLabs au-delà du quota gratuit de la marque. `false` → gate si le quota gratuit est épuisé."
+          "description": "Allows Gemini / ElevenLabs beyond the brand's free quota. `false` means a gate when the free quota is exhausted."
         },
         "max_job_cost_eur": {
           "type": "number",
           "minimum": 0,
-          "description": "Plafond pour ce job. 0 = gratuit uniquement."
+          "description": "Cap for this job. 0 = free only."
         },
         "allow_crm_sync": {
           "type": "boolean",
           "default": true,
-          "description": "Ignoré si la marque a `crm.enabled = false`."
+          "description": "Ignored if the brand has `crm.enabled = false`."
         }
       }
     },
@@ -497,7 +497,7 @@
             "conversion",
             "community"
           ],
-          "description": "[HYPOTHÈSE] Seule la valeur `awareness` figurait dans le contrat."
+          "description": "[ASSUMPTION] Only `awareness` appeared in the original contract."
         },
         "topic": {
           "type": "string",
@@ -522,16 +522,16 @@
             "null"
           ],
           "format": "uri",
-          "description": "Lien de destination. Règles :\n- Marque avec `has_website: true` : le domaine doit appartenir à la marque\n  (`website_url` ou `allowed_link_domains`), sinon `BRAND_RULE_VIOLATION`\n  (`CROSS_BRAND_LINK`) : empêche un lien leadlike.fr sur un post Pharmacie Privee.\n  Le serveur complète les UTM manquants (`utm_source=<platform>`,\n  `utm_medium=social`, `utm_campaign`, `utm_content=<job_id>`, `brand_id`).\n  Absent → `website_url` de la marque par défaut.\n- Marque avec `has_website: false` (HalomotPaz) : `null` attendu ; aucun\n  lien web n'est ajouté et aucun avertissement n'est émis.\n"
+          "description": "Destination link. Rules:\n- Brand with `has_website: true`: the domain must belong to the brand\n  (`website_url` or `allowed_link_domains`), otherwise `BRAND_RULE_VIOLATION`\n  (`CROSS_BRAND_LINK`): prevents a leadlike.fr link on a Pharmacie Privee post.\n  The server fills in missing UTMs (`utm_source=<platform>`,\n  `utm_medium=social`, `utm_campaign`, `utm_content=<job_id>`, `brand_id`).\n  If absent, defaults to the brand `website_url`.\n- Brand with `has_website: false` (HalomotPaz): `null` expected; no\n  web link is added and no warning is raised.\n"
         },
         "language": {
           "type": "string",
           "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
-          "description": "Par défaut la `locale` de la marque."
+          "description": "Defaults to the brand `locale`."
         },
         "forbidden_topics": {
           "type": "array",
-          "description": "S'ajoutent (sans les remplacer) aux interdits du profil de marque.",
+          "description": "Added to (never replacing) the brand profile's forbidden topics.",
           "items": {
             "type": "string"
           }
@@ -555,7 +555,7 @@
     },
     "VideoGenerationRequest": {
       "type": "object",
-      "description": "Demande de production vidéo, exécutée dans le studio Claude (jamais dans le Worker).",
+      "description": "Video production request, executed in the Claude studio (never in the Worker).",
       "additionalProperties": false,
       "required": [
         "enabled"
@@ -607,26 +607,26 @@
         "ai_voice_disclosure": {
           "type": "boolean",
           "default": true,
-          "description": "Ajoute la mention « voix générée par IA » dans la description (requis pour les épisodes de podcast, recommandé partout)."
+          "description": "Adds an \"AI-generated voice\" notice to the description (required for podcast episodes, recommended everywhere)."
         },
         "script": {
           "type": [
             "string",
             "null"
           ],
-          "description": "Texte à lire. Si null, l'agent rédige le script à partir du brief (soumis aux mêmes contrôles de marque)."
+          "description": "Text to read. If null, the agent writes the script from the brief (subject to the same brand checks)."
         },
         "locale": {
           "type": "string",
-          "description": "Par défaut `content_brief.language` ; choisit la voix de la marque pour cette langue."
+          "description": "Defaults to `content_brief.language`; picks the brand voice for that language."
         },
         "voice_id_override": {
           "type": [
             "string",
             "null"
           ],
-          "description": "Doit être une voix déclarée dans `voice_engine` de la marque",
-          "sinon 422.": null
+          "description": "Must be a voice declared in the brand `voice_engine`",
+          "otherwise 422.": null
         },
         "max_duration_seconds": {
           "type": "integer",
@@ -669,7 +669,7 @@
             "final_asset",
             "logo"
           ],
-          "description": "`final_asset` = à publier tel quel ; `reference_*` = guide pour le studio de génération."
+          "description": "`final_asset` = publish as is; `reference_*` = guidance for the generation studio."
         },
         "aspect_ratio": {
           "$ref": "#/$defs/AspectRatio"
@@ -681,11 +681,11 @@
         "storage_key": {
           "type": "string",
           "pattern": "^brd_[a-z0-9_]{3,64}/",
-          "description": "Clé R2. Doit commencer par le `brand_id` du job, sinon `CROSS_BRAND_ASSET`."
+          "description": "R2 key. Must start with the job `brand_id`, otherwise `CROSS_BRAND_ASSET`."
         },
         "generated_by": {
           "type": "object",
-          "description": "Traçabilité d'un asset produit par le studio Claude (aucune génération dans le Worker).",
+          "description": "Provenance of an asset produced by the Claude studio (no generation in the Worker).",
           "properties": {
             "studio": {
               "type": "string",
@@ -718,7 +718,7 @@
             },
             "provider_plan": {
               "type": "string",
-              "description": "Plan du fournisseur au moment de la génération (ex. ElevenLabs `free`, `starter`). Un audio généré en `free` reste non commercial même après passage à un plan payant."
+              "description": "Provider plan at generation time (e.g. ElevenLabs `free`, `starter`). Audio generated on `free` stays non-commercial even after upgrading to a paid plan."
             }
           }
         }
@@ -744,7 +744,7 @@
         "enabled": {
           "type": "boolean",
           "default": false,
-          "description": "Demande de production d'images. Le Worker n'appelle aucun générateur : sans\n`final_asset` image fourni, il renvoie `NEEDS_INPUT` + `PRODUCE_MEDIA` avec le\nplan (prompts construits depuis la marque). Le studio réutilise d'abord un\nasset R2 de la marque si `cost_policy.reuse_assets_first`.\n"
+          "description": "Image production request. The Worker calls no generator: without a provided\n`final_asset` image, it returns `NEEDS_INPUT` + `PRODUCE_MEDIA` with the\nplan (prompts built from the brand). The studio first reuses a\nbrand R2 asset if `cost_policy.reuse_assets_first`.\n"
         },
         "generator": {
           "type": "string",
@@ -771,7 +771,7 @@
             "string",
             "null"
           ],
-          "description": "Surcharge ponctuelle de la direction artistique ; ne peut pas lever un interdit de la marque."
+          "description": "One-off art direction override; cannot lift a brand prohibition."
         }
       }
     },
@@ -855,7 +855,7 @@
     },
     "CostImpact": {
       "type": "object",
-      "description": "Rubrique « Cost & Free-Tier Impact » du rapport.",
+      "description": "The report's \"Cost & Free-Tier Impact\" section.",
       "properties": {
         "currency": {
           "type": "string",
@@ -877,7 +877,7 @@
         },
         "reused_asset_ids": {
           "type": "array",
-          "description": "Assets R2 réutilisés au lieu d'une génération.",
+          "description": "R2 assets reused instead of a generation.",
           "items": {
             "type": "string"
           }
@@ -961,11 +961,11 @@
         },
         "external_post_id": {
           "type": "string",
-          "description": "ID du post côté plateforme (Facebook planifié natif, ou post publié)."
+          "description": "Platform-side post ID (native scheduled Facebook post, or published post)."
         },
         "external_container_id": {
           "type": "string",
-          "description": "ID du conteneur média Instagram. **[HYPOTHÈSE]** Pour un job planifié, il\nn'est créé qu'au moment de la publication (voir GAPS.md : les conteneurs\nexpirent) ; il est donc absent tant que le canal est `SCHEDULED`.\n"
+          "description": "Instagram media container ID. **[ASSUMPTION]** For a scheduled job it is\nonly created at publish time (see GAPS.md: containers\nexpire), so it is absent while the channel is `SCHEDULED`.\n"
         },
         "permalink": {
           "type": "string",
@@ -1011,7 +1011,7 @@
               },
               "missing": {
                 "type": "array",
-                "description": "Noms des secrets absents (jamais de valeur).",
+                "description": "Names of missing secrets (never values).",
                 "items": {
                   "type": "string",
                   "pattern": "^[A-Z0-9_]+__[A-Z0-9_]+$"
@@ -1070,7 +1070,7 @@
         },
         "field": {
           "type": "string",
-          "description": "Chemin JSON du champ concerné."
+          "description": "JSON path of the affected field."
         },
         "channel": {
           "$ref": "#/$defs/Platform"
@@ -1129,7 +1129,7 @@
         },
         "visual_ids": {
           "type": "array",
-          "description": "[HYPOTHÈSE] Visuels rattachés à ce canal (absent du contrat).",
+          "description": "[ASSUMPTION] Visuals attached to this channel (not in the original contract).",
           "items": {
             "type": "string"
           }
@@ -1141,7 +1141,7 @@
       "properties": {
         "by_channel": {
           "type": "object",
-          "description": "Clé = plateforme. **[HYPOTHÈSE / LIMITE]** Indexer par plateforme empêche\ndeux comptes de la même plateforme dans un job ; préférer `account_id`\ncomme clé en v1.1.\n",
+          "description": "Key = platform. **[ASSUMPTION / LIMITATION]** Keying by platform prevents\ntwo accounts of the same platform in one job; prefer `account_id`\nas the key in v1.1.\n",
           "propertyNames": {
             "$ref": "#/$defs/Platform"
           },
@@ -1163,7 +1163,7 @@
         },
         "visual_plan": {
           "type": "array",
-          "description": "Images à produire dans le studio Claude (jamais par le Worker), prompts construits depuis `gemini_visual_identity` et le brand kit de la marque.",
+          "description": "Images to produce in the Claude studio (never by the Worker), with prompts built from `gemini_visual_identity` and the brand kit.",
           "items": {
             "type": "object",
             "required": [
@@ -1188,7 +1188,7 @@
             "object",
             "null"
           ],
-          "description": "Vidéo à produire dans le studio Claude.",
+          "description": "Video to produce in the Claude studio.",
           "properties": {
             "aspect_ratio": {
               "type": "string"
@@ -1206,7 +1206,7 @@
             "object",
             "null"
           ],
-          "description": "Voix ElevenLabs à produire dans le studio Claude.",
+          "description": "ElevenLabs voice to produce in the Claude studio.",
           "properties": {
             "voice_id": {
               "type": "string"
@@ -1229,7 +1229,7 @@
         "tracking_url": {
           "type": "string",
           "format": "uri",
-          "description": "[HYPOTHÈSE] URL du CTA avec UTM et brand_id, utilisée pour l'attribution Salesforce."
+          "description": "[ASSUMPTION] CTA URL with UTM and brand_id, used for Salesforce attribution."
         }
       }
     },
@@ -1253,7 +1253,7 @@
         },
         "model": {
           "type": "string",
-          "description": "[HYPOTHÈSE] Version exacte du modèle Gemini utilisé."
+          "description": "[ASSUMPTION] Exact Gemini model version used."
         },
         "prompt_used": {
           "type": "string"
@@ -1268,13 +1268,13 @@
         "storage_key": {
           "type": "string",
           "pattern": "^brd_[a-z0-9_]{3,64}/job_[0-9A-HJKMNP-TV-Z]{26}/",
-          "description": "Clé R2 cloisonnée `{brand_id}/{job_id}/...`."
+          "description": "Isolated R2 key `{brand_id}/{job_id}/...`."
         },
         "brand_match_score": {
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Score de conformité visuelle ; méthode de calcul à définir (voir GAPS.md)."
+          "description": "Visual compliance score; computation method to be defined (see GAPS.md)."
         }
       }
     },
@@ -1324,7 +1324,7 @@
         "storage_key": {
           "type": "string",
           "pattern": "^brd_[a-z0-9_]{3,64}/job_[0-9A-HJKMNP-TV-Z]{26}/",
-          "description": "Clé R2, toujours préfixée par brand_id puis job_id."
+          "description": "R2 key, always prefixed by brand_id then job_id."
         }
       }
     },
@@ -1366,7 +1366,7 @@
         "expires_at": {
           "type": "string",
           "format": "date-time",
-          "description": "[HYPOTHÈSE] Au-delà, le job passe en FAILED (ex. créneau planifié dépassé)."
+          "description": "[ASSUMPTION] After this, the job moves to FAILED (e.g. scheduled slot missed)."
         }
       }
     },
@@ -1378,7 +1378,7 @@
         },
         "dry_run_enforced": {
           "type": "boolean",
-          "description": "Vrai quand le serveur n'a aucun adaptateur de publication actif ; `status` décrit alors ce que l'exécution réelle renverrait à cette étape."
+          "description": "True when the server has no active publishing adapter; `status` then describes what a real run would return at this step."
         },
         "policy_version": {
           "type": "string",
@@ -1423,7 +1423,7 @@
             "override",
             "abort"
           ],
-          "description": "- `approve` : valide le contenu tel que généré (porte d'approbation humaine).\n- `revise` : fournit un `brief_patch` ; le contenu est régénéré puis recontrôlé.\n- `override` : dérogation explicite à une violation ; exige le scope `jobs:override` et `reason`.\n- `abort` : passe le job en `CANCELLED`.\n"
+          "description": "- `approve`: accepts the content as generated (human approval gate).\n- `revise`: provides a `brief_patch`; content is regenerated and checked again.\n- `override`: explicit exception to a violation; requires the `jobs:override` scope and `reason`.\n- `abort`: moves the job to `CANCELLED`.\n"
         },
         "actor": {
           "type": "object",
@@ -1433,7 +1433,7 @@
           "properties": {
             "user_id": {
               "type": "string",
-              "description": "Humain qui prend la décision (audité)."
+              "description": "Human making the decision (audited)."
             },
             "display_name": {
               "type": "string"
@@ -1445,11 +1445,11 @@
           "maxLength": 1000
         },
         "brief_patch": {
-          "description": "JSON Merge Patch appliqué à `content_brief`.",
+          "description": "JSON Merge Patch applied to `content_brief`.",
           "type": "object"
         },
         "execution_patch": {
-          "description": "Ex. nouveau `scheduled_at` si le créneau initial est passé.",
+          "description": "E.g. a new `scheduled_at` if the original slot has passed.",
           "type": "object"
         }
       },
@@ -1543,7 +1543,7 @@
           "type": "string"
         },
         "shared_rules": {
-          "description": "Règles héritées par toutes les marques (conformité groupe, interdits légaux).",
+          "description": "Rules inherited by all brands (group compliance, legal prohibitions).",
           "$ref": "#/$defs/ComplianceRules"
         }
       }
@@ -1583,7 +1583,7 @@
     },
     "BrandBatchCreate": {
       "type": "object",
-      "description": "Corps de `POST /entities/{entity_id}/brands`, au format fourni par Maxime\n(création d'une ou plusieurs marques en un appel). `entity_id` dans le corps\nest toléré mais doit être égal au paramètre de chemin, sinon 400.\n**[HYPOTHÈSE]** Traitement atomique : si une marque est invalide, aucune n'est créée.\n",
+      "description": "Body of `POST /entities/{entity_id}/brands`, in the format from the original contract\n(creates one or more brands in one call). `entity_id` in the body\nis tolerated but must equal the path parameter, otherwise 400.\n**[ASSUMPTION]** Atomic: if one brand is invalid, none is created.\n",
       "additionalProperties": false,
       "required": [
         "brands"
@@ -1604,7 +1604,7 @@
     },
     "BrandProfileCreate": {
       "type": "object",
-      "description": "Profil de marque. Structure de base reprise de l'exemple de Maxime\n(`locale`, `voice`, `gemini_visual_identity`, `publishing_rules`) ; les champs\nmarqués **[HYPOTHÈSE]** sont des ajouts proposés.\n",
+      "description": "Brand profile. Base structure taken from the original contract example\n(`locale`, `voice`, `gemini_visual_identity`, `publishing_rules`); fields\nmarked **[ASSUMPTION]** are proposed additions.\n",
       "additionalProperties": false,
       "required": [
         "brand_id",
@@ -1634,11 +1634,11 @@
             "editorial_blog",
             "ecommerce"
           ],
-          "description": "[HYPOTHÈSE] Typologie utilisée pour choisir les gabarits de contenu."
+          "description": "[ASSUMPTION] Type used to pick content templates."
         },
         "has_website": {
           "type": "boolean",
-          "description": "`false` pour HalomotPaz (site reporté). Une marque sans site n'a aucune\ndépendance à un lien de destination ni au suivi UTM/CRM web.\n"
+          "description": "`false` for HalomotPaz (site postponed). A brand without a site has no\ndependency on a destination link or on web UTM/CRM tracking.\n"
         },
         "website_url": {
           "type": [
@@ -1649,7 +1649,7 @@
         },
         "allowed_link_domains": {
           "type": "array",
-          "description": "[HYPOTHÈSE] Domaines de liens autorisés en plus de `website_url` (landing pages, sous-domaines).",
+          "description": "[ASSUMPTION] Link domains allowed besides `website_url` (landing pages, subdomains).",
           "items": {
             "type": "string"
           }
@@ -1657,11 +1657,11 @@
         "locale": {
           "type": "string",
           "pattern": "^[a-z]{2}(-[A-Z]{2})?$",
-          "description": "Langue/marché principal (BCP 47), ex. `fr-FR`, `he-IL`, `en-IL`."
+          "description": "Main language/market (BCP 47), e.g. `fr-FR`, `he-IL`, `en-IL`."
         },
         "secondary_locales": {
           "type": "array",
-          "description": "[HYPOTHÈSE] Langues autorisées en plus (ex. en-IL pour leadlike.co.il). Une langue absente de cette liste est refusée (INVALID_PAYLOAD).",
+          "description": "[ASSUMPTION] Additional allowed languages (e.g. en-IL for leadlike.co.il). A language missing from this list is rejected (INVALID_PAYLOAD).",
           "items": {
             "type": "string",
             "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
@@ -1675,11 +1675,11 @@
             "auto"
           ],
           "default": "auto",
-          "description": "[HYPOTHÈSE] `rtl` pour l'hébreu : impacte la mise en page des visuels avec texte."
+          "description": "[ASSUMPTION] `rtl` for Hebrew: affects the layout of visuals with text."
         },
         "target_audiences": {
           "type": "array",
-          "description": "[HYPOTHÈSE]",
+          "description": "[ASSUMPTION]",
           "items": {
             "type": "object",
             "properties": {
@@ -1708,7 +1708,7 @@
             },
             "forbidden_terms": {
               "type": "array",
-              "description": "Termes refusés dans le texte généré ET dans le brief (violation → BLOCKED_BY_GATE).",
+              "description": "Terms rejected in generated text AND in the brief (a violation means BLOCKED_BY_GATE).",
               "items": {
                 "type": "string"
               }
@@ -1723,7 +1723,7 @@
               "items": {
                 "type": "string"
               },
-              "description": "[HYPOTHÈSE]"
+              "description": "[ASSUMPTION]"
             },
             "address_form": {
               "type": "string",
@@ -1732,7 +1732,7 @@
                 "vous",
                 "neutral"
               ],
-              "description": "[HYPOTHÈSE] Tutoiement / vouvoiement."
+              "description": "[ASSUMPTION] Informal / formal form of address."
             },
             "emoji_policy": {
               "type": "string",
@@ -1741,14 +1741,14 @@
                 "sparing",
                 "free"
               ],
-              "description": "[HYPOTHÈSE]"
+              "description": "[ASSUMPTION]"
             },
             "guidelines": {
               "type": "array",
               "items": {
                 "type": "string"
               },
-              "description": "[HYPOTHÈSE] Consignes libres (« à faire / à éviter »)."
+              "description": "[ASSUMPTION] Free-form guidance (do / avoid)."
             }
           }
         },
@@ -1762,7 +1762,7 @@
           "properties": {
             "style": {
               "type": "string",
-              "description": "Direction artistique injectée dans chaque prompt Gemini."
+              "description": "Art direction injected into every Gemini prompt."
             },
             "palette": {
               "type": "array",
@@ -1774,26 +1774,26 @@
             },
             "avoid_in_images": {
               "type": "array",
-              "description": "Éléments injectés en négatif dans le prompt et contrôlés à la revue du visuel.",
+              "description": "Elements injected as negatives into the prompt and checked at visual review.",
               "items": {
                 "type": "string"
               }
             },
             "aspect_ratios": {
               "type": "array",
-              "description": "Ratios par défaut de la marque (repris de `visual_engine.aspect_ratios`).",
+              "description": "Brand default ratios (taken from `visual_engine.aspect_ratios`).",
               "items": {
                 "$ref": "#/$defs/AspectRatio"
               }
             },
             "model": {
               "type": "string",
-              "description": "[HYPOTHÈSE] Modèle Gemini épinglé pour la reproductibilité."
+              "description": "[ASSUMPTION] Gemini model pinned for reproducibility."
             },
             "allow_text_in_images": {
               "type": "boolean",
               "default": false,
-              "description": "[HYPOTHÈSE]"
+              "description": "[ASSUMPTION]"
             },
             "reference_asset_urls": {
               "type": "array",
@@ -1801,14 +1801,14 @@
                 "type": "string",
                 "format": "uri"
               },
-              "description": "[HYPOTHÈSE] Logo, visuels de référence."
+              "description": "[ASSUMPTION] Logo, reference visuals."
             },
             "min_brand_match_score": {
               "type": "number",
               "minimum": 0,
               "maximum": 1,
               "default": 0.85,
-              "description": "[HYPOTHÈSE] En dessous : régénération, puis BLOCKED_BY_GATE."
+              "description": "[ASSUMPTION] Below this: regeneration, then BLOCKED_BY_GATE."
             }
           }
         },
@@ -1830,11 +1830,11 @@
             "compliance_strict_mode": {
               "type": "boolean",
               "default": false,
-              "description": "Active la porte de conformité renforcée : tout doute sur une allégation\n(santé, finance, résultat garanti) produit `BLOCKED_BY_GATE`, jamais une\npublication. Implique `require_human_approval: true` (sinon 400).\n"
+              "description": "Enables the strict compliance gate: any doubt about a claim\n(health, finance, guaranteed result) produces `BLOCKED_BY_GATE`, never a\npublication. Implies `require_human_approval: true` (otherwise 400).\n"
             },
             "working_days": {
               "type": "array",
-              "description": "[HYPOTHÈSE] Jours ouvrés de la marque (ex. dimanche–jeudi en Israël).",
+              "description": "[ASSUMPTION] Brand working days (e.g. Sunday to Thursday in Israel).",
               "items": {
                 "type": "string",
                 "enum": [
@@ -1850,7 +1850,7 @@
             },
             "publishing_windows": {
               "type": "array",
-              "description": "[HYPOTHÈSE] Créneaux autorisés, dans `timezone`.",
+              "description": "[ASSUMPTION] Allowed slots, in `timezone`.",
               "items": {
                 "type": "object",
                 "required": [
@@ -1887,7 +1887,7 @@
             },
             "blackout_periods": {
               "type": "array",
-              "description": "[HYPOTHÈSE] Périodes sans publication (fêtes, shabbat, crises).",
+              "description": "[ASSUMPTION] No-publishing periods (holidays, Shabbat, crises).",
               "items": {
                 "type": "object",
                 "properties": {
@@ -1896,7 +1896,7 @@
                   },
                   "rrule": {
                     "type": "string",
-                    "description": "Règle de récurrence RFC 5545."
+                    "description": "RFC 5545 recurrence rule."
                   },
                   "start": {
                     "type": "string",
@@ -1912,25 +1912,25 @@
             "max_posts_per_day_per_channel": {
               "type": "integer",
               "minimum": 1,
-              "description": "[HYPOTHÈSE]"
+              "description": "[ASSUMPTION]"
             },
             "min_interval_minutes": {
               "type": "integer",
               "minimum": 0,
-              "description": "[HYPOTHÈSE]"
+              "description": "[ASSUMPTION]"
             },
             "approvers": {
               "type": "array",
               "items": {
                 "type": "string"
               },
-              "description": "[HYPOTHÈSE] Humains habilités à approuver / déroger."
+              "description": "[ASSUMPTION] Humans allowed to approve / override."
             }
           }
         },
         "storage": {
           "type": "object",
-          "description": "Stockage cloisonné par marque. Le préfixe est **imposé par le serveur** et\nvaut toujours `{brand_id}/` (une valeur différente est refusée) : chemin\nfinal `r2://social-media-assets/{brand_id}/{job_id}/{asset}`.\n",
+          "description": "Per-brand isolated storage. The prefix is **enforced by the server** and\nis always `{brand_id}/` (any other value is rejected): final path\n`r2://social-media-assets/{brand_id}/{job_id}/{asset}`.\n",
           "properties": {
             "provider": {
               "type": "string",
@@ -1947,7 +1947,7 @@
         },
         "media_studio": {
           "type": "object",
-          "description": "Où et comment les médias de la marque sont produits. Toujours hors du Worker,\ndans le studio Claude du projet, avec le brand kit de la marque.\n",
+          "description": "Where and how the brand's media are produced. Always outside the Worker,\nin the project's Claude studio, with the brand kit.\n",
           "additionalProperties": false,
           "properties": {
             "provider": {
@@ -1962,7 +1962,7 @@
                 "string",
                 "null"
               ],
-              "description": "Brand kit ElevenLabs de la marque (créé une fois, puis réutilisé pour chaque génération). `null` tant qu'il n'existe pas."
+              "description": "The brand's ElevenLabs brand kit (created once, then reused for every generation). `null` until it exists."
             },
             "image_generator": {
               "type": "string",
@@ -1971,7 +1971,7 @@
                 "elevenlabs"
               ],
               "default": "gemini",
-              "description": "`gemini` par défaut : clé gratuite Google AI Studio, sans compte de facturation\nlié (dépassement de quota → erreur 429, jamais de facture). `elevenlabs` en\nsecours, sur crédits ElevenLabs.\n"
+              "description": "`gemini` by default: free Google AI Studio key, with no billing account\nlinked (quota overrun gives a 429 error, never a bill). `elevenlabs` as\nfallback, on ElevenLabs credits.\n"
             },
             "video_enabled": {
               "type": "boolean",
@@ -1981,7 +1981,7 @@
         },
         "voice_engine": {
           "type": "object",
-          "description": "Voix off ElevenLabs par marque et par langue (utilisée par le studio Claude, pas par le Worker).",
+          "description": "ElevenLabs voice-over per brand and per language (used by the Claude studio, not by the Worker).",
           "additionalProperties": false,
           "required": [
             "provider",
@@ -1999,7 +1999,7 @@
             },
             "voices": {
               "type": "array",
-              "description": "[HYPOTHÈSE] Une voix par locale (fr, he, en). Le contrat ne prévoyait qu'un `voice_id` unique.",
+              "description": "[ASSUMPTION] One voice per locale (fr, he, en). The contract only had a single `voice_id`.",
               "items": {
                 "type": "object",
                 "required": [
@@ -2012,14 +2012,14 @@
                   },
                   "voice_id": {
                     "type": "string",
-                    "description": "Identifiant de voix ElevenLabs réel (jamais inventé)."
+                    "description": "Real ElevenLabs voice ID (never invented)."
                   }
                 }
               }
             },
             "voice_id": {
               "type": "string",
-              "description": "Voix par défaut (forme de l'exemple HalomotPaz)."
+              "description": "Default voice (shape of the HalomotPaz example)."
             },
             "model_id": {
               "type": "string",
@@ -2054,7 +2054,7 @@
         },
         "crm": {
           "type": "object",
-          "description": "Rattachement Salesforce de la marque (source de vérité dans Git, pas dans chaque requête).",
+          "description": "Brand Salesforce binding (source of truth in Git, not in each request).",
           "additionalProperties": false,
           "properties": {
             "provider": {
@@ -2069,7 +2069,7 @@
             },
             "brand_code": {
               "type": "string",
-              "description": "Valeur écrite dans le champ marque du Lead (ex. `LEADLIKE_FR`)."
+              "description": "Value written to the Lead brand field (e.g. `LEADLIKE_FR`)."
             },
             "brand_field_api_name": {
               "type": "string",
@@ -2105,13 +2105,13 @@
                 "dedicated_record_type",
                 "dedicated_business_unit"
               ],
-              "description": "[HYPOTHÈSE] `dedicated_*` requis pour Pharmacie Privee (consentements et données santé séparés)."
+              "description": "[ASSUMPTION] `dedicated_*` required for Pharmacie Privee (separate consents and health data)."
             }
           }
         },
         "email": {
           "type": "object",
-          "description": "Boîte(s) Google Workspace de la marque.",
+          "description": "Brand Google Workspace mailbox(es).",
           "additionalProperties": false,
           "properties": {
             "provider": {
@@ -2123,16 +2123,16 @@
             "sender_alias": {
               "type": "string",
               "format": "email",
-              "description": "Adresse réelle à renseigner dans la configuration privée (secrets ou KV), jamais dans ce dépôt public."
+              "description": "Real address goes in private configuration (secrets or KV), never in this public repository."
             },
             "verification_mailbox": {
               "type": "string",
               "format": "email",
-              "description": "Boîte lue par un humain pour les e-mails de vérification des comptes sociaux."
+              "description": "Mailbox read by a human for social account verification emails."
             },
             "human_operators": {
               "type": "array",
-              "description": "Opérateurs SSO notifiés lors d'un BLOCKED_BY_GATE de vérification.",
+              "description": "SSO operators notified on a verification BLOCKED_BY_GATE.",
               "items": {
                 "type": "string",
                 "format": "email"
@@ -2142,7 +2142,7 @@
         },
         "budget": {
           "type": "object",
-          "description": "Plafonds mensuels de la marque, fixés par l'architecte. Au-delà : `BLOCKED_BY_GATE`\n(`APPROVE_SPEND`). Valeurs par défaut = gratuit uniquement.\n",
+          "description": "Brand monthly caps, set by the architect. Beyond them: `BLOCKED_BY_GATE`\n(`APPROVE_SPEND`). Defaults = free only.\n",
           "additionalProperties": false,
           "properties": {
             "monthly_cost_cap_eur": {
@@ -2161,7 +2161,7 @@
             "soundcloud_upload_minutes_cap": {
               "type": "integer",
               "minimum": 0,
-              "description": "Limite du plan gratuit SoundCloud (≈ 120 min selon Maxime, à vérifier)."
+              "description": "SoundCloud free plan limit (about 120 min, to be verified)."
             },
             "alert_threshold_pct": {
               "type": "integer",
@@ -2176,7 +2176,7 @@
         },
         "allowed_platforms": {
           "type": "array",
-          "description": "[HYPOTHÈSE] Plateformes sur lesquelles la marque peut publier.",
+          "description": "[ASSUMPTION] Platforms the brand may publish to.",
           "items": {
             "$ref": "#/$defs/Platform"
           }
@@ -2188,11 +2188,11 @@
         "commercial_use": {
           "type": "boolean",
           "default": true,
-          "description": "Vrai si les publications de la marque sont commerciales (promotion, acquisition,\nmonétisation). Un média ElevenLabs produit sur un plan gratuit est interdit pour\nune marque commerciale (pas de droit d'usage commercial) → `BLOCKED_BY_GATE`.\n"
+          "description": "True if the brand's posts are commercial (promotion, acquisition,\nmonetization). ElevenLabs media produced on a free plan is forbidden for\na commercial brand (no commercial usage right): `BLOCKED_BY_GATE`.\n"
         },
         "to_confirm": {
           "type": "array",
-          "description": "[HYPOTHÈSE] Champs volontairement provisoires en attente d'une décision métier. Tant que la liste n'est pas vide, la marque est créée en `status: draft` et ne peut pas publier.",
+          "description": "[ASSUMPTION] Fields intentionally provisional pending a business decision. While the list is not empty, the brand is created with `status: draft` and cannot publish.",
           "items": {
             "type": "string"
           }
@@ -2214,7 +2214,7 @@
             "required": [
               "website_url"
             ],
-            "description": "`website_url: null` est admis tant que l'URL est en attente (la marque reste alors en `draft` via `to_confirm`)."
+            "description": "`website_url: null` is allowed while the URL is pending (the brand then stays in `draft` via `to_confirm`)."
           }
         },
         {
@@ -2317,7 +2317,7 @@
             "properties": {
               "pattern": {
                 "type": "string",
-                "description": "Expression régulière ou formulation type."
+                "description": "Regular expression or typical wording."
               },
               "reason": {
                 "type": "string"
@@ -2375,12 +2375,12 @@
         },
         "native_account_id": {
           "type": "string",
-          "description": "ID natif si déjà connu (sinon choisi par l'humain pendant le consentement OAuth)."
+          "description": "Native ID if already known (otherwise picked by the human during OAuth consent)."
         },
         "contact_email": {
           "type": "string",
           "format": "email",
-          "description": "Adresse Google Workspace de la marque qui recevra un éventuel code de\nvérification. Par défaut `email.verification_mailbox` du profil de marque.\nLe code est lu et soumis par un humain.\n"
+          "description": "Brand Google Workspace address that will receive any verification\ncode. Defaults to the brand profile `email.verification_mailbox`.\nThe code is read and submitted by a human.\n"
         },
         "redirect_after_consent": {
           "type": "string",
@@ -2446,7 +2446,7 @@
             "null"
           ],
           "format": "uri",
-          "description": "URL OAuth officielle à ouvrir par un humain habilité."
+          "description": "Official OAuth URL to be opened by an authorized human."
         },
         "authorization_expires_at": {
           "type": [
@@ -2483,7 +2483,7 @@
         },
         "connection": {
           "type": "object",
-          "description": "Voie d'accès directe à la plateforme (aucun intermédiaire tiers).",
+          "description": "Direct access path to the platform (no third-party intermediary).",
           "properties": {
             "method": {
               "type": "string",
@@ -2491,19 +2491,19 @@
                 "direct_api",
                 "official_mcp"
               ],
-              "description": "`direct_api` : voie de publication organique (Graph API Pages, Instagram API,\nYouTube Data API), via un adaptateur léger dans le Worker Cloudflare.\n`official_mcp` : réservé à l'administration, au diagnostic et aux publicités\nvia un serveur MCP publié par l'éditeur (ex. Meta `mcp.facebook.com/devtools`,\n`mcp.facebook.com/ads`), en OAuth au moindre privilège (lecture seule par défaut).\nCes MCP ne servent pas à la publication organique.\n"
+              "description": "`direct_api`: organic publishing path (Graph API Pages, Instagram API,\nYouTube Data API), through a thin adapter in the Cloudflare Worker.\n`official_mcp`: reserved for administration, diagnostics and ads\nthrough an MCP server published by the vendor (e.g. Meta `mcp.facebook.com/devtools`,\n`mcp.facebook.com/ads`), with least-privilege OAuth (read-only by default).\nThese MCP servers are not used for organic publishing.\n"
             },
             "app_owner": {
               "type": "string",
-              "description": "Propriétaire de l'app OAuth (app Meta Developer, projet Google Cloud). Doit être l'architecte ou son entité contractuelle."
+              "description": "OAuth app owner (Meta Developer app, Google Cloud project). Must be the architect or their contracting entity."
             },
             "api_version": {
               "type": "string",
               "examples": [
                 "v24.0"
               ],
-              "description": "Version d'API épinglée",
-              "montée de version volontaire.": null
+              "description": "Pinned API version",
+              "upgraded deliberately.": null
             },
             "token_type": {
               "type": "string",
@@ -2520,7 +2520,7 @@
                 "cloudflare_secret",
                 "encrypted_kv"
               ],
-              "description": "Les jetons ne transitent jamais dans les réponses de l'API."
+              "description": "Tokens never appear in API responses."
             },
             "scopes_granted": {
               "type": "array",
@@ -2532,7 +2532,7 @@
         },
         "publishing_quota": {
           "type": "object",
-          "description": "Quota de publication côté plateforme, **lu à la source à chaque vérification**\net jamais codé en dur (Instagram : `GET /{ig-user-id}/content_publishing_limit`,\nchamp `config.quota_total` sur 24 h glissantes ; un carrousel compte pour une\npublication ; YouTube : unités de quota journalières). Les messages de cadrage\ncitent 100 puis 50 publications par 24 h : seule la valeur renvoyée par l'API fait foi. Le serveur\nrefuse ou décale un job qui le dépasserait, plutôt que de laisser la plateforme rejeter.\n",
+          "description": "Platform-side publishing quota, **read at the source on every check**\nand never hard-coded (Instagram: `GET /{ig-user-id}/content_publishing_limit`,\nfield `config.quota_total` over a rolling 24 h; a carousel counts as one\npost; YouTube: daily quota units). Scoping notes\nmention 100 and later 50 posts per 24 h: only the value returned by the API counts. The server\nrejects or shifts a job that would exceed it, rather than letting the platform reject it.\n",
           "properties": {
             "window": {
               "type": "string",
@@ -2582,7 +2582,7 @@
           "required": [
             "user_id"
           ],
-          "description": "Humain qui a reçu et saisi le code.",
+          "description": "Human who received and entered the code.",
           "properties": {
             "user_id": {
               "type": "string"
@@ -2593,7 +2593,7 @@
     },
     "ErrorCode": {
       "type": "string",
-      "description": "Voir le catalogue dans GAPS.md / la description de chaque code.",
+      "description": "See the catalogue in GAPS.md / each code's description.",
       "enum": [
         "INVALID_PAYLOAD",
         "UNAUTHENTICATED",

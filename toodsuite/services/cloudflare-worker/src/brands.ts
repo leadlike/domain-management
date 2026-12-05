@@ -1,4 +1,4 @@
-// Registre des marques, embarqué au build depuis brands/*.json (source de vérité : Git).
+// Brand registry, bundled at build time from brands/*.json (source of truth: Git).
 import halomotpaz from '../../../brands/halomotpaz.json';
 import jerusalaime from '../../../brands/jerusalaime.json';
 import leadlikeCoIl from '../../../brands/leadlike-co-il.json';
@@ -8,7 +8,7 @@ import pharmaciePrivee from '../../../brands/pharmacie-privee.json';
 import webschoolOrgIl from '../../../brands/webschool-org-il.json';
 import type { BrandProfile } from './types';
 
-/** Entité → marques. À déplacer dans un fichier versionné quand il y aura plus d'une entité. */
+/** Entity → brands. Move to a versioned file once there is more than one entity. */
 export const ENTITIES: Record<string, string[]> = {
   ent_multi_brands_core: [
     'brd_leadlike_fr', 'brd_leadlike_co_il', 'brd_metaktech_co_il', 'brd_webschool_org_il',
@@ -24,7 +24,7 @@ export function entityOf(brandId: string): string | undefined {
   return Object.entries(ENTITIES).find(([, ids]) => ids.includes(brandId))?.[0];
 }
 
-/** Une marque avec des champs `to_confirm` est en brouillon et ne peut pas publier. */
+/** A brand with `to_confirm` fields is a draft and cannot publish. */
 export function brandStatus(b: BrandProfile): 'draft' | 'active' {
   return b.to_confirm && b.to_confirm.length > 0 ? 'draft' : 'active';
 }

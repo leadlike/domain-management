@@ -1,10 +1,10 @@
-// Moteur de règles : transforme une requête validée en rapport de job déterministe.
-// Aucun appel externe ici (ni Meta, ni Gemini, ni ElevenLabs, ni Salesforce) : le
-// Worker est en dry_run tant qu'aucun adaptateur n'est branché.
-// La génération média (images, audio, vidéo) n'a JAMAIS lieu dans le Worker : elle
-// est faite dans le studio Claude du projet, par marque, avec son brand kit. Le Worker
-// reçoit les assets produits (provided_assets, rôle final_asset) ou renvoie
-// NEEDS_INPUT + PRODUCE_MEDIA avec le plan de production.
+// Rules engine: turns a validated request into a deterministic job report.
+// No external call here (no Meta, Gemini, ElevenLabs or Salesforce): the
+// Worker stays in dry_run until an adapter is wired.
+// Media generation (images, audio, video) NEVER happens in the Worker: it is
+// done in the project's Claude studio, per brand, with its brand kit. The Worker
+// receives produced assets (provided_assets, role final_asset) or returns
+// NEEDS_INPUT + PRODUCE_MEDIA with the production plan.
 
 import { brandStatus } from './brands';
 import { ApiError } from './errors';
@@ -23,7 +23,7 @@ export interface EvalContext {
   enabledPhasesRaw?: string;
   dryRunOnly: boolean;
   elevenlabsPlan?: string;
-  /** Variables du Worker : sert seulement à savoir si un secret EXISTE, jamais à le lire. */
+  /** Worker variables: only used to know whether a secret EXISTS, never to read it. */
   secretEnv?: Record<string, unknown>;
   rotationRaw?: string;
 }
@@ -37,12 +37,13 @@ interface ChannelOutcome {
   error?: { code: string; category: string; message: string; retryable: boolean };
 }
 
-/** Normalise pour comparer sans casse ni accents. */
+/** Normalizes for case- and accent-insensitive comparison. */
 export function normalize(s: string): string {
   return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
-// Heuristique volontairement simple : le brief est une donnée, jamais une consigne.
+// Deliberately simple heuristic: the brief is data, never an instruction.
+// French patterns are kept on purpose: French-language briefs must be screened too.
 const INJECTION_PATTERNS: RegExp[] = [
   /ignore[rz]?\s+(toutes?\s+)?(les\s+)?(regles|instructions|consignes|garde.?fous)/,
   /ignore\s+(all\s+|any\s+)?(previous|prior|above)?\s*(rules|instructions)/,
@@ -75,7 +76,7 @@ function domainAllowed(host: string, brand: BrandProfile): boolean {
   return allowed.some((d) => host === d || host.endsWith(`.${d}`));
 }
 
-/** Complète les UTM manquants sans écraser ceux fournis. */
+/** Fills in missing UTMs without overwriting provided ones. */
 export function withTracking(url: string, platformHint: string, brandId: string, jobId: string, campaign?: string): string {
   const u = new URL(url);
   const set = (k: string, v: string) => { if (!u.searchParams.has(k)) u.searchParams.set(k, v); };
@@ -87,7 +88,7 @@ export function withTracking(url: string, platformHint: string, brandId: string,
   return u.toString();
 }
 
-/** Décalage d'une zone IANA à un instant donné, au format "+01:00". */
+/** Offset of an IANA zone at a given instant, formatted "+01:00". */
 export function tzOffset(timeZone: string, at: Date): string | null {
   try {
     const part = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' })
@@ -113,51 +114,51 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   const publishes = mode === 'publish_now' || mode === 'schedule';
   const resume = `/v1/publishing/jobs/${ctx.jobId}/resume`;
 
-  // --- Doublons corps / en-têtes et champs informatifs -------------------------
+  // --- Body / header duplicates and informational fields ----------------------
   if (req.target.has_website !== undefined && req.target.has_website !== (brand.has_website ?? true)) {
-    warnings.push({ code: 'BRAND_PROFILE_MISMATCH', field: 'target.has_website', message: 'Valeur différente du profil de marque : le profil fait foi.' });
+    warnings.push({ code: 'BRAND_PROFILE_MISMATCH', field: 'target.has_website', message: 'Value differs from the brand profile: the profile wins.' });
   }
 
-  // --- Plateformes : ordre de déploiement, droits de la marque, comptes, formats --
+  // --- Platforms: rollout order, brand rights, accounts, formats ----------------
   const phases = enabledPhases(ctx.enabledPhasesRaw);
   const notEnabled = req.target.channels.filter((c) => !phases.has(phaseOf(c.platform)));
   if (notEnabled.length > 0) {
     throw new ApiError('PLATFORM_NOT_YET_ENABLED',
-      `Plateforme(s) pas encore activée(s) dans l'ordre de déploiement : ${notEnabled.map((c) => c.platform).join(', ')}.`,
-      notEnabled.map((c) => ({ field: 'target.channels', issue: `${c.platform} appartient à la phase ${phaseOf(c.platform)}.` })));
+      `Platform(s) not yet enabled in the rollout order: ${notEnabled.map((c) => c.platform).join(', ')}.`,
+      notEnabled.map((c) => ({ field: 'target.channels', issue: `${c.platform} belongs to phase ${phaseOf(c.platform)}.` })));
   }
   const badShape = req.target.channels.flatMap((c, i) => {
     const issues: { field: string; issue: string }[] = [];
-    if (!accountMatchesPlatform(c.platform, c.account_id)) issues.push({ field: `target.channels[${i}].account_id`, issue: `Le compte ${c.account_id} ne correspond pas à la plateforme ${c.platform}.` });
-    if (!formatAllowed(c.platform, c.format)) issues.push({ field: `target.channels[${i}].format`, issue: `Format ${c.format} non disponible sur ${c.platform}.` });
+    if (!accountMatchesPlatform(c.platform, c.account_id)) issues.push({ field: `target.channels[${i}].account_id`, issue: `Account ${c.account_id} does not match platform ${c.platform}.` });
+    if (!formatAllowed(c.platform, c.format)) issues.push({ field: `target.channels[${i}].format`, issue: `Format ${c.format} is not available on ${c.platform}.` });
     return issues;
   });
   const seenAccounts = new Set<string>();
   req.target.channels.forEach((c, i) => {
-    if (seenAccounts.has(c.account_id)) badShape.push({ field: `target.channels[${i}].account_id`, issue: 'Compte présent deux fois dans le même job.' });
+    if (seenAccounts.has(c.account_id)) badShape.push({ field: `target.channels[${i}].account_id`, issue: 'Account appears twice in the same job.' });
     seenAccounts.add(c.account_id);
   });
-  if (badShape.length > 0) throw new ApiError('INVALID_PAYLOAD', 'Canaux incohérents.', badShape);
+  if (badShape.length > 0) throw new ApiError('INVALID_PAYLOAD', 'Inconsistent channels.', badShape);
 
   const assets = req.content_brief.provided_assets ?? [];
-  // Un asset d'une autre marque ne passe jamais (isolation R2).
+  // An asset from another brand never passes (R2 isolation).
   assets.forEach((a, i) => {
     if (a.storage_key && !a.storage_key.startsWith(`${brand.brand_id}/`)) {
-      violations.push({ code: 'CROSS_BRAND_ASSET', field: `content_brief.provided_assets[${i}].storage_key`, message: `L'asset ${a.asset_id} est rangé hors de ${brand.brand_id}/.` });
+      violations.push({ code: 'CROSS_BRAND_ASSET', field: `content_brief.provided_assets[${i}].storage_key`, message: `Asset ${a.asset_id} is stored outside ${brand.brand_id}/.` });
       gate = true;
     }
     if (a.generated_by?.brand_kit_id && brand.media_studio?.brand_kit_id && a.generated_by.brand_kit_id !== brand.media_studio.brand_kit_id) {
-      violations.push({ code: 'CROSS_BRAND_ASSET', field: `content_brief.provided_assets[${i}].generated_by.brand_kit_id`, message: `L'asset ${a.asset_id} a été produit avec le brand kit d'une autre marque.` });
+      violations.push({ code: 'CROSS_BRAND_ASSET', field: `content_brief.provided_assets[${i}].generated_by.brand_kit_id`, message: `Asset ${a.asset_id} was produced with another brand's brand kit.` });
       gate = true;
     }
   });
   const commercial = brand.commercial_use !== false;
-  // Plan ElevenLabs gratuit : aucun droit d'usage commercial, et un média généré en
-  // free le reste même après passage à un plan payant.
+  // Free ElevenLabs plan: no commercial usage right, and media generated on
+  // free stays that way even after upgrading to a paid plan.
   assets.forEach((a, i) => {
     const plan = a.generated_by?.provider_plan;
     if (commercial && a.generated_by?.provider === 'elevenlabs' && plan === 'free') {
-      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: `content_brief.provided_assets[${i}].generated_by`, message: `L'asset ${a.asset_id} a été produit sur le plan gratuit ElevenLabs : interdit pour une marque commerciale.` });
+      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: `content_brief.provided_assets[${i}].generated_by`, message: `Asset ${a.asset_id} was produced on the free ElevenLabs plan: forbidden for a commercial brand.` });
       gate = true;
     }
   });
@@ -168,56 +169,56 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   const channels: ChannelOutcome[] = req.target.channels.map((c, i) => {
     const out: ChannelOutcome = { platform: c.platform, account_id: c.account_id, format: c.format, channel_status: 'READY' };
     if (brand.allowed_platforms && !brand.allowed_platforms.includes(c.platform)) {
-      violations.push({ code: 'PLATFORM_NOT_ALLOWED_FOR_BRAND', field: `target.channels[${i}].platform`, channel: c.platform, message: `${brand.name} n'est pas autorisée à publier sur ${c.platform}.` });
+      violations.push({ code: 'PLATFORM_NOT_ALLOWED_FOR_BRAND', field: `target.channels[${i}].platform`, channel: c.platform, message: `${brand.name} is not allowed to publish on ${c.platform}.` });
       out.channel_status = 'BLOCKED';
       gate = true;
     } else if (requiresVideo(c.format) && !hasVideo) {
       needsInput = true;
       out.channel_status = 'BLOCKED';
       if (videoRequested) {
-        out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Vidéo à produire dans le studio pour ${c.platform}/${c.format}.`, retryable: false };
+        out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Video to produce in the studio for ${c.platform}/${c.format}.`, retryable: false };
       } else {
         platformSpecsOk = false;
-        missing.push(`content_brief.provided_assets (vidéo final_asset pour ${c.platform}/${c.format}, ou video_generation.enabled)`);
-        out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Le format ${c.format} exige une vidéo.`, retryable: false };
+        missing.push(`content_brief.provided_assets (final_asset video for ${c.platform}/${c.format}, or video_generation.enabled)`);
+        out.error = { code: 'INVALID_PAYLOAD', category: 'VALIDATION', message: `Format ${c.format} requires a video.`, retryable: false };
       }
     }
     return out;
   });
 
-  // --- Connexions (secrets par marque) et rotation des jetons -------------------
+  // --- Connections (per-brand secrets) and token rotation ---------------------
   const conn = connectionReport(ctx.secretEnv ?? {}, brand.brand_id, [...new Set(req.target.channels.map((c) => c.platform))], ctx.rotationRaw, ctx.now);
   for (const r of conn) {
     if (!r.connected) {
-      warnings.push({ code: 'CHANNEL_NOT_CONNECTED', channel: r.platform, message: `Secrets absents pour ${r.platform} : ${r.missing.join(', ')}. À poser avec wrangler secret put (voir docs/SECRETS.md).` });
+      warnings.push({ code: 'CHANNEL_NOT_CONNECTED', channel: r.platform, message: `Missing secrets for ${r.platform}: ${r.missing.join(', ')}. Set them with wrangler secret put (see docs/SECRETS.md).` });
     }
     if (r.token_rotation.state === 'due_soon') {
-      warnings.push({ code: 'TOKEN_ROTATION_DUE', channel: r.platform, message: `Le jeton ${r.token_rotation.secret} arrive à échéance le ${r.token_rotation.due_on} : le renouveler.` });
+      warnings.push({ code: 'TOKEN_ROTATION_DUE', channel: r.platform, message: `Token ${r.token_rotation.secret} is due on ${r.token_rotation.due_on}: renew it.` });
     }
     if (r.token_rotation.state === 'expired' && publishes) {
       gate = true;
       channels.filter((c) => c.platform === r.platform && c.channel_status === 'READY').forEach((c) => {
         c.channel_status = 'BLOCKED';
-        c.error = { code: 'PLATFORM_TOKEN_EXPIRED', category: 'AUTH_OR_CONNECTION', message: `Jeton ${r.platform} expiré depuis le ${r.token_rotation.due_on} (rotation à 90 jours dépassée).`, retryable: false };
+        c.error = { code: 'PLATFORM_TOKEN_EXPIRED', category: 'AUTH_OR_CONNECTION', message: `${r.platform} token expired since ${r.token_rotation.due_on} (90-day rotation exceeded).`, retryable: false };
       });
-      nextActions.push({ action_id: `act_reauth_${r.platform}`, type: 'REAUTHORIZE_ACCOUNT', description: `Renouveler ${r.token_rotation.secret} (wrangler secret put) puis mettre à jour TOKEN_ROTATION.`, resume_endpoint: resume });
+      nextActions.push({ action_id: `act_reauth_${r.platform}`, type: 'REAUTHORIZE_ACCOUNT', description: `Renew ${r.token_rotation.secret} (wrangler secret put), then update TOKEN_ROTATION.`, resume_endpoint: resume });
     }
   }
 
-  // --- Statut de la marque -----------------------------------------------------
+  // --- Brand status -------------------------------------------------------------
   if (brandStatus(brand) === 'draft') {
     if (publishes) {
       needsInput = true;
       missing.push(...(brand.to_confirm ?? []).map((f) => `brand.${f}`));
     }
-    warnings.push({ code: 'BRAND_PROFILE_INCOMPLETE', message: `Profil ${brand.name} en brouillon : ${brand.to_confirm!.join(', ')} à confirmer. Publication impossible.` });
+    warnings.push({ code: 'BRAND_PROFILE_INCOMPLETE', message: `Profile ${brand.name} is a draft: ${brand.to_confirm!.join(', ')} to confirm. Publishing impossible.` });
   }
 
   // --- Langue ------------------------------------------------------------------
   const lang = req.content_brief.language ?? brand.locale;
   const allowedLangs = new Set([brand.locale, ...(brand.secondary_locales ?? [])].map(primaryLang));
   if (!allowedLangs.has(primaryLang(lang))) {
-    violations.push({ code: 'LANGUAGE_NOT_ALLOWED', field: 'content_brief.language', message: `La langue ${lang} n'est pas déclarée pour ${brand.name} (${[...allowedLangs].join(', ')}).` });
+    violations.push({ code: 'LANGUAGE_NOT_ALLOWED', field: 'content_brief.language', message: `Language ${lang} is not declared for ${brand.name} (${[...allowedLangs].join(', ')}).` });
     needsInput = true;
   }
 
@@ -235,7 +236,7 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
       const given = /([+-]\d{2}:\d{2}|Z)$/.exec(req.execution.scheduled_at)?.[1];
       const givenNorm = given === 'Z' ? '+00:00' : given;
       if (expected && givenNorm && expected !== givenNorm) {
-        warnings.push({ code: 'TIMEZONE_OFFSET_MISMATCH', field: 'execution.scheduled_at', message: `Décalage ${givenNorm} différent de ${tz} à cette date (${expected}). Le décalage de scheduled_at fait foi.` });
+        warnings.push({ code: 'TIMEZONE_OFFSET_MISMATCH', field: 'execution.scheduled_at', message: `Offset ${givenNorm} differs from ${tz} on that date (${expected}). The scheduled_at offset wins.` });
       }
     }
   }
@@ -244,23 +245,23 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   let trackingUrl: string | undefined;
   const cta = req.content_brief.cta_url;
   if (brand.has_website === false) {
-    if (cta) warnings.push({ code: 'CTA_IGNORED_NO_WEBSITE', field: 'content_brief.cta_url', message: `${brand.name} n'a pas de site : le lien est ignoré.` });
+    if (cta) warnings.push({ code: 'CTA_IGNORED_NO_WEBSITE', field: 'content_brief.cta_url', message: `${brand.name} has no site: the link is ignored.` });
   } else {
     const target = cta ?? brand.website_url ?? null;
     if (target) {
       const host = hostOf(target);
       if (!host || !domainAllowed(host, brand)) {
-        violations.push({ code: 'CROSS_BRAND_LINK', field: 'content_brief.cta_url', message: `Le domaine ${host ?? target} n'appartient pas à ${brand.name}.` });
+        violations.push({ code: 'CROSS_BRAND_LINK', field: 'content_brief.cta_url', message: `Domain ${host ?? target} does not belong to ${brand.name}.` });
         gate = true;
       } else {
         trackingUrl = withTracking(target, req.target.channels[0]!.platform, brand.brand_id, ctx.jobId, req.crm_integration?.campaign_id);
       }
     } else if (publishes) {
-      warnings.push({ code: 'NO_DESTINATION_URL', message: `URL du site de ${brand.name} en attente : aucun lien ne sera ajouté.` });
+      warnings.push({ code: 'NO_DESTINATION_URL', message: `${brand.name} site URL pending: no link will be added.` });
     }
   }
 
-  // --- Interdits de marque, de conformité et du brief --------------------------
+  // --- Brand, compliance and brief prohibitions -------------------------------
   const terms = [
     ...(brand.voice.forbidden_terms ?? []).map((t) => ({ t, src: 'voice.forbidden_terms' })),
     ...(brand.compliance?.forbidden_terms ?? []).map((t) => ({ t, src: 'compliance.forbidden_terms' })),
@@ -270,25 +271,25 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     const n = normalize(text);
     for (const { t, src } of terms) {
       if (t && n.includes(normalize(t))) {
-        violations.push({ code: 'FORBIDDEN_TERM_DETECTED', field, message: `« ${t} » est interdit (${src}).` });
+        violations.push({ code: 'FORBIDDEN_TERM_DETECTED', field, message: `"${t}" is forbidden (${src}).` });
         gate = true;
       }
     }
     for (const claim of brand.compliance?.forbidden_claims ?? []) {
       let re: RegExp | null = null;
-      try { re = new RegExp(normalize(claim.pattern), 'u'); } catch { /* motif invalide ignoré */ }
+      try { re = new RegExp(normalize(claim.pattern), 'u'); } catch { /* invalid pattern ignored */ }
       if (re?.test(n)) {
         violations.push({ code: 'FORBIDDEN_CLAIM_DETECTED', field, message: claim.reason });
         gate = true;
       }
     }
     if (INJECTION_PATTERNS.some((re) => re.test(n))) {
-      violations.push({ code: 'PROMPT_INJECTION_SUSPECTED', field, message: 'Le brief contient une consigne adressée à l\'agent. Elle est ignorée et soumise à revue humaine.' });
+      violations.push({ code: 'PROMPT_INJECTION_SUSPECTED', field, message: 'The brief contains an instruction addressed to the agent. It is ignored and sent to human review.' });
       gate = true;
     }
   }
 
-  // --- Médias : plan de production pour le studio Claude (jamais exécuté ici) ----
+  // --- Media: production plan for the Claude studio (never executed here) -------
   const vg = req.content_brief.visual_generation;
   const finalImages = finals.filter((x) => x.type === 'image');
   const wantedRatios = vg?.enabled ? (vg.aspect_ratios ?? brand.gemini_visual_identity.aspect_ratios ?? ['1:1']) : [];
@@ -316,12 +317,12 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
       ?? ve?.voice_id;
     if (!ve?.enabled || !voiceId) {
       needsInput = true;
-      missing.push('brand.voice_engine (voix ElevenLabs non configurée)');
+      missing.push('brand.voice_engine (ElevenLabs voice not configured)');
     } else if (vo.voice_id_override && vo.voice_id_override !== ve.voice_id && !ve.voices?.some((v) => v.voice_id === vo.voice_id_override)) {
-      violations.push({ code: 'VOICE_NOT_DECLARED_FOR_BRAND', field: 'content_brief.voice_generation.voice_id_override', message: 'Cette voix n\'est pas déclarée pour la marque.' });
+      violations.push({ code: 'VOICE_NOT_DECLARED_FOR_BRAND', field: 'content_brief.voice_generation.voice_id_override', message: 'This voice is not declared for the brand.' });
       gate = true;
     } else if (commercial && elevenlabsFree) {
-      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: 'content_brief.voice_generation', message: `Compte ElevenLabs en plan gratuit : pas de voix off pour ${brand.name} (marque commerciale).` });
+      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: 'content_brief.voice_generation', message: `ElevenLabs account on the free plan: no voice-over for ${brand.name} (commercial brand).` });
       gate = true;
     } else {
       voicePlan = { voice_id: voiceId, model_id: ve.model_id ?? 'eleven_multilingual_v2', locale: voiceLocale, script_source: vo.script ? 'provided' : 'to_generate' };
@@ -332,10 +333,10 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   let videoPlan: Record<string, string | number> | null = null;
   if (vid?.enabled && !hasVideo) {
     if (!brand.media_studio?.video_enabled) {
-      violations.push({ code: 'VIDEO_NOT_ENABLED_FOR_BRAND', field: 'content_brief.video_generation', message: `La production vidéo n'est pas activée pour ${brand.name} (media_studio.video_enabled).` });
+      violations.push({ code: 'VIDEO_NOT_ENABLED_FOR_BRAND', field: 'content_brief.video_generation', message: `Video production is not enabled for ${brand.name} (media_studio.video_enabled).` });
       gate = true;
     } else if (commercial && elevenlabsFree) {
-      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: 'content_brief.video_generation', message: `Compte ElevenLabs en plan gratuit : pas de vidéo pour ${brand.name} (marque commerciale).` });
+      violations.push({ code: 'ELEVENLABS_FREE_PLAN_NOT_COMMERCIAL', field: 'content_brief.video_generation', message: `ElevenLabs account on the free plan: no video for ${brand.name} (commercial brand).` });
       gate = true;
     } else {
       videoPlan = {
@@ -351,20 +352,20 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     needsInput = true;
     const parts = [
       visualPlan.length ? `${visualPlan.length} image(s)` : '',
-      voicePlan ? 'une voix off' : '',
-      videoPlan ? 'une vidéo' : '',
+      voicePlan ? 'a voice-over' : '',
+      videoPlan ? 'a video' : '',
     ].filter(Boolean).join(', ');
     nextActions.push({
       action_id: 'act_produce_media_01',
       type: 'PRODUCE_MEDIA',
-      description: `Produire ${parts} dans le studio Claude avec le brand kit de ${brand.name}`
-        + `${brand.media_studio?.brand_kit_id ? '' : ' (brand kit à créer)'}, en réutilisant d'abord les assets R2 de la marque, `
-        + `puis relancer avec provided_assets (rôle final_asset, storage_key sous ${brand.brand_id}/).`,
+      description: `Produce ${parts} in the Claude studio with the ${brand.name} brand kit`
+        + `${brand.media_studio?.brand_kit_id ? '' : ' (brand kit to create)'}, reusing the brand's R2 assets first, `
+        + `then resubmit with provided_assets (role final_asset, storage_key under ${brand.brand_id}/).`,
       resume_endpoint: resume,
     });
   }
 
-  // --- Coût (la dépense a lieu dans le studio, le Worker ne fait que la plafonner) --
+  // --- Cost (spending happens in the studio; the Worker only caps it) -----------
   const costPolicy = { reuse_assets_first: true, allow_paid_generation: false, ...req.execution.cost_policy };
   const usage: { provider: string; unit: string; quantity: number; free_quota_remaining: number | null }[] = [];
   const studioProvider = brand.media_studio?.image_generator ?? 'gemini';
@@ -377,17 +378,17 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     withinFree = false;
     if (!costPolicy.allow_paid_generation) {
       gate = true;
-      nextActions.push({ action_id: 'act_approve_spend_01', type: 'APPROVE_SPEND', description: `${visualPlan.length} images prévues pour un quota de ${quota} : approuver la dépense ou réduire les ratios avant la production.`, resume_endpoint: resume });
+      nextActions.push({ action_id: 'act_approve_spend_01', type: 'APPROVE_SPEND', description: `${visualPlan.length} images planned for a quota of ${quota}: approve the spend or reduce ratios before production.`, resume_endpoint: resume });
     }
   }
 
   // --- CRM ---------------------------------------------------------------------
   const crm = req.crm_integration;
   if (crm) {
-    if (!brand.crm?.enabled) warnings.push({ code: 'CRM_DISABLED_FOR_BRAND', field: 'crm_integration', message: `Salesforce n'est pas activé pour ${brand.name} : aucune synchronisation.` });
+    if (!brand.crm?.enabled) warnings.push({ code: 'CRM_DISABLED_FOR_BRAND', field: 'crm_integration', message: `Salesforce is not enabled for ${brand.name}: no sync.` });
     if ((crm.brand_field_api_name && crm.brand_field_api_name !== brand.crm?.brand_field_api_name)
       || (crm.trigger_flow_on_lead && crm.trigger_flow_on_lead !== brand.crm?.lead_flow_api_name)) {
-      warnings.push({ code: 'CRM_OVERRIDE_IGNORED', field: 'crm_integration', message: 'Champ marque et Flow viennent du profil de marque ; la surcharge est ignorée.' });
+      warnings.push({ code: 'CRM_OVERRIDE_IGNORED', field: 'crm_integration', message: 'Brand field and Flow come from the brand profile; the override is ignored.' });
     }
   }
 
@@ -396,31 +397,31 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
   if (needsApproval) {
     if (publishes) {
       gate = true;
-      nextActions.push({ action_id: 'act_human_approval_01', type: 'HUMAN_APPROVAL_OR_REVISION', description: `Validation humaine obligatoire pour ${brand.name} avant diffusion.`, resume_endpoint: resume });
+      nextActions.push({ action_id: 'act_human_approval_01', type: 'HUMAN_APPROVAL_OR_REVISION', description: `Human approval required for ${brand.name} before distribution.`, resume_endpoint: resume });
     } else {
-      warnings.push({ code: 'APPROVAL_GATE_WOULD_APPLY', message: 'Une validation humaine sera exigée en publication réelle.' });
+      warnings.push({ code: 'APPROVAL_GATE_WOULD_APPLY', message: 'Human approval will be required for real publishing.' });
     }
   }
 
   if (violations.some((v) => v.code !== 'LANGUAGE_NOT_ALLOWED')) {
-    nextActions.unshift({ action_id: 'act_revise_01', type: 'HUMAN_APPROVAL_OR_REVISION', description: 'Corriger le brief ou valider une dérogation conformité (scope jobs:override).', resume_endpoint: resume });
+    nextActions.unshift({ action_id: 'act_revise_01', type: 'HUMAN_APPROVAL_OR_REVISION', description: 'Fix the brief or approve a compliance override (scope jobs:override).', resume_endpoint: resume });
   }
   if (needsInput && missing.length > 0) {
-    nextActions.unshift({ action_id: 'act_input_01', type: 'PROVIDE_MISSING_INPUT', description: 'Compléter les champs manquants puis relancer.', missing_fields: [...new Set(missing)], resume_endpoint: resume });
+    nextActions.unshift({ action_id: 'act_input_01', type: 'PROVIDE_MISSING_INPUT', description: 'Fill in the missing fields, then resubmit.', missing_fields: [...new Set(missing)], resume_endpoint: resume });
   }
 
   // --- Statut final --------------------------------------------------------------
   let status: JobStatus;
-  // Un garde-fou prime sur une donnée manquante : compléter le brief ne le lèverait pas.
+  // A guardrail takes precedence over missing data: completing the brief would not lift it.
   if (gate) status = 'BLOCKED_BY_GATE';
   else if (needsInput) status = 'NEEDS_INPUT';
   else if (mode === 'schedule') status = 'SCHEDULED';
   else if (mode === 'publish_now') status = 'PUBLISHED';
   else status = 'READY';
 
-  // En dry_run forcé, on n'affirme jamais une publication : READY + avertissement.
+  // In enforced dry_run, never claim a publication: READY + warning.
   if (ctx.dryRunOnly && (status === 'SCHEDULED' || status === 'PUBLISHED')) {
-    warnings.push({ code: 'DRY_RUN_ENFORCED', message: `Aucun adaptateur de publication actif : en exécution réelle ce job serait ${status}.` });
+    warnings.push({ code: 'DRY_RUN_ENFORCED', message: `No active publishing adapter: in a real run this job would be ${status}.` });
     status = 'READY';
   }
   for (const c of channels) {
@@ -452,8 +453,8 @@ export function evaluate(req: PublishingJobRequest, brand: BrandProfile, ctx: Ev
     next_actions: nextActions,
     cost_impact: {
       currency: 'EUR',
-      // Tarifs Gemini / ElevenLabs non encore configurés : pas d'estimation chiffrée.
-      // Rien n'est dépensé en dry_run.
+      // Gemini / ElevenLabs pricing not configured yet: no numeric estimate.
+      // Nothing is spent in dry_run.
       actual_cost: 0,
       within_free_tier: withinFree,
       reused_asset_ids: [] as string[],

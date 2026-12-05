@@ -1,45 +1,45 @@
-# ToodSuite — moteur de publication multi-marques
+# ToodSuite — multi-brand publishing engine
 
-## Deux façons d'utiliser ToodSuite
+## Two ways to use ToodSuite
 
-| Parcours | Pour qui | Comment |
+| Path | For whom | How |
 | --- | --- | --- |
-| **Télécharger le code** | Développeurs, intégrateurs | Cloner ce dossier, lancer le Worker en local avec des valeurs neutres (`.dev.vars.example`), brancher ses propres comptes. Aucune connexion active n'est fournie. |
-| **S'inscrire au service en ligne** | Marques et équipes qui ne veulent rien héberger | Inscription sur le site du service hébergé : _domaine à confirmer_. La logique propriétaire, les configurations privées, les clés et toutes les actions payantes restent chez l'opérateur. |
+| **Download the code** | Developers, integrators | Clone this folder, run the Worker locally with neutral values (`.dev.vars.example`), plug in your own accounts. No live connection is provided. |
+| **Sign up for the hosted service** | Brands and teams that do not want to host anything | Sign up on the hosted service site (toodsuite.com). Proprietary logic, private configuration, keys and every paid action stay with the operator. |
 
-### Ce dépôt public ne contient aucune information de connexion
+### This public repository contains no connection data
 
-- Pas de clé API, jeton, mot de passe, endpoint privé, identifiant de compte ou de Page, ni de nom de Flow réel.
-- Les identifiants des exemples (`fb_page_100000000001`, `Example_Lead_Routing_Flow`…) sont fictifs.
-- La configuration réelle (jetons, adresses d'envoi, `brand_kit_id`, IDs de comptes) vit dans les secrets Cloudflare ou dans un stockage privé, jamais dans Git.
-- Toute contribution qui ajoute une donnée de connexion est refusée.
+- No API key, token, password, private endpoint, account or Page ID, nor real Flow name.
+- IDs in examples (`fb_page_100000000001`, `Example_Lead_Routing_Flow`…) are fictitious.
+- Real configuration (tokens, sender addresses, `brand_kit_id`, account IDs) lives in Cloudflare secrets or private storage, never in Git.
+- Any contribution that adds connection data is rejected.
 
-Licence : [GNU AGPL-3.0](LICENSE), éditeur Metaktech Ltd. (Israël).
+License: [GNU AGPL-3.0](LICENSE). Publisher: Metaktech Ltd. (Israel).
 
-Moteur API qui reçoit des demandes de contenu, applique l'identité et les garde-fous de chaque marque, puis planifie ou publie sur les pages des marques.
+API engine that receives content requests, applies each brand's identity and guardrails, then schedules or publishes to the brands' pages.
 
-**Répartition des rôles :**
-- La **génération** des images, de l'audio et de la vidéo se fait dans le **studio Claude** du projet ToodSuite, par marque, avec le brand kit de la marque (Gemini gratuit via Google AI Studio en priorité pour les images, connecteur ElevenLabs pour la voix, la vidéo et en secours).
-- Le **Worker** ne détient aucune clé de génération. Il reçoit les assets produits (`provided_assets`, rôle `final_asset`, rangés sous `{brand_id}/` dans R2). S'il en manque, il répond `NEEDS_INPUT` avec l'action `PRODUCE_MEDIA` et le plan de production.
+**Split of roles:**
+- **Generation** of images, audio and video happens in the ToodSuite project's **Claude studio**, per brand, with the brand kit (free Gemini through Google AI Studio first for images; ElevenLabs connector for voice, video and as fallback).
+- The **Worker** holds no generation key. It receives produced assets (`provided_assets`, role `final_asset`, stored under `{brand_id}/` in R2). When some are missing it returns `NEEDS_INPUT` with the `PRODUCE_MEDIA` action and the production plan.
 
-> **État v0.1 : dry_run uniquement.** Le Worker valide, contrôle et produit le rapport complet (statut, règles, plan de production média pour le studio, lien tracé, coût), mais **ne publie rien**. Aucun adaptateur Meta / YouTube n'est branché et aucun jeton de plateforme n'est configuré. Chaque réponse porte `audit.dry_run_enforced: true` et l'en-tête `X-Dry-Run: true`.
+> **v0.1 status: dry_run only.** The Worker validates, checks and produces the full report (status, rules, media production plan for the studio, tracked link, cost), but **publishes nothing**. No Meta / YouTube adapter is wired and no platform token is configured. Every response carries `audit.dry_run_enforced: true` and the `X-Dry-Run: true` header.
 
-## Contenu
+## Contents
 
-| Dossier | Rôle |
+| Folder | Role |
 | --- | --- |
-| `openapi/social-engine.openapi.yaml` | Contrat d'API (OpenAPI 3.1). `openapi/GAPS.md` liste les décisions et points ouverts. |
-| `brands/*.json` | Profils des 7 marques (source de vérité). Une marque avec `to_confirm` non vide est en brouillon et ne peut pas publier. |
-| `schemas/` | JSON Schemas générés depuis la spec (`python3 -I scripts/build_schemas.py`). Ne pas éditer à la main. |
-| `services/cloudflare-worker/` | Worker TypeScript : routage, authentification, isolation par marque, ordre des canaux, moteur de règles. |
-| `../.github/workflows/toodsuite-validate.yml` | CI : spec, synchro des schémas, profils de marque, TypeScript, tests. |
+| `openapi/social-engine.openapi.yaml` | API contract (OpenAPI 3.1). `openapi/GAPS.md` lists decisions and open points. |
+| `brands/*.json` | Profiles of the 7 brands (source of truth). A brand with a non-empty `to_confirm` is a draft and cannot publish. |
+| `schemas/` | JSON Schemas generated from the spec (`python3 -I scripts/build_schemas.py`). Do not edit by hand. |
+| `services/cloudflare-worker/` | TypeScript Worker: routing, authentication, per-brand isolation, channel order, rules engine. |
+| `../.github/workflows/toodsuite-validate.yml` | CI: spec, schema sync, brand profiles, TypeScript, tests. |
 
-## Lancer en local
+## Run locally
 
 ```bash
 cd toodsuite/services/cloudflare-worker
 npm ci
-cp .dev.vars.example .dev.vars   # jetons de dev, jamais commités
+cp .dev.vars.example .dev.vars   # dev tokens, never committed
 npm test
 npm run dev                      # http://localhost:8787
 ```
@@ -49,38 +49,38 @@ curl -s localhost:8787/v1/publishing/jobs \
   -H 'Authorization: Bearer dev-token-change-me' \
   -H 'Idempotency-Key: 6f1c2a0e-0000-4000-8000-000000000001' \
   -H 'Content-Type: application/json' \
-  -d '{"target":{"entity_id":"ent_multi_brands_core","brand_id":"brd_leadlike_fr","channels":[{"platform":"facebook","account_id":"fb_page_leadlike_fr","format":"feed_post"}]},"execution":{"mode":"publish_now"},"content_brief":{"topic":"Optimiser le premier contact","language":"fr","visual_generation":{"enabled":true}}}'
+  -d '{"target":{"entity_id":"ent_multi_brands_core","brand_id":"brd_leadlike_fr","channels":[{"platform":"facebook","account_id":"fb_page_leadlike_fr","format":"feed_post"}]},"execution":{"mode":"publish_now"},"content_brief":{"topic":"Optimize the first contact","language":"fr","visual_generation":{"enabled":true}}}'
 ```
 
-## Endpoints implémentés
+## Implemented endpoints
 
 - `POST /v1/publishing/jobs` (dry_run)
 - `GET /v1/brands/{brand_id}`, `GET /v1/entities/{entity_id}/brands`
-- `GET /v1/brands/{brand_id}/connections` (présence des secrets et échéance de rotation, jamais de valeur)
+- `GET /v1/brands/{brand_id}/connections` (secret presence and rotation due date, never values)
 - `GET /v1/health`
 
-Les autres routes de la spec répondent `501 NOT_IMPLEMENTED`.
+Other routes in the spec return `501 NOT_IMPLEMENTED`.
 
-## Règles appliquées par le moteur
+## Rules enforced by the engine
 
-- Identité et scopes lus dans le jeton uniquement. Le bloc `auth` du corps ne donne aucun droit.
-- Un jeton n'accède qu'aux marques listées. Une marque n'est accessible que via son entité.
-- Ordre des canaux : phase 1 (Facebook, Instagram, YouTube), puis SoundCloud, puis Apple Podcasts et Spotify, puis TikTok, puis Snapchat. `ENABLED_PHASES` refuse une phase activée avant la précédente.
-- Liens : le domaine du `cta_url` doit appartenir à la marque (`CROSS_BRAND_LINK` sinon). UTM et `brand_id` sont ajoutés. Pas de lien pour une marque sans site (HalomotPaz).
-- Interdits de marque, de conformité et du brief, sans tenir compte des accents ni de la casse. Allégations interdites par motif. Consignes cachées dans le brief → `PROMPT_INJECTION_SUSPECTED`.
-- Validation humaine obligatoire dès que la marque l'exige (Pharmacie Privee), même en `publish_now`.
-- Formats vidéo sans vidéo fournie → `NEEDS_INPUT` (pas de génération vidéo).
-- Vérification e-mail automatisée refusée. 2FA et CAPTCHA ne sont jamais contournés.
-- Plan ElevenLabs gratuit : pas de média ElevenLabs pour une marque commerciale (`ELEVENLABS_PLAN`, vérifié Starter le 5 décembre). Images : Gemini gratuit (Google AI Studio) d'abord.
-- Coût : génération désactivée par défaut, réutilisation des assets R2 de la marque d'abord, quotas de marque, `APPROVE_SPEND` avant toute production qui dépasse.
-- Secrets par marque `<BASE>__<BRAND_ID>` dans les secrets Cloudflare uniquement, posés par l'architecte (`wrangler secret put`). Rotation à 90 jours suivie par `TOKEN_ROTATION` ; jeton expiré → canal bloqué `PLATFORM_TOKEN_EXPIRED`. Jetons masqués dans les journaux et les erreurs. Guide : [docs/SECRETS.md](docs/SECRETS.md).
-- Assets : un asset rangé hors de `{brand_id}/`, ou produit avec le brand kit d'une autre marque, est bloqué (`CROSS_BRAND_ASSET`).
+- Identity and scopes are read from the token only. The `auth` block in the body grants nothing.
+- A token only reaches the brands it lists. A brand is only reachable through its entity.
+- Channel order: phase 1 (Facebook, Instagram, YouTube), then SoundCloud, then Apple Podcasts and Spotify, then TikTok, then Snapchat. `ENABLED_PHASES` rejects a phase enabled before the previous one.
+- Links: the `cta_url` domain must belong to the brand (otherwise `CROSS_BRAND_LINK`). UTM and `brand_id` are added. No link for a brand without a site (HalomotPaz).
+- Brand, compliance and brief prohibitions, ignoring accents and case. Forbidden claims by pattern. Hidden instructions in the brief: `PROMPT_INJECTION_SUSPECTED`.
+- Human approval is mandatory whenever the brand requires it (Pharmacie Privee), even in `publish_now`.
+- Video formats without a provided video: `NEEDS_INPUT` (no video generation).
+- Automated email verification is refused. 2FA and CAPTCHA are never bypassed.
+- Free ElevenLabs plan: no ElevenLabs media for a commercial brand (`ELEVENLABS_PLAN`). Images: free Gemini (Google AI Studio) first.
+- Cost: generation off by default, the brand's R2 assets reused first, brand quotas, `APPROVE_SPEND` before any production that would exceed them.
+- Per-brand secrets `<BASE>__<BRAND_ID>` in Cloudflare secrets only, set by the architect (`wrangler secret put`). 90-day rotation tracked by `TOKEN_ROTATION`; an expired token blocks the channel with `PLATFORM_TOKEN_EXPIRED`. Tokens are redacted in logs and errors. Guide: [docs/SECRETS.md](docs/SECRETS.md).
+- Assets: an asset stored outside `{brand_id}/`, or produced with another brand's brand kit, is blocked (`CROSS_BRAND_ASSET`).
 
-## Avant toute publication réelle (non fait)
+## Before any real publishing (not done)
 
-1. Adaptateurs directs Graph API / Instagram API (app Meta Developer de l'architecte) et YouTube Data API (projet Google Cloud audité).
-2. Jetons dans les secrets Cloudflare (procédure prête : [docs/SECRETS.md](docs/SECRETS.md)), idempotence persistante (KV ou D1), planificateur Queues / Cron.
-3. Lever les points `to_confirm` des marques.
-4. `DRY_RUN_ONLY = "false"`, uniquement après validation de l'architecte.
+1. Direct Graph API / Instagram API adapters (the architect's Meta Developer app) and YouTube Data API (audited Google Cloud project).
+2. Tokens in Cloudflare secrets (procedure ready: [docs/SECRETS.md](docs/SECRETS.md)), persistent idempotency (KV or D1), Queues / Cron scheduler.
+3. Resolve the brands' `to_confirm` points.
+4. `DRY_RUN_ONLY = "false"`, only after the architect's approval.
 
-Aucun déploiement Cloudflare, aucune modification OVH ou Salesforce n'est faite par ce dépôt sans action explicite de l'architecte.
+This repository makes no Cloudflare deployment and no OVH or Salesforce change without an explicit action by the architect.

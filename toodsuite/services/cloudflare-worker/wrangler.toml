@@ -1,26 +1,26 @@
-# Configuration locale. Aucun déploiement n'est imposé : `npm run dev` lance le Worker
-# en local. Ne lancer `wrangler deploy` qu'après validation explicite de l'architecte.
+# Local configuration. No deployment is forced: `npm run dev` runs the Worker
+# locally. Only run `wrangler deploy` after explicit approval by the architect.
 name = "toodsuite"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 [vars]
-# Phases de déploiement des canaux activées (voir openapi : x-rollout-order).
-# Phase 1 = facebook, instagram, youtube. Ne pas activer une phase avant la précédente.
+# Enabled channel rollout phases (see openapi: x-rollout-order).
+# Phase 1 = facebook, instagram, youtube. Never enable a phase before the previous one.
 ENABLED_PHASES = "1"
-# Aucun adaptateur de publication n'existe encore : le Worker répond toujours en dry_run.
+# No publishing adapter exists yet: the Worker always answers in dry_run.
 DRY_RUN_ONLY = "true"
-# Plan ElevenLabs du compte, vérifié le 2026-12-05 : starter (usage commercial autorisé).
-# Repasser à "free" si l'abonnement est arrêté : la voix et la vidéo seront alors bloquées
-# pour les marques commerciales. Le studio revérifie le plan et les crédits avant chaque production.
+# Account ElevenLabs plan, checked on 2026-12-05: starter (commercial use allowed).
+# Switch back to "free" if the subscription stops: voice and video will then be blocked
+# for commercial brands. The studio re-checks the plan and credits before every production.
 ELEVENLABS_PLAN = "starter"
-# Dates de rotation des jetons de plateforme (non secrètes). Une entrée par secret jeton :
-# TOKEN_ROTATION = '{"META_PAGE_TOKEN__BRD_LEADLIKE_FR": {"renewed_on": "AAAA-MM-JJ", "due_on": "AAAA-MM-JJ"}}'
-# due_on = renewed_on + 90 jours. Alerte 14 jours avant ; au-delà, la publication du canal est bloquée.
-# Les jetons eux-mêmes ne vont JAMAIS ici : `wrangler secret put <NOM>` (voir toodsuite/docs/SECRETS.md).
+# Platform token rotation dates (not secret). One entry per token secret:
+# TOKEN_ROTATION = '{"META_PAGE_TOKEN__BRD_LEADLIKE_FR": {"renewed_on": "YYYY-MM-DD", "due_on": "YYYY-MM-DD"}}'
+# due_on = renewed_on + 90 days. Alert 14 days before; past that, channel publishing is blocked.
+# Tokens themselves NEVER go here: `wrangler secret put <NAME>` (see toodsuite/docs/SECRETS.md).
 TOKEN_ROTATION = "{}"
 
-# Les jetons d'API vont dans .dev.vars en local (jamais commité) et dans les secrets
-# Cloudflare en production (`wrangler secret put API_TOKENS`). Format :
-# API_TOKENS='{"<jeton>": {"caller_id": "svc_crm_campaign_runner", "brands": ["brd_leadlike_fr"], "scopes": ["publishing:write"]}}'
+# API tokens go in .dev.vars locally (never committed) and in Cloudflare secrets
+# in production (`wrangler secret put API_TOKENS`). Format:
+# API_TOKENS='{"<token>": {"caller_id": "svc_crm_campaign_runner", "brands": ["brd_leadlike_fr"], "scopes": ["publishing:write"]}}'
