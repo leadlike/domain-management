@@ -14,6 +14,8 @@
 - La configuration réelle (jetons, adresses d'envoi, `brand_kit_id`, IDs de comptes) vit dans les secrets Cloudflare ou dans un stockage privé, jamais dans Git.
 - Toute contribution qui ajoute une donnée de connexion est refusée.
 
+Licence : [GNU AGPL-3.0](LICENSE), éditeur Metaktech Ltd. (Israël).
+
 Moteur API qui reçoit des demandes de contenu, applique l'identité et les garde-fous de chaque marque, puis planifie ou publie sur les pages des marques.
 
 **Répartition des rôles :**

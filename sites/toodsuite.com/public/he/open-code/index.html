@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>קוד פתוח: הורדת ToodSuite | ToodSuite</title>
+<meta name="description" content="מה כולל הקוד הפתוח של ToodSuite, מה הוא לא כולל, ואיך להריץ אותו מקומית.">
+<link rel="canonical" href="https://toodsuite.com/he/open-code/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/open-code/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/open-code/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/open-code/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/open-code/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="he_IL">
+<meta property="og:title" content="קוד פתוח: הורדת ToodSuite | ToodSuite">
+<meta property="og:description" content="מה כולל הקוד הפתוח של ToodSuite, מה הוא לא כולל, ואיך להריץ אותו מקומית.">
+<meta property="og:url" content="https://toodsuite.com/he/open-code/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="קוד פתוח: הורדת ToodSuite | ToodSuite">
+<meta name="twitter:description" content="מה כולל הקוד הפתוח של ToodSuite, מה הוא לא כולל, ואיך להריץ אותו מקומית.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">דילוג לתוכן</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/he/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="ניווט ראשי"><ul><li><a href="/he/how-it-works/">איך זה עובד</a></li><li><a href="/he/open-code/" aria-current="page">קוד פתוח</a></li><li><a href="/he/hosted/">שירות מנוהל</a></li><li><a href="/he/security/">אבטחה</a></li></ul></nav>
+<ul class="langs" aria-label="שפה"><li><a href="/fr/open-code/" hreflang="fr" lang="fr">FR<span class="sr"> Français</span></a></li><li><a href="/en/open-code/" hreflang="en" lang="en">EN<span class="sr"> English</span></a></li><li><a href="/he/open-code/" hreflang="he" lang="he" aria-current="true">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">גרסה <bdi>v0.1</bdi>, מצב בדיקה (<bdi>dry run</bdi>): שום דבר עדיין לא מתפרסם.</p></div></div>
+<main id="main">
+<div class="wrap hero"><div class="hero-grid"><div><h1>הקוד, פתוח</h1>
+<p class="lead">התקינו את <bdi>ToodSuite</bdi> בחשבון <bdi>Cloudflare</bdi> שלכם והשאירו הכול אצלכם.</p>
+<p>מאגר: <span class="ph">{{REPO_URL}}</span><br>רישיון: <a href="https://www.gnu.org/licenses/agpl-3.0.html" hreflang="en"><bdi>GNU AGPL-3.0</bdi></a></p></div>
+<img src="/assets/download.svg" alt="חלון קוד וחץ הורדה" width="360" height="200"></div></div>
+<section class="block alt" aria-labelledby="in"><div class="wrap two">
+  <div class="panel"><h2 id="in">מה כולל ההורדה</h2><ul>
+    <li>חוזה <bdi>API</bdi> בתקן <bdi>OpenAPI 3.1</bdi></li><li>סכמות <bdi>JSON</bdi> שנוצרו מהחוזה</li><li><bdi>Worker</bdi> של <bdi>Cloudflare</bdi> ב־<bdi>TypeScript</bdi></li><li>פרופילי מותג לדוגמה</li><li>בדיקות אוטומטיות</li></ul></div>
+  <div class="panel"><h2>מה היא לא כוללת</h2><ul>
+    <li>אין מפתחות, טוקנים או סיסמאות</li><li>אין תצורה אמיתית של מותג או חשבון</li><li>אין מזהי עמוד אמיתיים: הדוגמאות בדויות, כמו <code dir="ltr">fb_page_100000000001</code></li></ul></div>
+</div></section>
+<section class="block" aria-labelledby="qs"><div class="wrap prose">
+  <h2 id="qs">הפעלה מקומית</h2>
+  <p>עם <bdi>Node.js</bdi> מותקן, מתוך תיקיית הקוד:</p>
+  <pre><code>cd toodsuite/services/cloudflare-worker
+npm ci
+cp .dev.vars.example .dev.vars
+npm test
+npm run dev   # http://localhost:8787</code></pre>
+  <p>הערכים ב־<code dir="ltr">.dev.vars.example</code> ניטרליים. את הסודות שלכם מגדירים עם <code dir="ltr">wrangler secret put</code>, אף פעם לא בקובץ שנשמר במאגר.</p>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/he/legal/">מידע משפטי ופרטיות</a></li><li><a href="/he/security/">אבטחה</a></li><li><a href="/he/open-code/">קוד פתוח</a></li></ul><p style="margin:0"><bdi>ToodSuite</bdi> · קוד פתוח, ללא פרטי התחברות.</p></div></footer>
+</body>
+</html>

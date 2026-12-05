@@ -1,0 +1,16 @@
+# Configuration Cloudflare Pages du site public ToodSuite. Aucun secret ici.
+name = "toodsuite"
+pages_build_output_dir = "public"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Interrupteur de la liste d'attente. "false" par défaut : le formulaire reste fermé
+# et POST /api/waitlist répond 404 sans rien écrire. Passer à "true" est une décision
+# humaine (collecte de données personnelles de vraies personnes).
+WAITLIST_ENABLED = "false"
+
+[[d1_databases]]
+binding = "WAITLIST_DB"
+database_name = "toodsuite-waitlist"
+database_id = "{{D1_DATABASE_ID}}"   # à remplacer par l'architecte après `wrangler d1 create`
+migrations_dir = "migrations"

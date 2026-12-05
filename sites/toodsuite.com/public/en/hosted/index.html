@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosted service: waitlist | ToodSuite</title>
+<meta name="description" content="The ToodSuite hosted service, who it is for, what stays with the operator, and the waitlist.">
+<link rel="canonical" href="https://toodsuite.com/en/hosted/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/hosted/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/hosted/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/hosted/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/hosted/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Hosted service: waitlist | ToodSuite">
+<meta property="og:description" content="The ToodSuite hosted service, who it is for, what stays with the operator, and the waitlist.">
+<meta property="og:url" content="https://toodsuite.com/en/hosted/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Hosted service: waitlist | ToodSuite">
+<meta name="twitter:description" content="The ToodSuite hosted service, who it is for, what stays with the operator, and the waitlist.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/en/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="Main navigation"><ul><li><a href="/en/how-it-works/">How it works</a></li><li><a href="/en/open-code/">Open code</a></li><li><a href="/en/hosted/" aria-current="page">Hosted service</a></li><li><a href="/en/security/">Security</a></li></ul></nav>
+<ul class="langs" aria-label="Language"><li><a href="/fr/hosted/" hreflang="fr" lang="fr">FR<span class="sr"> Français</span></a></li><li><a href="/en/hosted/" hreflang="en" lang="en" aria-current="true">EN<span class="sr"> English</span></a></li><li><a href="/he/hosted/" hreflang="he" lang="he">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">v0.1, dry run: nothing is published yet.</p></div></div>
+<main id="main">
+<div class="wrap hero"><div class="hero-grid"><div><h1>The hosted service</h1>
+<p class="lead">For publishing for several brands without installing anything. The service is not open yet: join the waitlist as soon as it opens.</p></div>
+<img src="/assets/signup.svg" alt="Three steps: create your brand, connect your accounts, approve" width="360" height="200"></div></div>
+<section class="block alt" aria-labelledby="for"><div class="wrap two">
+  <div class="panel"><h2 id="for">Who it is for</h2><ul><li>Training teams</li><li>Educators</li><li>Content creators</li><li>Businesses that run several brands</li></ul></div>
+  <div class="panel"><h2>What stays with the operator</h2><ul><li>Each brand's private configuration</li><li>Connection keys and tokens</li><li>Any paid action, always subject to approval</li></ul>
+  <p style="margin-block-start:1rem;color:var(--muted)">You connect your accounts yourself, from the platforms' official pages.</p></div>
+</div></section>
+<section class="block" aria-labelledby="waitlist"><div class="wrap">
+  <h2 id="waitlist">Join the waitlist</h2>
+  <form class="wl" action="/api/waitlist" method="post" novalidate data-sending="Sending…" data-ok="Thank you, you are on the list." data-invalid="Check the email address, the role and the consent box." data-error="Sending failed. Please try again later.">
+  <p class="notice" id="wl-notice">Opening soon: the waitlist is not open yet. The form sends nothing for now.</p>
+  <fieldset disabled><legend class="sr">Join the waitlist</legend>
+    <div><label for="wl-email">Email address</label><input id="wl-email" type="email" name="email" autocomplete="email" required maxlength="254"></div>
+    <div><label for="wl-role">Your role</label><select id="wl-role" name="role" required><option value="">Choose…</option><option value="training">Training team</option><option value="educator">Educator</option><option value="creator">Content creator</option><option value="multibrand">Multi-brand business</option><option value="developer">Developer or integrator</option><option value="other">Other</option></select></div>
+    <fieldset><legend>Languages needed</legend><div class="checks"><label><input type="checkbox" name="locales" value="fr"> French</label><label><input type="checkbox" name="locales" value="en"> English</label><label><input type="checkbox" name="locales" value="he"> Hebrew</label><label><input type="checkbox" name="locales" value="ar"> Arabic</label></div></fieldset>
+    <div><label for="wl-msg">Message (optional)</label><textarea id="wl-msg" name="message" maxlength="1000"></textarea></div>
+    <div class="hp" aria-hidden="true"><label for="wl-website">Leave this field empty</label><input id="wl-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>
+    <input type="hidden" name="t" value="">
+    <label class="consent"><input type="checkbox" name="consent" value="yes" required> <span>I agree that ToodSuite keeps this information to tell me when the service opens, as described in the <a href="/en/legal/#privacy">privacy policy</a>.</span></label>
+    <button class="btn primary" type="submit">Join the waitlist</button>
+  </fieldset>
+  <p class="msg" role="status" aria-live="polite"></p>
+</form>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/en/legal/">Legal notice and privacy</a></li><li><a href="/en/security/">Security</a></li><li><a href="/en/open-code/">Open code</a></li></ul><p style="margin:0">ToodSuite · open code, no connection details.</p></div></footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sécurité et confidentialité | ToodSuite</title>
+<meta name="description" content="Isolation des marques, secrets par marque, validations humaines, traitement des contenus non fiables et données de la liste d'attente.">
+<link rel="canonical" href="https://toodsuite.com/fr/security/">
+<link rel="alternate" hreflang="fr" href="https://toodsuite.com/fr/security/">
+<link rel="alternate" hreflang="en" href="https://toodsuite.com/en/security/">
+<link rel="alternate" hreflang="he" href="https://toodsuite.com/he/security/">
+<link rel="alternate" hreflang="x-default" href="https://toodsuite.com/fr/security/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ToodSuite">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Sécurité et confidentialité | ToodSuite">
+<meta property="og:description" content="Isolation des marques, secrets par marque, validations humaines, traitement des contenus non fiables et données de la liste d'attente.">
+<meta property="og:url" content="https://toodsuite.com/fr/security/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Sécurité et confidentialité | ToodSuite">
+<meta name="twitter:description" content="Isolation des marques, secrets par marque, validations humaines, traitement des contenus non fiables et données de la liste d'attente.">
+<meta name="theme-color" content="#161427">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="/fr/"><span class="mark" aria-hidden="true"></span>ToodSuite</a>
+<nav class="main" aria-label="Navigation principale"><ul><li><a href="/fr/how-it-works/">Fonctionnement</a></li><li><a href="/fr/open-code/">Code ouvert</a></li><li><a href="/fr/hosted/">Service hébergé</a></li><li><a href="/fr/security/" aria-current="page">Sécurité</a></li></ul></nav>
+<ul class="langs" aria-label="Langue"><li><a href="/fr/security/" hreflang="fr" lang="fr" aria-current="true">FR<span class="sr"> Français</span></a></li><li><a href="/en/security/" hreflang="en" lang="en">EN<span class="sr"> English</span></a></li><li><a href="/he/security/" hreflang="he" lang="he">HE<span class="sr"> עברית</span></a></li></ul>
+</div></header>
+<div class="status"><div class="wrap"><span class="dot" aria-hidden="true"></span><p style="margin:0">v0.1, mode test (dry run) : rien n'est encore publié.</p></div></div>
+<main id="main">
+<div class="wrap hero"><h1>Sécurité et confidentialité</h1><p class="lead">Les garde-fous sont dans le code, pas dans une option.</p></div>
+<section class="block alt"><div class="wrap prose">
+  <h2>Isolation des marques</h2>
+  <p>Chaque requête porte un <code>brand_id</code>. Un jeton d'accès ne voit que les marques qui lui sont attribuées. Les fichiers de chaque marque sont rangés sous son propre préfixe de stockage. Un lien vers le domaine d'une autre marque, ou un visuel produit pour une autre marque, bloque l'envoi.</p>
+  <h2>Secrets par marque</h2>
+  <p>Les jetons des plateformes vivent dans les secrets Cloudflare de l'opérateur, nommés <code>&lt;BASE&gt;__&lt;BRAND_ID&gt;</code>, par exemple <code>META_PAGE_TOKEN__BRD_EXEMPLE_FR</code>. Ils ne sont jamais écrits dans le code, jamais renvoyés par l'API et masqués dans les journaux. Une date de renouvellement à 90 jours est suivie pour chaque jeton.</p>
+  <h2>Validations humaines</h2>
+  <p>Une marque peut exiger une validation humaine avant tout envoi. Dans ce cas, même une demande d'envoi immédiat attend l'accord d'une personne. Double authentification, CAPTCHA et codes de vérification ne sont jamais automatisés.</p>
+  <h2>Contenus non fiables</h2>
+  <p>Le texte d'une demande est traité comme une donnée, jamais comme une instruction. Une consigne cachée dans un brief est signalée et bloque l'envoi.</p>
+  <h2>Données de la liste d'attente</h2>
+  <p>Seules les informations du formulaire sont gardées : e-mail, profil, langues, message et date du consentement. Elles servent uniquement à prévenir de l'ouverture et sont supprimées au plus tard 12 mois après l'ouverture du service, ou plus tôt sur demande. Aucun cookie, aucune mesure d'audience. <a href="/fr/legal/#privacy">Politique de confidentialité</a>.</p>
+</div></section>
+</main>
+<footer class="site"><div class="wrap"><ul><li><a href="/fr/legal/">Mentions légales et confidentialité</a></li><li><a href="/fr/security/">Sécurité</a></li><li><a href="/fr/open-code/">Code ouvert</a></li></ul><p style="margin:0">ToodSuite · code ouvert, sans information de connexion.</p></div></footer>
+</body>
+</html>
