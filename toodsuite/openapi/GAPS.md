@@ -136,3 +136,13 @@ Sources : [Instagram Content Publishing](https://developers.facebook.com/docs/in
 - Rotation 90 jours via la variable non secrète `TOKEN_ROTATION`. Alerte à 14 jours, blocage du canal après échéance (`PLATFORM_TOKEN_EXPIRED`).
 - `401 UNAUTHENTICATED` propre pour l'API ToodSuite ; `redact()` sur journaux et erreurs.
 - Ouvert : passer plus tard à un utilisateur système Business Manager ; version Graph API à figer au moment des adaptateurs ; protection par jeton des Workers MCP existants (hors de ce dépôt, accord de l'architecte requis) ; vérification de `old-union-8eb4` avant suppression.
+
+## 14. Enrichissement de contenu : cas HalomotPaz (5 décembre)
+
+Circuit autonome dans `leadlike/halomot-paz-stories` : histoire → `scenes.json` (12 scènes) → 1 image Gemini par heure (workflow horaire) → montage 9:16 sans texte incrusté → `.srt` FR et EN séparés → envoi YouTube privé + programmation (dimanche ou mercredi 18 h, Asia/Jerusalem).
+
+- Pas encore exécuté sur les vrais services. Secrets GitHub à créer par Maxime.
+- Projet Google non audité : vidéos API forcées en privé, un clic dans Studio peut rester nécessaire.
+- Histoires suivantes non automatisées.
+- Secrets nommés hors convention `<BASE>__<BRAND_ID>` : convergence en attente de décision.
+- Ce circuit est la référence des étapes 3, 6, 7 et 9 du pipeline d'enrichissement ToodSuite (vidéo activée pour HalomotPaz seulement).
