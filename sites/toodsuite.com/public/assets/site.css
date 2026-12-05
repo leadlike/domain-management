@@ -1,4 +1,4 @@
-/* ToodSuite : palette et règles de docs/VISUAL_IDENTITY.md. Propriétés logiques pour le RTL. */
+/* ToodSuite: palette and rules from docs/VISUAL_IDENTITY.md. Logical properties for RTL. */
 :root{--ink:#161427;--muted:#4B4862;--violet:#5B3DF5;--violet-ink:#4A2FD9;--mint:#2DD4A7;--tint:#EFECFF;--paper:#F7F6F2;--line:#E6E3DA;--radius:14px}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}

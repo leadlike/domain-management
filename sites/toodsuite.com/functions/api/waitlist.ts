@@ -1,6 +1,6 @@
-// POST /api/waitlist : inscription à la liste d'attente (derrière WAITLIST_ENABLED).
-// GET  /api/waitlist : { enabled } pour que la page ouvre ou non le formulaire.
-// N'envoie aucun e-mail, ne transmet rien à un CRM.
+// POST /api/waitlist: waitlist sign-up (behind WAITLIST_ENABLED).
+// GET  /api/waitlist: { enabled } so the page knows whether to open the form.
+// Sends no email and forwards nothing to a CRM.
 
 interface Env {
   WAITLIST_ENABLED?: string;
@@ -52,7 +52,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   const input = await readInput(request);
   if (!input) return json(400, { error: 'invalid' });
 
-  // Robots : champ piège rempli ou formulaire envoyé trop vite / trop tard. Réponse neutre, rien n'est écrit.
+  // Bots: honeypot field filled, or form sent too fast / too late. Neutral response, nothing is written.
   const elapsed = Date.now() - Number(input.t);
   if ((typeof input.website === 'string' && input.website.trim() !== '') || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS || elapsed > MAX_FILL_MS) {
     return json(202, { status: 'accepted' });
@@ -66,7 +66,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
 
   const now = new Date().toISOString();
   const emailHash = await sha256(email);
-  // Une adresse n'est stockée qu'une fois ; un doublon reçoit la même réponse (rien ne révèle s'il existait).
+  // An address is stored only once; a duplicate gets the same response (nothing reveals whether it existed).
   await env.WAITLIST_DB!.prepare(
     'INSERT OR IGNORE INTO waitlist (id, email_hash, email, role, locales, message, consent_at, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)',
   ).bind(crypto.randomUUID(), emailHash, email, role, JSON.stringify(locales), message, now).run();

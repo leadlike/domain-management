@@ -1,4 +1,4 @@
--- Liste d'attente du service hébergé ToodSuite. Une ligne par adresse (email_hash unique).
+-- ToodSuite hosted service waitlist. One row per address (unique email_hash).
 CREATE TABLE IF NOT EXISTS waitlist (
   id          TEXT PRIMARY KEY,
   email_hash  TEXT NOT NULL UNIQUE,

@@ -1,4 +1,4 @@
-// Liste d'attente : le formulaire reste fermé tant que /api/waitlist ne répond pas {enabled:true}.
+// Waitlist: the form stays closed until /api/waitlist answers {enabled:true}.
 (function () {
   var form = document.querySelector('form.wl');
   if (!form) return;

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Génère les pages statiques de sites/toodsuite.com/public (FR, EN, HE).
+"""Generates the static pages of sites/toodsuite.com/public (FR, EN, HE).
 
-Le site lui-même n'a aucune étape de build : les fichiers HTML produits sont commités.
-Ce script sert seulement à garder les trois langues alignées. Usage :
-    python3 -I toodsuite/scripts/build_site.py          # écrit les pages
-    python3 -I toodsuite/scripts/build_site.py --check  # échoue si les pages commitées diffèrent
+The site itself has no build step: the generated HTML files are committed.
+This script only keeps the three languages aligned. Usage:
+    python3 -I toodsuite/scripts/build_site.py          # writes the pages
+    python3 -I toodsuite/scripts/build_site.py --check  # fails if committed pages differ
 """
 import json
 import pathlib
@@ -17,7 +17,7 @@ PAGES = ["", "how-it-works/", "open-code/", "hosted/", "security/", "legal/"]
 P_REPO = '<span class="ph">{{REPO_URL}}</span>'
 P_LICENSE = '<a href="https://www.gnu.org/licenses/agpl-3.0.html" hreflang="en"><bdi>GNU AGPL-3.0</bdi></a>'
 P_PUBLISHER = '<bdi>Metaktech Ltd.</bdi>'
-P_CONTACT = '<span class="ph">{{CONTACT_ADDRESS}}</span>'
+P_CONTACT = '<a href="mailto:contact@toodsuite.com"><bdi>contact@toodsuite.com</bdi></a>'
 
 QUICKSTART = """<pre><code>cd toodsuite/services/cloudflare-worker
 npm ci
@@ -111,7 +111,7 @@ def roadmap(lang):
     return '<ol class="roadmap">' + "".join(items) + "</ol>"
 
 
-# ---------------------------------------------------------------- contenu par page
+# ---------------------------------------------------------------- per-page content
 C = {}
 
 C["fr"] = {
@@ -672,9 +672,9 @@ def main():
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text, encoding="utf-8")
     if check and bad:
-        print("Pages à régénérer :", ", ".join(bad))
+        print("Pages to regenerate:", ", ".join(bad))
         sys.exit(1)
-    print("OK" if check else f"{len(outputs())} fichiers écrits")
+    print("OK" if check else f"{len(outputs())} files written")
 
 
 if __name__ == "__main__":

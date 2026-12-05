@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" role="img" aria-label="Trois étapes d'inscription">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" role="img" aria-label="Three sign-up steps">
   <rect width="360" height="200" rx="20" fill="#EFECFF"/>
   <g>
     <rect x="34" y="60" width="88" height="96" rx="14" fill="#fff" stroke="#161427" stroke-width="3"/><circle cx="78" cy="92" r="14" fill="#5B3DF5"/><rect x="56" y="118" width="44" height="7" rx="3.5" fill="#161427" opacity=".3"/><rect x="62" y="132" width="32" height="7" rx="3.5" fill="#161427" opacity=".2"/>
